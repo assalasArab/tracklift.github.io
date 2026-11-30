@@ -1,7 +1,8 @@
-import { uid } from "./utils.js?v=20261128a";
-import { EXERCISE_SEED } from "./exercises.js?v=20261128a";
-import { EXTRA_EXERCISES } from "./exercises-extra.js?v=20261128a";
-import { firestore } from "./firebase-config.js?v=20261128a";
+import { uid } from "./utils.js?v=20261130a";
+import { EXERCISE_SEED } from "./exercises.js?v=20261130a";
+import { EXTRA_EXERCISES } from "./exercises-extra.js?v=20261130a";
+import { firestore } from "./firebase-config.js?v=20261130a";
+import { clean, makePatch, isEmptyPatch, applyPatch, reconcile, rescue, sameDoc } from "./doc-merge.js?v=20261130a";
 
 /* ═══════════════════════════════════════════════════════════
    Données de l'utilisateur.
@@ -10,13 +11,14 @@ import { firestore } from "./firebase-config.js?v=20261128a";
      Une pesée ne peut donc plus être effacée par une autre fenêtre qui réécrit le gros document.
    Protections :
    - chaque fenêtre ouverte écoute le document : un changement fait ailleurs arrive tout seul ;
-   - si quelqu'un d'autre a enregistré entre-temps, on garde aussi ce qu'il a ajouté ;
+   - on n'envoie que ce qu'on a changé, posé sur la version du serveur (js/doc-merge.js) :
+     une vieille fenêtre qui se réveille ne remet jamais ses anciennes données ;
+   - ce qui n'est pas encore envoyé est gardé sur le téléphone et repart tout seul ;
    - si le chargement a échoué, on n'écrit rien (jamais un document vide à la place des données) ;
    - les valeurs « undefined » sont retirées (Firestore refuse tout le document sinon).
    ═══════════════════════════════════════════════════════════ */
 
 const INSTANCE = `${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36)}`;
-const LIST_KEYS = ["programs", "sessionLogs", "weightLog", "customExercises", "purchases"];
 
 /** Jour local au format AAAA-MM-JJ */
 export function localDayKey(date = Date.now()) {
@@ -24,18 +26,6 @@ export function localDayKey(date = Date.now()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 const noonOf = key => { const [y, m, d] = key.split("-").map(Number); return new Date(y, m - 1, d, 12).getTime(); };
-
-/** Retire les undefined (refusés par Firestore) et les nombres impossibles */
-function clean(value) {
-  if (Array.isArray(value)) return value.map(item => (item === undefined ? null : clean(item)));
-  if (value && typeof value === "object") {
-    const out = {};
-    for (const [key, item] of Object.entries(value)) if (item !== undefined) out[key] = clean(item);
-    return out;
-  }
-  if (typeof value === "number" && !Number.isFinite(value)) return null;
-  return value;
-}
 
 function fromRaw(raw) {
   return {
@@ -58,57 +48,32 @@ function fromRaw(raw) {
 
 const emptyData = () => ({ profile: null, programs: [], sessionLogs: [], weightLog: [], customExercises: [], purchases: [], deletedIds: [], createdAt: Date.now() });
 
-/* Supprimés (séance, programme, exercice perso) : gardés quelques mois pour qu'une fusion ne les fasse pas revenir */
-function tombstones(...docs) {
-  const map = new Map();
-  for (const doc of docs) for (const item of doc?.deletedIds || []) {
-    if (item?.id) map.set(item.id, Math.max(map.get(item.id) || 0, Number(item.at) || 0));
-  }
-  return map;
-}
-function pruneTombstones(map) {
-  const limit = Date.now() - 120 * 86400000;
-  return [...map.entries()].filter(([, at]) => at >= limit).sort((a, b) => a[1] - b[1]).slice(-300).map(([id, at]) => ({ id, at }));
-}
-const idsOf = list => new Set((list || []).map(item => item?.id).filter(Boolean));
+// erreurs de réseau : on réessaie plus tard, sans déranger
+const RETRYABLE = new Set(["unavailable", "failed-precondition", "deadline-exceeded", "aborted", "cancelled", "timeout"]);
+const WRITE_TIMEOUT = 20000;
+const RETRY_DELAYS = [3000, 8000, 20000, 60000];
 
-/**
- * Fusion de deux versions du document : rien d'ajouté n'est perdu, rien de supprimé ne revient.
- * « primary » gagne pour un même élément et pour le reste (profil, nutrition…).
- */
-function mergeDocs(primary, secondary, extraDeleted = new Set()) {
-  const tomb = tombstones(primary, secondary);
-  extraDeleted.forEach(id => { if (!tomb.has(id)) tomb.set(id, Date.now()); });
-  const out = { ...primary };
-  for (const key of LIST_KEYS) {
-    const own = primary[key] || [];
-    const seen = new Set();
-    const list = [];
-    for (const item of [...own, ...(secondary[key] || [])]) {
-      const id = item?.id;
-      if (id) {
-        if (tomb.has(id) || seen.has(id)) continue;
-        seen.add(id);
-      } else if (!own.includes(item)) continue; // sans identifiant : seulement ceux de la version principale
-      list.push(item);
-    }
-    out[key] = list;
-  }
-  out.deletedIds = pruneTombstones(tomb);
-  return out;
+function withTimeout(promise, ms) {
+  let timer;
+  const late = new Promise((_, reject) => { timer = setTimeout(() => { const err = new Error("timeout"); err.code = "timeout"; reject(err); }, ms); });
+  return Promise.race([promise, late]).finally(() => clearTimeout(timer));
 }
-
-const RETRYABLE = new Set(["unavailable", "failed-precondition", "deadline-exceeded", "aborted"]);
+/** Les données sans les exercices (toujours pris dans l'appli) : une copie */
+const docOf = cache => { const { exercises, ...data } = cache || {}; return clean(data); };
 
 export const DB = {
   currentUserId: null,
   _cache: null,
   _days: new Map(),       // AAAA-MM-JJ → { date, weight, kcal, weighedAt, updatedAt }
   loadFailed: false,
-  _baseSavedAt: 0,        // version du document sur laquelle repose la mémoire
-  _deleted: new Set(),    // supprimés pendant cette visite (à ne pas faire revenir en fusionnant)
+  confirmed: false,       // les données viennent bien du serveur (pas d'une vieille copie du téléphone)
+  _base: null,            // dernière version du document reçue du serveur (ce qui a changé depuis = ce qu'on enverra)
+  _baseSavedAt: 0,        // sa date
   _saving: false,
   _dirty: false,
+  _force: false,
+  _retry: 0,
+  _retryTimer: null,
   _unsubs: [],
   saveError: null,
   onRemoteChange: null,   // (kind) => …  appelé quand une autre fenêtre / un autre appareil a changé les données
@@ -124,28 +89,45 @@ export const DB = {
     this.stopListening();
     this.currentUserId = userId;
     this._days = new Map();
-    this._deleted = new Set();
     this.loadFailed = false;
+    this.confirmed = false;
     this.saveError = null;
+    this._base = null;
     this._baseSavedAt = 0;
+    this._dirty = false;
+    this._force = false;
+    this._retry = 0;
+    clearTimeout(this._retryTimer);
     const docRef = this._doc();
+    let resend = false;
+    const kept = await this._keptCopy(docRef);
     try {
       const doc = await docRef.get();
       if (doc.exists) {
         const raw = doc.data();
+        this.confirmed = !doc.metadata?.fromCache;
         // Ne garder que les champs utiles (exclure exercises stockes par erreur)
-        this._cache = fromRaw(raw);
-        this._baseSavedAt = raw.savedAt || 0;
+        this._setBase(fromRaw(raw), raw.savedAt || 0);
+        this._cache = clean(this._base);
+        // données effacées par l'ancien bug : reprises de la copie de l'appareil, une seule fois
+        if (kept && this.confirmed) {
+          const back = rescue(this._base, kept);
+          if (!sameDoc(this._base, back)) { this._cache = back; resend = true; }
+        }
+        if (this.confirmed) this._rescueDone();
+        // changements pas encore envoyés (appli fermée ou réseau coupé) : remis, puis renvoyés
+        resend = this._takeOutbox() || resend;
         // Nettoyer le document Firestore si exercises etait stocke dedans
         if (raw.exercises) {
           console.log("[TrackLift] nettoyage exercises du document Firestore");
-          this._saveToCloud();
+          this._force = true;
+          resend = true;
         }
       } else {
         this._cache = emptyData();
         const savedAt = Date.now();
         await docRef.set({ ...this._cache, savedAt, savedBy: INSTANCE });
-        this._baseSavedAt = savedAt;
+        this._setBase(fromRaw(this._cache), savedAt);
       }
     } catch (err) {
       // chargement impossible : on travaille sur une copie vide MAIS on n'écrit rien
@@ -162,7 +144,51 @@ export const DB = {
     this._resendPendingDays();
     // Les exercices viennent toujours du SEED local
     this._cache.exercises = [...EXERCISE_SEED, ...EXTRA_EXERCISES];
+    if (resend) this._saveToCloud();
     return this._cache;
+  },
+
+  /* Récupération unique (bug de novembre 2026) : ce que l'appareil avait gardé avant de relire le serveur */
+  _rescueKey() { return `tl-rescue-1-${this.currentUserId}`; },
+  async _keptCopy(docRef) {
+    try {
+      if (localStorage.getItem(this._rescueKey())) return null;
+      const snap = await withTimeout(docRef.get({ source: "cache" }), 2500);
+      return snap.exists ? fromRaw(snap.data()) : null;
+    } catch { return null; } // pas de copie sur cet appareil
+  },
+  _rescueDone() { try { localStorage.setItem(this._rescueKey(), "1"); } catch { /* stockage indisponible */ } },
+
+  _setBase(doc, savedAt) {
+    this._base = clean(doc);
+    this._baseSavedAt = savedAt || 0;
+  },
+
+  /* ─── Changements pas encore confirmés par le serveur : gardés sur le téléphone ─── */
+  _outboxPrefix() { return `tl-doc-pending-${this.currentUserId}-`; },
+  _writeOutbox() {
+    const key = this._outboxPrefix() + INSTANCE;
+    try {
+      const patch = this._base ? makePatch(this._base, this._cache) : null;
+      if (isEmptyPatch(patch)) localStorage.removeItem(key);
+      else localStorage.setItem(key, JSON.stringify(patch));
+    } catch { /* stockage indisponible : l'envoi en cours suffit */ }
+  },
+  /** Reprend ce qu'une visite précédente n'a pas pu envoyer ; vrai s'il y avait quelque chose */
+  _takeOutbox() {
+    const prefix = this._outboxPrefix();
+    const found = [];
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key?.startsWith(prefix)) found.push({ key, patch: JSON.parse(localStorage.getItem(key) || "null") });
+      }
+    } catch { /* illisible : ignoré */ }
+    const usable = found.filter(f => f.patch && !isEmptyPatch(f.patch)).sort((a, b) => a.patch.at - b.patch.at);
+    for (const { patch } of usable) this._cache = applyPatch(this._cache, patch, this._baseSavedAt);
+    try { found.forEach(f => localStorage.removeItem(f.key)); } catch { /* rien à effacer */ }
+    if (usable.length) this._writeOutbox(); // une seule copie, à notre nom
+    return usable.length > 0;
   },
 
   /** Écoute en direct : les changements faits dans une autre fenêtre ou sur un autre appareil arrivent ici */
@@ -173,25 +199,23 @@ export const DB = {
     this._unsubs.push(this._doc().onSnapshot(snap => {
       if (!snap.exists || snap.metadata.hasPendingWrites) return;
       const raw = snap.data();
+      if (!snap.metadata.fromCache) this.confirmed = true;
       if (raw.savedBy === INSTANCE || (raw.savedAt || 0) === this._baseSavedAt) return;
+      // copie du téléphone plus ancienne que ce qu'on a déjà : rien à reprendre
+      if (snap.metadata.fromCache && (raw.savedAt || 0) < this._baseSavedAt) return;
       const remote = fromRaw(raw);
       const exercises = this._cache?.exercises || [...EXERCISE_SEED, ...EXTRA_EXERCISES];
-      const recovered = this.loadFailed;
-      // la version reçue gagne (c'est la plus récente), sauf si un enregistrement de notre part est en route ;
-      // dans tous les cas, ce que nous avons et qu'elle n'a pas est gardé
-      const pending = this._saving || this._dirty;
-      const merged = recovered ? remote : pending ? mergeDocs(this._cache, remote, this._deleted) : mergeDocs(remote, this._cache, this._deleted);
+      const recovered = this.loadFailed || !this._base;
+      // la version reçue, plus nos changements pas encore envoyés
+      const local = docOf(this._cache);
+      const merged = recovered ? clean(remote) : reconcile(remote, local, makePatch(this._base, local), raw.savedAt || 0);
+      this._setBase(remote, raw.savedAt || 0);
       this._cache = { ...merged, exercises };
-      this._baseSavedAt = raw.savedAt || 0;
       this.loadFailed = false;
       if (recovered) this.onSaveState?.("ok");
       this.onRemoteChange?.("main");
-      // une vieille fenêtre a écrit sans nos derniers ajouts (ou avec des supprimés) : on corrige Firestore
-      const differs = key => {
-        const a = idsOf(merged[key]), b = idsOf(remote[key]);
-        return a.size !== b.size || [...a].some(id => !b.has(id));
-      };
-      if (!recovered && LIST_KEYS.some(differs)) this._saveToCloud();
+      // une vieille version de l'appli a écrit sans nos derniers ajouts, ou il nous reste des changements à envoyer
+      if (!sameDoc(this._base, this._cache)) this._saveToCloud();
     }, err => console.warn("[TrackLift] écoute des données :", err?.code || err)));
     this._unsubs.push(this._daysCol().onSnapshot(snap => {
       let changed = false;
@@ -212,10 +236,12 @@ export const DB = {
     this._unsubs = [];
   },
 
-  /** Écrit le cache vers Firestore (en arrière-plan, sans les exercices) */
+  /** Enregistre ce qui a changé (en arrière-plan, sans les exercices) */
   _saveToCloud() {
     if (!this.currentUserId || !this._cache) return;
-    if (this.loadFailed) { this.onSaveState?.("blocked"); return; }
+    if (this.loadFailed || !this._base) { this.onSaveState?.("blocked"); return; }
+    this._writeOutbox();
+    if (!this._force && sameDoc(this._base, this._cache)) return;
     this._dirty = true;
     if (!this._saving) this._flush();
   },
@@ -223,59 +249,74 @@ export const DB = {
   /** Un enregistrement à la fois ; ceux demandés pendant ce temps sont regroupés */
   async _flush() {
     this._saving = true;
+    clearTimeout(this._retryTimer);
     while (this._dirty) {
       this._dirty = false;
       try {
         await this._write();
+        this._retry = 0;
         if (this.saveError) { this.saveError = null; this.onSaveState?.("ok"); }
       } catch (err) {
-        console.error("Firestore save error:", err);
-        this.saveError = err;
-        this.onSaveState?.("error", err);
+        if (RETRYABLE.has(err?.code)) this._retryLater();
+        else {
+          console.error("Firestore save error:", err);
+          this.saveError = err;
+          this.onSaveState?.("error", err);
+        }
         break;
       }
     }
     this._saving = false;
   },
 
+  /** Réseau coupé ou capricieux : le changement reste sur le téléphone et repart tout seul */
+  _retryLater() {
+    clearTimeout(this._retryTimer);
+    const delay = RETRY_DELAYS[Math.min(this._retry, RETRY_DELAYS.length - 1)];
+    this._retry += 1;
+    this._retryTimer = setTimeout(() => this.sendPending(), delay);
+  },
+
+  /** Renvoie tout de suite ce qui attend (retour du réseau, retour dans l'appli) */
+  sendPending() {
+    if (!this.currentUserId || !this._base || this.loadFailed) return;
+    if (!sameDoc(this._base, this._cache)) this._saveToCloud();
+  },
+
   async _write() {
+    const userId = this.currentUserId;
     const docRef = this._doc();
-    const savedAt = Date.now();
-    const payload = () => {
-      const { exercises, ...data } = this._cache;
-      return clean({ ...data, savedAt, savedBy: INSTANCE });
-    };
-    // hors ligne : l'écriture attend dans le téléphone et partira toute seule au retour du réseau
-    if (navigator.onLine === false) {
-      docRef.set(payload()).catch(err => console.error("Firestore save error:", err));
-      this._baseSavedAt = savedAt;
-      return;
-    }
+    if (navigator.onLine === false) { const err = new Error("offline"); err.code = "unavailable"; throw err; }
+    const local = docOf(this._cache);
+    const patch = makePatch(this._base, local);
+    const baseAt = this._baseSavedAt;
+    let written = null;
     let merged = false;
-    try {
-      await firestore.runTransaction(async tx => {
-        const snap = await tx.get(docRef);
-        const server = snap.exists ? snap.data() : null;
-        if (server && (server.savedAt || 0) !== this._baseSavedAt && server.savedBy !== INSTANCE) {
-          // quelqu'un d'autre a enregistré depuis : on garde aussi ce qu'il a ajouté
-          this._cache = { ...mergeDocs(this._cache, fromRaw(server), this._deleted), exercises: this._cache.exercises };
-          merged = true;
-        }
-        tx.set(docRef, payload());
-      });
-    } catch (err) {
-      if (!RETRYABLE.has(err?.code)) throw err;
-      // réseau capricieux : écriture simple, elle partira dès que possible
-      docRef.set(payload()).catch(e => console.error("Firestore save error:", e));
+    let savedAt = 0;
+    await withTimeout(firestore.runTransaction(async tx => {
+      const snap = await tx.get(docRef);
+      const server = snap.exists ? snap.data() : null;
+      // quelqu'un d'autre a enregistré depuis : nos changements sont posés sur sa version
+      merged = !!server && (server.savedAt || 0) !== baseAt;
+      written = merged ? reconcile(fromRaw(server), local, patch, server.savedAt || 0) : local;
+      savedAt = Math.max(Date.now(), (server?.savedAt || 0) + 1);
+      tx.set(docRef, clean({ ...written, savedAt, savedBy: INSTANCE }));
+    }), WRITE_TIMEOUT);
+    if (this.currentUserId !== userId) return; // autre compte entre-temps
+    this._force = false;
+    // changements faits pendant l'envoi : posés par-dessus, ils partiront au tour suivant
+    const since = makePatch(local, docOf(this._cache));
+    this._setBase(fromRaw(written), savedAt);
+    if (merged) {
+      this._cache = { ...applyPatch(written, since, 0), exercises: this._cache.exercises };
+      this.onRemoteChange?.("main");
     }
-    this._baseSavedAt = savedAt;
-    if (merged) this.onRemoteChange?.("main");
+    this._writeOutbox();
   },
 
   /** À appeler quand on retire un élément d'une liste (pour qu'une fusion ne le fasse pas revenir) */
   markDeleted(id) {
     if (!id || !this._cache) return;
-    this._deleted.add(id);
     const list = (this._cache.deletedIds || []).filter(item => item.id !== id);
     list.push({ id, at: Date.now() });
     this._cache.deletedIds = list.slice(-300);
@@ -283,7 +324,6 @@ export const DB = {
 
   /** Élément remis (annulation d'une suppression) */
   unmarkDeleted(id) {
-    this._deleted.delete(id);
     if (this._cache?.deletedIds) this._cache.deletedIds = this._cache.deletedIds.filter(item => item.id !== id);
   },
 
@@ -316,7 +356,9 @@ export const DB = {
     }
     for (const [key, day] of this._days) {
       if (day?.weight == null) continue;
-      byDay.set(key, { id: `day-${key}`, date: day.weighedAt || noonOf(key), weight: day.weight });
+      // le nom du document est le jour de la pesée ; l'heure notée dedans ne sert que si elle tombe bien ce jour-là
+      const at = day.weighedAt && localDayKey(day.weighedAt) === key ? day.weighedAt : noonOf(key);
+      byDay.set(key, { id: `day-${key}`, date: at, weight: day.weight });
     }
     return [...byDay.values()].sort((a, b) => a.date - b.date);
   },
@@ -343,7 +385,6 @@ export const DB = {
       console.error("[TrackLift] jour non enregistré :", err);
       // règles pas encore mises à jour : la pesée part quand même, dans l'ancien format
       if (err?.code === "permission-denied" && patch.weight != null && this._cache) {
-        this._pendingDone(key, next.updatedAt);
         const list = (this._cache.weightLog || []).filter(item => localDayKey(item.date) !== key);
         list.push({ id: `w-${key}`, date: next.weighedAt || Date.now(), weight: Number(patch.weight) });
         this._cache.weightLog = list;

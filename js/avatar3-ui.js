@@ -3,19 +3,20 @@
    (users/<uid> → rpg.look), publiée dans le profil des Potes.
    La fenêtre (équipement, apparence, boutique) est dans js/hero.js.
    ═══════════════════════════════════════════════════════════ */
-import { figureSvg, normalizeLook, visibleOutfit, visibleHat, visibleWeapon } from "./avatar3.js?v=20261128a";
-import { Social } from "./social.js?v=20261128a";
-import { normalizeAvatar } from "./avatar.js?v=20261128a";
-import { COSMETIC_BACKGROUNDS, lookTag, cosmeticById } from "./cosmetics.js?v=20261128a";
-import { rpgState } from "./rpg-ui.js?v=20261128a";
-import { DB } from "./db.js?v=20261128a";
-import { openHero } from "./hero.js?v=20261128a";
+import { figureSvg, normalizeLook, visibleOutfit, visibleHat, visibleWeapon, DEFAULT_LOOK } from "./avatar3.js?v=20261130a";
+import { Social } from "./social.js?v=20261130a";
+import { normalizeAvatar } from "./avatar.js?v=20261130a";
+import { COSMETIC_BACKGROUNDS, COSMETICS, GEAR_ART, DEFAULT_OUTFIT, lookTag, cosmeticById } from "./cosmetics.js?v=20261130a";
+import { rpgState } from "./rpg-ui.js?v=20261130a";
+import { DB } from "./db.js?v=20261130a";
+import { GEAR, gearTag } from "./rpg.js?v=20261130a";
+import { openHero } from "./hero.js?v=20261130a";
 
 /* ─── Données : apparence enregistrée avec le personnage (users/<uid> → rpg.look) ─── */
 export function currentLook() { return normalizeLook((DB.getRpg() || {}).look); }
 export function saveLook(patch) {
   const rpg = DB.getRpg() || {};
-  DB.saveRpg({ ...rpg, look: { ...normalizeLook(rpg.look), ...patch } });
+  DB.saveRpg({ ...rpg, look: { ...(rpg.look || {}), ...patch } });
 }
 /** Apparence à toi : gratuite, ou débloquée (un costume de la Roue des cadeaux se gagne toujours) */
 export const ownsLook = (id, price) => (!price && !cosmeticById(id)?.wheel) || DB.getPurchases().some(p => p.id === lookTag(id));
@@ -53,6 +54,35 @@ export function migrateLook(oldAvatar) {
     bg: OLD_BG.has(oldAvatar.bg) ? oldAvatar.bg : undefined
   });
   DB.saveRpg({ ...rpg, look });
+  return true;
+}
+
+/**
+ * Héros revenu au personnage par défaut (bug corrigé fin novembre 2026 : une vieille fenêtre pouvait
+ * remettre d'anciennes données) : son apparence est reprise de son profil Potes, qui, lui, l'a gardée.
+ */
+export function restoreLook() {
+  const avatar = Social.joined ? Social.profile?.avatar : null;
+  if (avatar?.v !== 3 || DB.loadFailed || !DB.confirmed) return false;
+  const rpg = DB.getRpg() || {};
+  const now = normalizeLook(rpg.look);
+  const untouched = Object.entries(DEFAULT_LOOK).every(([key, value]) => now[key] === value)
+    && !now.costume && !now.weaponSkin && !now.companion && !now.hat;
+  if (!untouched) return false;
+  const saved = normalizeLook(avatar);
+  const look = Object.fromEntries(Object.keys(DEFAULT_LOOK).map(key => [key, saved[key]]));
+  const art = saved.outfitArt && saved.outfitArt !== DEFAULT_OUTFIT ? saved.outfitArt : null;
+  const costume = art && COSMETICS.find(c => c.slot === "costume" && c.art?.outfit === art && ownsLook(c.id, c.price));
+  if (costume) look.costume = costume.id;
+  const hat = saved.hatArt && COSMETICS.find(c => c.slot === "hat" && c.art?.hat === saved.hatArt && ownsLook(c.id, c.price));
+  if (hat) look.hat = hat.id;
+  if (Object.entries(look).every(([key, value]) => now[key] === value)) return false; // rien à reprendre
+  const gear = { ...(rpg.gear || {}) };
+  if (art && !costume && !gear.outfit) {
+    const worn = Object.keys(GEAR).find(id => GEAR_ART[id]?.outfit === art && DB.getPurchases().some(p => p.id === gearTag(id)));
+    if (worn) gear.outfit = worn;
+  }
+  DB.saveRpg({ ...rpg, look: { ...(rpg.look || {}), ...look }, ...(Object.keys(gear).length ? { gear } : {}) });
   return true;
 }
 

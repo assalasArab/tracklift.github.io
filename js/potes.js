@@ -4,19 +4,19 @@
    - rejoint : ton profil public, onglets « Potes » (ajouter, demandes, liste, blocages),
      « Classement » et « Programmes » (programmes en commun, invitations), réglages, quitter.
    ═══════════════════════════════════════════════════════════ */
-import { showToast } from "./utils.js?v=20261128a";
-import { Perfs } from "./perfs.js?v=20261128a";
-import { Social, checkUsername } from "./social.js?v=20261128a";
-import { SharedPrograms, Community } from "./community.js?v=20261128a";
-import { streakAlive, weekKey } from "./social-stats.js?v=20261128a";
-import { avatarSvg } from "./avatar.js?v=20261128a";
-import { openCharacterWindow, profileAvatar } from "./avatar3-ui.js?v=20261128a";
-import { t, tn, esc, cap, openSheet, sheetHead, confirmSheet, personAvatar, nameOf, MASCOT, reducedMotion, shareLink, Bridge } from "./potes-ui.js?v=20261128a";
-import { openFriendPage, openMyProfileAsFriend } from "./potes-friend.js?v=20261128a";
-import { openSettings } from "./potes-settings.js?v=20261128a";
-import { boardHtml, celebrateRank, joinBoard, CRITERIA } from "./potes-board.js?v=20261128a";
-import { groupsPanelHtml, handleGroupsClick } from "./potes-programs.js?v=20261128a";
-import { groupsCardHtml, handleGroupsClick as handleGroupSessionsClick, Groups } from "./group-sessions.js?v=20261128a";
+import { showToast } from "./utils.js?v=20261130a";
+import { Perfs } from "./perfs.js?v=20261130a";
+import { Social, checkUsername } from "./social.js?v=20261130a";
+import { SharedPrograms, Community } from "./community.js?v=20261130a";
+import { streakAlive, weekKey } from "./social-stats.js?v=20261130a";
+import { avatarSvg } from "./avatar.js?v=20261130a";
+import { openCharacterWindow, profileAvatar } from "./avatar3-ui.js?v=20261130a";
+import { t, tn, esc, cap, openSheet, sheetHead, confirmSheet, personAvatar, nameOf, MASCOT, reducedMotion, shareLink, Bridge } from "./potes-ui.js?v=20261130a";
+import { openFriendPage, openMyProfileAsFriend } from "./potes-friend.js?v=20261130a";
+import { openSettings } from "./potes-settings.js?v=20261130a";
+import { boardHtml, celebrateRank, joinBoard, CRITERIA } from "./potes-board.js?v=20261130a";
+import { groupsPanelHtml, handleGroupsClick } from "./potes-programs.js?v=20261130a";
+import { groupsCardHtml, handleGroupsClick as handleGroupSessionsClick, Groups } from "./group-sessions.js?v=20261130a";
 
 const TABS = ["friends", "board", "programs"];
 

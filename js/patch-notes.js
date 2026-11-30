@@ -2,10 +2,31 @@
    Nouveautés : à l'ouverture de l'appli, une fenêtre annonce la mise à jour
    (une seule fois par mise à jour et par téléphone). La plus récente en tête.
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261128a";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261128a";
+import { i18n } from "./i18n.js?v=20261130a";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261130a";
 
 export const PATCHES = [
+  {
+    id: "2026-11-30",
+    fr: {
+      title: "Tes données, mieux gardées",
+      items: [
+        "Corrigé : ton héros pouvait revenir au personnage par défaut, et une séance ou un achat disparaître, quand l'appli restait ouverte sur un autre appareil. Si tu as été touché, ce que ton téléphone avait gardé (stats, classe, séances, achats) et l'apparence de ton profil Potes reviennent tout seuls.",
+        "Corrigé : si l'appli restait ouverte en arrière-plan, elle affichait encore « Pesée faite aujourd'hui » le lendemain, et ta série se cassait sans prévenir. La carte repasse maintenant au bon jour.",
+        "Sans réseau, ce que tu fais est gardé sur ton téléphone et part tout seul au retour de la connexion.",
+        "Une appli jamais refermée prend la nouvelle version toute seule, au premier retour de la journée."
+      ]
+    },
+    en: {
+      title: "Your data, better kept",
+      items: [
+        "Fixed: your hero could go back to the default character, and a workout or a purchase could vanish, when the app stayed open on another device. If you were hit, what your phone had kept (stats, class, workouts, purchases) and your Friends profile look come back on their own.",
+        "Fixed: when the app stayed open in the background, it still said “Weighed in today” the next day, and your streak broke without warning. The card now moves to the right day.",
+        "With no network, what you do is kept on your phone and sent on its own once you are back online.",
+        "An app that is never closed now gets the new version on its own, the first time you come back each day."
+      ]
+    }
+  },
   {
     id: "2026-11-28",
     fr: {

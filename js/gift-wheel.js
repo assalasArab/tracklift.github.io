@@ -12,18 +12,18 @@
      wheel:<id>   { gift }    un tour joué et son gain (gift.ps compte dans js/flames.js)
      un achat payé avec un bon porte coupon: <id du tour>
    ═══════════════════════════════════════════════════════════ */
-import { firestore } from "./firebase-config.js?v=20261128a";
-import { DB } from "./db.js?v=20261128a";
-import { Shop } from "./shop.js?v=20261128a";
-import { i18n } from "./i18n.js?v=20261128a";
-import { cosmeticById, lookTag } from "./cosmetics.js?v=20261128a";
-import { HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261128a";
-import { figureSvg, pieceUrl, thumbUrl } from "./avatar3.js?v=20261128a";
-import { rarityByKey } from "./rpg-art.js?v=20261128a";
-import { xpForLevel, MAX_LEVEL } from "./rpg.js?v=20261128a";
-import { ownsLook, currentLook, wornGear, syncProfileAvatar } from "./avatar3-ui.js?v=20261128a";
-import { openHero } from "./hero.js?v=20261128a";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261128a";
+import { firestore } from "./firebase-config.js?v=20261130a";
+import { DB } from "./db.js?v=20261130a";
+import { Shop } from "./shop.js?v=20261130a";
+import { i18n } from "./i18n.js?v=20261130a";
+import { cosmeticById, lookTag } from "./cosmetics.js?v=20261130a";
+import { HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261130a";
+import { figureSvg, pieceUrl, thumbUrl } from "./avatar3.js?v=20261130a";
+import { rarityByKey } from "./rpg-art.js?v=20261130a";
+import { xpForLevel, MAX_LEVEL, STATS, findClass, pathTo } from "./rpg.js?v=20261130a";
+import { ownsLook, currentLook, wornGear, syncProfileAvatar } from "./avatar3-ui.js?v=20261130a";
+import { openHero } from "./hero.js?v=20261130a";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261130a";
 
 /* ─── Les saisons : chacune a sa roue (100 parts en tout, la taille d'une case = sa chance) ───
    Dates en heure du téléphone. Une saison terminée : ses costumes ne se gagnent plus,
@@ -86,7 +86,7 @@ const TEXT = {
     ok: "Code accepté : +{n} tours de roue !", okOne: "Code accepté : +1 tour de roue !",
     okAdjust: "Compte réglé : niveau {level}, {n} points spé.", okAdjustPs: "Compte réglé : {n} points spé.",
     dupFreeName: "Déjà à toi",
-    days: "Ta flamme est réparée : {n} jours de pesée remis.", daysOne: "Ta flamme est réparée : 1 jour de pesée remis.",
+    days: "Ta flamme est réparée : {n} jours de pesée remis.", daysOne: "Ta flamme est réparée : 1 jour de pesée remis.", okHero: "Ton héros est de retour : stats et classe remises.",
     errors: {
       format: "Ce code n'a pas la bonne forme : lettres, chiffres et tirets seulement.",
       used: "Tu as déjà utilisé ce code.",
@@ -120,7 +120,7 @@ const TEXT = {
     ok: "Code accepted: +{n} wheel spins!", okOne: "Code accepted: +1 wheel spin!",
     okAdjust: "Account set: level {level}, {n} spec points.", okAdjustPs: "Account set: {n} spec points.",
     dupFreeName: "Already yours",
-    days: "Your streak is repaired: {n} weigh-in days restored.", daysOne: "Your streak is repaired: 1 weigh-in day restored.",
+    days: "Your streak is repaired: {n} weigh-in days restored.", daysOne: "Your streak is repaired: 1 weigh-in day restored.", okHero: "Your hero is back: stats and class restored.",
     errors: {
       format: "This code doesn't look right: letters, digits and dashes only.",
       used: "You have already used this code.",
@@ -203,7 +203,11 @@ export async function redeemCode(raw) {
   if (data.active === false) return { ok: false, reason: "expired" };
   // réglage d'un compte (réservé à un seul compte : uid) : { level, balance } → niveau et réserve de points spé visés
   const adjusting = !!data.uid && (data.level != null || data.balance != null);
-  const spins = adjusting && !Number(data.spins) ? 0 : Math.max(1, Math.min(MAX_SPINS, Math.floor(Number(data.spins) || 1)));
+  const hero = heroGift(data);
+  const spins = (adjusting || hero) && !Number(data.spins) ? 0 : Math.max(1, Math.min(MAX_SPINS, Math.floor(Number(data.spins) || 1)));
+  if (!DB.getData() || DB.loadFailed) return { ok: false, reason: "save" };
+  // geste commercial : les jours de pesée perdus sont remis d'abord (ils comptent dans le niveau réglé ensuite)
+  const days = data.uid && data.fillFrom && data.fillTo ? DB.fillMissingDays(String(data.fillFrom), String(data.fillTo)) : 0;
   let adjust = null;
   let target = null;
   if (adjusting) {
@@ -215,10 +219,19 @@ export async function redeemCode(raw) {
     target = { level: level || null, balance };
   }
   if (!DB.addPurchase({ id: codeTag(code), price: 0, at: now, spins, ...(adjust ? { adjust } : {}) })) return { ok: false, reason: DB.getData() ? "used" : "save" };
-  if (target) return { ok: true, spins, adjusted: target, days: 0 };
-  // geste commercial : les jours de pesée perdus sont remis (une seule fois, le code est marqué utilisé)
-  const days = data.uid && data.fillFrom && data.fillTo ? DB.fillMissingDays(String(data.fillFrom), String(data.fillTo)) : 0;
-  return { ok: true, spins, days };
+  if (hero) DB.saveRpg({ ...(DB.getRpg() || {}), ...hero });
+  return { ok: true, spins, days, adjusted: target, hero: !!hero };
+}
+
+const POINTS_MAX = 5 * MAX_LEVEL;
+/** Héros rendu par un code réservé à un compte : stats (fce, agi, int, vol, vit) et classe (nom ou identifiant) */
+function heroGift(data) {
+  if (!data.uid) return null;
+  const out = {};
+  if (STATS.some(s => Number(data[s]) >= 0 && data[s] != null)) out.alloc = Object.fromEntries(STATS.map(s => [s, Math.max(0, Math.min(POINTS_MAX, Math.floor(Number(data[s]) || 0)))]));
+  const cls = findClass(data.classe);
+  if (cls && cls !== "novice") out.path = pathTo(cls);
+  return Object.keys(out).length ? out : null;
 }
 
 /* ─── Un tour de roue : le gain est tiré puis enregistré ─── */
@@ -482,7 +495,12 @@ export function openWheel({ onChange, onClose } = {}) {
     btn.disabled = false;
     if (res.ok) {
       msg.className = "gw-msg is-ok";
-      msg.textContent = res.adjusted ? fill(res.adjusted.level ? t.okAdjust : t.okAdjustPs, { level: res.adjusted.level, n: res.adjusted.balance }) : (res.spins === 1 ? t.okOne : fill(t.ok, { n: res.spins })) + (res.days ? ` ${fill(res.days === 1 ? t.daysOne : t.days, { n: res.days })}` : "");
+      msg.textContent = [
+        res.adjusted ? fill(res.adjusted.level ? t.okAdjust : t.okAdjustPs, { level: res.adjusted.level, n: res.adjusted.balance })
+          : res.spins ? (res.spins === 1 ? t.okOne : fill(t.ok, { n: res.spins })) : "",
+        res.hero ? t.okHero : "",
+        res.days ? fill(res.days === 1 ? t.daysOne : t.days, { n: res.days }) : ""
+      ].filter(Boolean).join(" ");
       input.value = "";
       changed();
       renderBar();

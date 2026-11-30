@@ -1,45 +1,45 @@
-import { $, $all, formatDate, formatDuration, showToast, showLoading, openModal, closeModal, loadExerciseImage, applyImageFallback, illustrationHtml, uid } from "./utils.js?v=20261128a";
-import { DB, localDayKey } from "./db.js?v=20261128a";
-import { Auth } from "./auth.js?v=20261128a";
-import { i18n } from "./i18n.js?v=20261128a";
-import { EXERCISE_ALIASES } from "./exercise-aliases.js?v=20261128a";
-import { muscleName } from "./muscles.js?v=20261128a";
-import { openCustomExerciseForm } from "./custom-exercise.js?v=20261128a";
-import { getAllMuscleFocus, getAllMusclePortion, getAllContractionTypes, getExerciseById, getSimilarExercises } from "./exercises.js?v=20261128a";
-import { ExerciseDBAPI } from "./exercisedb-api.js?v=20261128a";
-import { buildWorkoutFromExercises, buildWorkoutFromRecentLog, completeCurrentSet, skipCurrentSet, skipCurrentExercise, replaceCurrentExercise, buildSessionLogFromWorkout, getCurrentBlock, getCurrentSet, isWorkoutComplete, findLatestExerciseLog, goToBlock, reopenBlock, updateSet, addDropSet, addDoneSet, addExercise, toggleSuperset, supersetPartner, sessionChanges, applyChanges } from "./workout.js?v=20261128a";
-import { openWorkoutMap, closeWorkoutMap, refreshWorkoutMap, isWorkoutMapOpen } from "./workout-map.js?v=20261128a";
-import { openLogEditor } from "./log-editor.js?v=20261128a";
-import { openIdeaBox } from "./idea-box.js?v=20261128a";
-import { maybeShowPatchNotes } from "./patch-notes.js?v=20261128a";
-import { renderWeightChart, weightPeriods } from "./charts.js?v=20261128a";
-import { mountNutrition, unmountNutrition } from "./nutrition.js?v=20261128a";
-import { openProgramWizard } from "./program-wizard.js?v=20261128a";
-import { muscleMapHtml, muscleChipsHtml, primaryMusclesLabel } from "./muscle-map.js?v=20261128a";
-import { bodyMapHtml, exerciseInZone, zoneName, zoneRank } from "./body-map.js?v=20261128a";
-import { openIntro } from "./onboarding.js?v=20261128a";
-import { openNotionImport, captureNotionRedirect } from "./notion-import.js?v=20261128a";
-import { computeStreak, STREAK_MILESTONES } from "./streak.js?v=20261128a";
-import { Social } from "./social.js?v=20261128a";
-import { mountPotes, unmountPotes, resetPotesView, bindPotes, editMyAvatar, setInvite, showPotesTab } from "./potes.js?v=20261128a";
-import { avatarSvg } from "./avatar.js?v=20261128a";
-import { Bridge, openSheet } from "./potes-ui.js?v=20261128a";
-import { mountBell, watchLive, renderHomeLine, bindHomeLine } from "./potes-notifs.js?v=20261128a";
-import { renderBilanLine, openBilan } from "./bilan.js?v=20261128a";
-import { renderPersoLine, announceLevel, currentLevel } from "./rpg-ui.js?v=20261128a";
-import { Groups } from "./group-sessions.js?v=20261128a";
-import { headHtml, syncProfileAvatar, migrateLook, heroSummary } from "./avatar3-ui.js?v=20261128a";
-import { openHero } from "./hero.js?v=20261128a";
-import { openWheel } from "./gift-wheel.js?v=20261128a";
-import { pushAllPerfs, publishMyPerfs } from "./potes-perfs.js?v=20261128a";
-import { openFriendPage, openMyProfileAsFriend } from "./potes-friend.js?v=20261128a";
-import { openSettings } from "./potes-settings.js?v=20261128a";
-import { openProgramShare, openProgramPreview, openProgramCompetition, openCommunity } from "./potes-programs.js?v=20261128a";
-import { SharedPrograms } from "./community.js?v=20261128a";
-import { applyTheme, onThemeChange } from "./theme.js?v=20261128a";
-import { Shop, openShop, formatMult } from "./shop.js?v=20261128a";
-import { nextTier as nextBonusTier } from "./flames.js?v=20261128a";
-import { buildSharedItems, findRecord, weekSessions, recordHistory, monthKey, programStats } from "./social-stats.js?v=20261128a";
+import { $, $all, formatDate, formatDuration, showToast, showLoading, openModal, closeModal, loadExerciseImage, applyImageFallback, illustrationHtml, uid } from "./utils.js?v=20261130a";
+import { DB, localDayKey } from "./db.js?v=20261130a";
+import { Auth } from "./auth.js?v=20261130a";
+import { i18n } from "./i18n.js?v=20261130a";
+import { EXERCISE_ALIASES } from "./exercise-aliases.js?v=20261130a";
+import { muscleName } from "./muscles.js?v=20261130a";
+import { openCustomExerciseForm } from "./custom-exercise.js?v=20261130a";
+import { getAllMuscleFocus, getAllMusclePortion, getAllContractionTypes, getExerciseById, getSimilarExercises } from "./exercises.js?v=20261130a";
+import { ExerciseDBAPI } from "./exercisedb-api.js?v=20261130a";
+import { buildWorkoutFromExercises, buildWorkoutFromRecentLog, completeCurrentSet, skipCurrentSet, skipCurrentExercise, replaceCurrentExercise, buildSessionLogFromWorkout, getCurrentBlock, getCurrentSet, isWorkoutComplete, findLatestExerciseLog, goToBlock, reopenBlock, updateSet, addDropSet, addDoneSet, addExercise, toggleSuperset, supersetPartner, sessionChanges, applyChanges } from "./workout.js?v=20261130a";
+import { openWorkoutMap, closeWorkoutMap, refreshWorkoutMap, isWorkoutMapOpen } from "./workout-map.js?v=20261130a";
+import { openLogEditor } from "./log-editor.js?v=20261130a";
+import { openIdeaBox } from "./idea-box.js?v=20261130a";
+import { maybeShowPatchNotes } from "./patch-notes.js?v=20261130a";
+import { renderWeightChart, weightPeriods } from "./charts.js?v=20261130a";
+import { mountNutrition, unmountNutrition } from "./nutrition.js?v=20261130a";
+import { openProgramWizard } from "./program-wizard.js?v=20261130a";
+import { muscleMapHtml, muscleChipsHtml, primaryMusclesLabel } from "./muscle-map.js?v=20261130a";
+import { bodyMapHtml, exerciseInZone, zoneName, zoneRank } from "./body-map.js?v=20261130a";
+import { openIntro } from "./onboarding.js?v=20261130a";
+import { openNotionImport, captureNotionRedirect } from "./notion-import.js?v=20261130a";
+import { computeStreak, STREAK_MILESTONES } from "./streak.js?v=20261130a";
+import { Social } from "./social.js?v=20261130a";
+import { mountPotes, unmountPotes, resetPotesView, bindPotes, editMyAvatar, setInvite, showPotesTab } from "./potes.js?v=20261130a";
+import { avatarSvg } from "./avatar.js?v=20261130a";
+import { Bridge, openSheet } from "./potes-ui.js?v=20261130a";
+import { mountBell, watchLive, renderHomeLine, bindHomeLine } from "./potes-notifs.js?v=20261130a";
+import { renderBilanLine, openBilan } from "./bilan.js?v=20261130a";
+import { renderPersoLine, announceLevel, currentLevel } from "./rpg-ui.js?v=20261130a";
+import { Groups } from "./group-sessions.js?v=20261130a";
+import { headHtml, syncProfileAvatar, migrateLook, restoreLook, heroSummary } from "./avatar3-ui.js?v=20261130a";
+import { openHero } from "./hero.js?v=20261130a";
+import { openWheel } from "./gift-wheel.js?v=20261130a";
+import { pushAllPerfs, publishMyPerfs } from "./potes-perfs.js?v=20261130a";
+import { openFriendPage, openMyProfileAsFriend } from "./potes-friend.js?v=20261130a";
+import { openSettings } from "./potes-settings.js?v=20261130a";
+import { openProgramShare, openProgramPreview, openProgramCompetition, openCommunity } from "./potes-programs.js?v=20261130a";
+import { SharedPrograms } from "./community.js?v=20261130a";
+import { applyTheme, onThemeChange } from "./theme.js?v=20261130a";
+import { Shop, openShop, formatMult } from "./shop.js?v=20261130a";
+import { nextTier as nextBonusTier } from "./flames.js?v=20261130a";
+import { buildSharedItems, findRecord, weekSessions, recordHistory, monthKey, programStats } from "./social-stats.js?v=20261130a";
 
 // Retour de la page d'autorisation Notion (#notion_auth=…) : lu avant tout, puis l'URL est nettoyée
 let notionReturn = captureNotionRedirect();
@@ -191,7 +191,12 @@ function init() {
   onThemeChange(() => { if (state.activeView === "progress") renderProgress(); });
   DB.onSaveState = onSaveState;
   // un enregistrement raté repart dès que le réseau revient
-  window.addEventListener("online", () => { if (DB.saveError) DB._saveToCloud(); });
+  window.addEventListener("online", () => DB.sendPending());
+  // retour dans l'appli (gardée ouverte en arrière-plan) et passage de minuit : nouveau jour, nouvelle pesée
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") onReturn(); });
+  window.addEventListener("focus", onReturn);
+  window.addEventListener("pageshow", onReturn);
+  setInterval(refreshDay, 30000);
   showLoading(true);
 
   Auth.onAuthStateChanged(async firebaseUser => {
@@ -1103,7 +1108,7 @@ function onSocialChange() {
   if (Social.joined && Social.perfViewers.length) publishMyPerfs().catch(() => {});
   // nouveau personnage : reprend les couleurs de l'ancien avatar, puis le profil public suit
   if (Social.loaded && !Social.error) {
-    if (migrateLook(Social.avatar)) renderMyAvatar();
+    if (migrateLook(Social.avatar) || restoreLook()) { renderMyAvatar(); if (state.activeView === "home") renderHome(); }
     if (Social.joined && Social.avatar?.v !== 3) syncProfileAvatar();
   }
   // programmes : étiquettes de partage seulement si elles ont changé
@@ -1483,7 +1488,7 @@ function openWeeklyBilan() {
 /* Scan morpho : module chargé seulement quand on l'ouvre (il ne ralentit pas le démarrage) */
 async function openMorphoScan() {
   try {
-    const { openMorpho } = await import("./morpho.js?v=20261128a");
+    const { openMorpho } = await import("./morpho.js?v=20261130a");
     openMorpho({
       load: () => DB.getMorpho(),
       save: result => DB.saveMorpho(result),
@@ -1838,9 +1843,47 @@ function focusStreakCard() {
 
 const FLAME_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ps-icon"/></svg>`;
 
+/* ─── Nouveau jour ───────────────────────────────────────
+   Sur iPhone, l'appli reste en mémoire d'un jour à l'autre : sans ça, la carte affichait
+   encore « Pesée faite aujourd'hui » le lendemain, et le jour était raté sans le savoir. */
+let shownDay = null; // jour affiché par la carte de pesée
+function onReturn() {
+  if (!state.user) return;
+  DB.sendPending();
+  refreshDay();
+}
+function refreshDay() {
+  if (!state.user || !shownDay || shownDay === localDayKey() || document.visibilityState === "hidden") return;
+  // on n'efface pas ce qui est en train d'être tapé
+  const typing = document.activeElement;
+  if (typing?.matches?.("#streak-input, #kcal-input") && typing.value) return;
+  state.streakEditing = state.kcalEditing = false;
+  onRemoteData("days");
+  const streak = computeStreak(state.weightLog);
+  if (streak.atRisk) showToast(t("streakRisk", { count: streak.current }));
+  reloadIfNewVersion();
+}
+
+/** Une appli jamais refermée garde l'ancienne version : au premier retour d'un nouveau jour, on prend la nouvelle */
+async function reloadIfNewVersion() {
+  const mine = new URL(import.meta.url).searchParams.get("v");
+  const busy = () => workoutInProgress() || state.activeView === "workout" || document.querySelector(".tl-sheet, .modal:not(.hidden)") || document.activeElement?.matches?.("input, textarea");
+  if (!mine || busy() || navigator.onLine === false) return;
+  const started = Date.now();
+  try {
+    const html = await (await fetch("./index.html", { cache: "no-store" })).text();
+    const live = /js\/app\.js\?v=([0-9a-z]+)/.exec(html)?.[1];
+    if (!live || live === mine || busy() || Date.now() - started > 5000) return;
+    if (sessionStorage.getItem("tl-reloaded-for") === live) return; // une seule fois par version
+    sessionStorage.setItem("tl-reloaded-for", live);
+    location.reload();
+  } catch { /* hors ligne, ou stockage indisponible : on verra la prochaine fois */ }
+}
+
 function renderStreak() {
   const card = $("#streak-card");
   if (!card) return;
+  shownDay = localDayKey();
   const s = computeStreak(state.weightLog);
   const lit = s.doneToday;
 

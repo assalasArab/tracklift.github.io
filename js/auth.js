@@ -1,4 +1,4 @@
-import { auth } from "./firebase-config.js?v=20261128a";
+import { auth } from "./firebase-config.js?v=20261130a";
 
 /* global firebase */
 const googleProvider = new firebase.auth.GoogleAuthProvider();

@@ -5,11 +5,11 @@
    Jamais le poids du corps ni la charge brute.
    On n'apparaît que si on l'a accepté, critère par critère.
    ═══════════════════════════════════════════════════════════ */
-import { showToast } from "./utils.js?v=20261128a";
-import { i18n } from "./i18n.js?v=20261128a";
-import { Social } from "./social.js?v=20261128a";
-import { boardValue, rankEntries, weekKey, monthKey } from "./social-stats.js?v=20261128a";
-import { t, esc, personAvatar, nameOf, MASCOT, Bridge, reducedMotion } from "./potes-ui.js?v=20261128a";
+import { showToast } from "./utils.js?v=20261130a";
+import { i18n } from "./i18n.js?v=20261130a";
+import { Social } from "./social.js?v=20261130a";
+import { boardValue, rankEntries, weekKey, monthKey } from "./social-stats.js?v=20261130a";
+import { t, esc, personAvatar, nameOf, MASCOT, Bridge, reducedMotion } from "./potes-ui.js?v=20261130a";
 
 export const CRITERIA = ["sessions", "streak", "records"];
 

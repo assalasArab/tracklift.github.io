@@ -134,6 +134,20 @@ export function classAt(path, level) {
   return { id, tier: CLASSES[id].tier, chain, pending, nextGate: GATES[CLASSES[id].tier] || null };
 }
 
+/** Classe d'après son identifiant ou son nom (accents et majuscules sans importance) ; null si inconnue */
+export function findClass(name) {
+  const plain = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z]/g, "");
+  const wanted = plain(name);
+  if (!wanted) return null;
+  return Object.keys(CLASSES).find(id => plain(id) === wanted) || Object.keys(CLASSES).find(id => [CLASSES[id].fr, CLASSES[id].en].some(n => plain(n) === wanted)) || null;
+}
+/** Les choix qui mènent à une classe : ["guerrier", "paladin"] */
+export function pathTo(classId) {
+  const path = [];
+  for (let id = classId; id && id !== "novice"; id = Object.keys(CLASSES).find(p => CLASSES[p].next.includes(id))) path.unshift(id);
+  return path;
+}
+
 /** Évolutions à venir de la classe actuelle (pour la frise) : [{ id, level, choice }] */
 export function upcoming(classId) {
   const out = [];
