@@ -6,7 +6,10 @@
    peut donc plus remettre un ancien héros, ni effacer des séances ou des achats.
    - listes (programmes, séances, achats…) : élément par élément, par identifiant ;
    - le reste (profil, nutrition, personnage…) : champ par champ ;
-   - même champ changé des deux côtés : le changement le plus récent gagne.
+   - même champ changé des deux côtés : le changement le plus récent gagne ;
+   - même programme changé des deux côtés : fusionné séance par séance ;
+   - « rev » monte à chaque enregistrement : s'il recule, une vieille version de l'appli a
+     réécrit tout le compte, et la bonne version (celle de l'appareil) est remise (restore).
    ═══════════════════════════════════════════════════════════ */
 
 export const LIST_KEYS = ["programs", "sessionLogs", "weightLog", "customExercises", "purchases"];
@@ -95,6 +98,51 @@ export function makePatch(base, local, at = Date.now()) {
 
 export const isEmptyPatch = patch => !patch || (!Object.keys(patch.lists || {}).length && !patch.set?.length && !patch.deleted?.length && !patch.restored?.length);
 
+/* ─── Même élément changé des deux côtés : fusion à trois (avant, moi, l'autre) ─── */
+const allIds = list => list.every(x => isObj(x) && x.id);
+const allPlain = list => list.every(x => typeof x === "string" || typeof x === "number");
+const byId = list => new Map(list.map(x => [x.id, x]));
+
+function mergeIdLists(was, mine, theirs, mineWins) {
+  const w = byId(was), m = byId(mine), t = byId(theirs);
+  const order = mineWins ? [...m.keys(), ...t.keys()] : [...t.keys(), ...m.keys()];
+  const out = [];
+  for (const id of new Set(order)) {
+    if (m.has(id) && t.has(id)) out.push(merge3(w.get(id), m.get(id), t.get(id), mineWins));
+    // présent d'un seul côté : ajouté (ou changé) → gardé ; là avant et pas touché → l'autre l'a retiré
+    else {
+      const only = m.get(id) ?? t.get(id);
+      if (!w.has(id) || !same(w.get(id), only)) out.push(clean(only));
+    }
+  }
+  return out;
+}
+function mergeSets(was, mine, theirs, mineWins) {
+  const w = new Set(was), m = new Set(mine), t = new Set(theirs);
+  const order = mineWins ? [...m, ...t] : [...t, ...m];
+  return [...new Set(order)].filter(x => (m.has(x) && t.has(x)) || !w.has(x));
+}
+
+export function merge3(was, mine, theirs, mineWins) {
+  if (same(mine, theirs) || same(was, mine)) return clean(theirs);
+  if (same(was, theirs)) return clean(mine);
+  if (isObj(mine) && isObj(theirs)) {
+    const out = {};
+    for (const key of new Set([...Object.keys(theirs), ...Object.keys(mine)])) {
+      const value = merge3(isObj(was) ? was[key] : undefined, mine[key], theirs[key], mineWins);
+      if (value !== undefined) out[key] = value;
+    }
+    return out;
+  }
+  if (Array.isArray(mine) && Array.isArray(theirs)) {
+    const before = Array.isArray(was) ? was : [];
+    const all = [...before, ...mine, ...theirs];
+    if (allIds(all)) return mergeIdLists(before, mine, theirs, mineWins);
+    if (allPlain(all)) return mergeSets(before, mine, theirs, mineWins);
+  }
+  return clean(mineWins ? mine : theirs);
+}
+
 /**
  * Pose un changement sur une version du document (souvent plus récente que celle d'où il vient).
  * remoteAt : date de cette version ; si un même champ a changé des deux côtés, le plus récent gagne.
@@ -114,7 +162,7 @@ export function applyPatch(remote, patch, remoteAt = 0) {
       if (!item?.id || tomb.has(item.id)) continue;
       const i = index.get(item.id);
       if (i === undefined) added.push(clean(item));
-      else if ((was && stable(list[i]) === was) || mineWins) list[i] = clean(item);
+      else list[i] = merge3(was ? JSON.parse(was) : null, item, list[i], mineWins);
     }
     let next = NEWEST_FIRST.has(key) ? [...added, ...list] : [...list, ...added];
     if (mine?.loose) next = [...next.filter(item => item?.id), ...clean(mine.loose)];
@@ -137,6 +185,77 @@ export function applyPatch(remote, patch, remoteAt = 0) {
   return out;
 }
 
+/** Ce qui manque dans « mine » est pris dans « other » ; rien de ce qui y est n'est changé */
+function fillIn(mine, other) {
+  if (mine == null) return clean(other);
+  if (isObj(mine) && isObj(other)) {
+    const out = {};
+    for (const key of new Set([...Object.keys(mine), ...Object.keys(other)])) {
+      const value = fillIn(mine[key], other[key]);
+      if (value !== undefined) out[key] = value;
+    }
+    return out;
+  }
+  if (Array.isArray(mine) && Array.isArray(other) && other.length && allIds([...mine, ...other])) {
+    const o = byId(other), m = byId(mine);
+    return [...mine.map(x => fillIn(x, o.get(x.id))), ...other.filter(x => !m.has(x.id)).map(clean)];
+  }
+  return clean(mine);
+}
+
+/** La version « remote » est-elle un retour en arrière par rapport à ce qu'on connaît ? */
+export function rolledBack(remote, known) {
+  const r = Number(remote?.rev) || 0, k = Number(known?.rev) || 0;
+  if (r || k) return r < k;
+  return (Number(remote?.savedAt) || 0) < (Number(known?.savedAt) || 0);
+}
+
+/**
+ * Une vieille version a réécrit le compte (ou on revient à une sauvegarde) : « mine » est la bonne version.
+ * Ce que l'autre a en plus (une séance faite entre-temps…) est gardé aussi.
+ */
+export function restore(mine, other) {
+  const out = clean(mine);
+  const tomb = tombstones(mine, other);
+  for (const key of LIST_KEYS) for (const item of mine?.[key] || []) if (item?.id) tomb.delete(item.id);
+  for (const key of LIST_KEYS) {
+    const own = mine?.[key] || [];
+    const have = new Set(own.map(item => item?.id).filter(Boolean));
+    const theirs = byId((other?.[key] || []).filter(item => item?.id));
+    const list = own.map(item => (key === "programs" && item?.id && theirs.has(item.id) ? fillIn(item, theirs.get(item.id)) : clean(item)));
+    const extra = [...theirs.values()].filter(item => !have.has(item.id) && !tomb.has(item.id)).map(clean);
+    out[key] = NEWEST_FIRST.has(key) ? [...extra, ...list] : [...list, ...extra];
+  }
+  for (const key of FIELD_KEYS) {
+    const a = mine?.[key] ?? null, b = other?.[key] ?? null;
+    if (key === "activeWorkout") out[key] = clean(a);
+    else if (WHOLE.has(key)) out[key] = clean(a ?? b);
+    else if (key === "rpg") out[key] = isObj(a) ? { ...clean(b || {}), ...Object.fromEntries(Object.entries(clean(a)).filter(([, v]) => v != null)) } : clean(b);
+    else out[key] = fillIn(a, b) ?? null;
+  }
+  out.deletedIds = pruneTombstones(tomb);
+  return out;
+}
+
+/** Séances de programme que la version a perdues, remises depuis « kept » */
+function fillPrograms(out, kept) {
+  const mine = byId((kept?.programs || []).filter(p => p?.id));
+  out.programs = (out.programs || []).map(p => (p?.id && mine.has(p.id) ? fillIn(p, mine.get(p.id)) : p));
+  return out;
+}
+
+/**
+ * Version reçue du serveur + ce que cet appareil a (local) et veut envoyer (patch).
+ * info : { rev, savedAt } de la version reçue ; known : ceux de la dernière version connue ici.
+ */
+export function mergeRemote(remote, info, local, patch, known) {
+  if (rolledBack(info, known)) return restore(local, remote);
+  const out = reconcile(remote, local, patch, Number(info.savedAt) || 0);
+  // même numéro mais autre contenu : deux appareils ont réparé le compte chacun de leur côté
+  const fork = !!info.rev && info.rev === known.rev && info.savedAt !== known.savedAt;
+  return fork ? fillPrograms(out, local) : out;
+}
+
 const sumOf = alloc => Object.values(alloc || {}).reduce((n, v) => n + (Number(v) || 0), 0);
 /**
  * Récupération (une fois par appareil) : « kept » est la copie que l'appareil avait gardée d'avant.
@@ -145,7 +264,7 @@ const sumOf = alloc => Object.values(alloc || {}).reduce((n, v) => n + (Number(v
  * une remise à zéro voulue laisse une répartition vide, qu'on respecte).
  */
 export function rescue(server, kept) {
-  const out = reconcile(server, kept, null);
+  const out = fillPrograms(reconcile(server, kept, null), kept);
   const now = server?.rpg, old = kept?.rpg;
   if (isObj(now) && isObj(old)) {
     const a = now.alloc, b = old.alloc;

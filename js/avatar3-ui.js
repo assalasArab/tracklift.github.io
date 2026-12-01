@@ -3,14 +3,14 @@
    (users/<uid> → rpg.look), publiée dans le profil des Potes.
    La fenêtre (équipement, apparence, boutique) est dans js/hero.js.
    ═══════════════════════════════════════════════════════════ */
-import { figureSvg, normalizeLook, visibleOutfit, visibleHat, visibleWeapon, DEFAULT_LOOK } from "./avatar3.js?v=20261130a";
-import { Social } from "./social.js?v=20261130a";
-import { normalizeAvatar } from "./avatar.js?v=20261130a";
-import { COSMETIC_BACKGROUNDS, COSMETICS, GEAR_ART, DEFAULT_OUTFIT, lookTag, cosmeticById } from "./cosmetics.js?v=20261130a";
-import { rpgState } from "./rpg-ui.js?v=20261130a";
-import { DB } from "./db.js?v=20261130a";
-import { GEAR, gearTag } from "./rpg.js?v=20261130a";
-import { openHero } from "./hero.js?v=20261130a";
+import { figureSvg, normalizeLook, visibleOutfit, visibleHat, visibleWeapon, DEFAULT_LOOK } from "./avatar3.js?v=20261201a";
+import { Social } from "./social.js?v=20261201a";
+import { normalizeAvatar } from "./avatar.js?v=20261201a";
+import { COSMETIC_BACKGROUNDS, COSMETICS, GEAR_ART, DEFAULT_OUTFIT, lookTag, cosmeticById } from "./cosmetics.js?v=20261201a";
+import { rpgState } from "./rpg-ui.js?v=20261201a";
+import { DB } from "./db.js?v=20261201a";
+import { GEAR, gearTag } from "./rpg.js?v=20261201a";
+import { openHero } from "./hero.js?v=20261201a";
 
 /* ─── Données : apparence enregistrée avec le personnage (users/<uid> → rpg.look) ─── */
 export function currentLook() { return normalizeLook((DB.getRpg() || {}).look); }

@@ -2,10 +2,37 @@
    Nouveautés : à l'ouverture de l'appli, une fenêtre annonce la mise à jour
    (une seule fois par mise à jour et par téléphone). La plus récente en tête.
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261130a";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261130a";
+import { i18n } from "./i18n.js?v=20261201a";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261201a";
 
 export const PATCHES = [
+  {
+    id: "2026-12-01",
+    fr: {
+      title: "Plus rien ne se perd",
+      items: [
+        "Corrigé : en rouvrant l'appli, une vieille copie restée dans un appareil pouvait remplacer tout ton compte (programmes, séances, héros). Elle est maintenant jetée, et ce que ton appareil a gardé revient tout seul.",
+        "Deux appareils peuvent modifier le même programme : les séances ajoutées de chaque côté sont gardées.",
+        "Nouveau : Mes sauvegardes (menu). Une copie par jour pendant une semaine, que tu peux récupérer en un bouton.",
+        "Nouveau : Santé et applis (menu). Tes pas et tes kcal mangées se remplissent tout seuls sur la carte d'accueil.",
+        "Sur iPhone : un raccourci lit Santé, où Yazio range tes kcal. Crée ton code et suis les 5 étapes.",
+        "Sur l'appli Android : TrackLift lit Santé Connect, en un bouton.",
+        "Les kcal que tu tapes toi-même ne sont jamais remplacées, et personne d'autre ne voit ces chiffres."
+      ]
+    },
+    en: {
+      title: "Nothing gets lost",
+      items: [
+        "Fixed: when reopening the app, an old copy left on a device could replace your whole account (programs, workouts, hero). It is now thrown away, and what your device kept comes back on its own.",
+        "Two devices can edit the same program: sessions added on each side are kept.",
+        "New: My backups (menu). One copy a day for a week, that you can restore with one button.",
+        "New: Health and apps (menu). Your steps and calories eaten fill in on their own on the home card.",
+        "On iPhone: a shortcut reads Health, where Yazio stores your calories. Create your code and follow the 5 steps.",
+        "On the Android app: TrackLift reads Health Connect, in one tap.",
+        "Calories you type yourself are never replaced, and nobody else sees these numbers."
+      ]
+    }
+  },
   {
     id: "2026-11-30",
     fr: {

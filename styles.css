@@ -3175,6 +3175,38 @@ button.nf-main { cursor: pointer; }
 .streak-kcal-value { font-family: var(--font-round); font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .streak-kcal-value small { margin-left: 3px; font-size: 12px; font-weight: 600; color: var(--text2); }
 .streak-kcal .streak-form, .streak-kcal .streak-cancel { grid-column: 1 / -1; }
+.streak-kcal-label small { display: block; font-size: 12px; font-weight: 500; }
+
+/* ─── Mes sauvegardes ─── */
+.bk-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+.bk-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: var(--radius); background: var(--surface); }
+.bk-day { margin: 0; font-family: var(--font-title); font-weight: 400; font-synthesis: none; font-size: 18px; line-height: 1.15; color: var(--text); }
+.bk-day:first-letter { text-transform: uppercase; }
+.bk-what { margin: 3px 0 0; font-size: 13.5px; line-height: 1.4; color: var(--text2); }
+.bk-item .btn { flex: none; }
+
+/* ─── Santé et applis ─── */
+.hl-wrap { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+.hl-today { padding: 14px 18px; margin: 12px 0; }
+.hl-kicker { margin: 0 0 4px; font-size: 12.5px; font-weight: 600; color: var(--text2); }
+.hl-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 4px 0; font-size: 15px; color: var(--text); }
+.hl-row b { font-family: var(--font-round); font-size: 21px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.hl-row small { margin-left: 3px; font-size: 12px; font-weight: 600; color: var(--text2); }
+.hl-row i { font-family: var(--font-body, inherit); font-style: normal; font-size: 14px; font-weight: 500; color: var(--text2); }
+.hl-last { margin: 0 0 12px; font-size: 13.5px; color: var(--text2); }
+.hl-link { display: block; margin: 10px auto 0; }
+.hl-title { margin: 0 0 4px; font-family: var(--font-title); font-weight: 400; font-synthesis: none; font-size: 20px; line-height: 1.15; color: var(--text); }
+.hl-sources { margin-top: 22px; padding-top: 16px; border-top: 1.5px dashed var(--border); }
+.hl-sources .pt-text { font-size: 15px; }
+.hl-steps { list-style: none; counter-reset: hl; margin: 18px 0 0; padding: 0; display: grid; gap: 20px; }
+.hl-steps > li { counter-increment: hl; position: relative; padding-left: 42px; }
+.hl-steps > li::before { content: counter(hl); position: absolute; left: 0; top: -3px; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--surface); font-family: var(--font-round); font-size: 16px; font-weight: 700; color: var(--accent-ink); }
+.hl-steps p { margin: 0 0 8px; font-size: 15px; line-height: 1.5; color: var(--text); text-wrap: pretty; }
+.hl-steps a.btn { text-decoration: none; }
+.hl-make { margin: 0 0 10px; padding-left: 20px; display: grid; gap: 10px; font-size: 15px; line-height: 1.5; color: var(--text); }
+.hl-make li::marker { font-weight: 700; color: var(--accent-ink); }
+.hl-make .btn { display: block; margin-top: 6px; }
+.hl-cut { display: block; margin: 24px auto 0; }
 .streak-history { display: block; margin: 10px auto 0; }
 .weight-day { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 12px; }
 .weight-day .item-subtitle { margin: 0; }

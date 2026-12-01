@@ -12,18 +12,18 @@
      wheel:<id>   { gift }    un tour joué et son gain (gift.ps compte dans js/flames.js)
      un achat payé avec un bon porte coupon: <id du tour>
    ═══════════════════════════════════════════════════════════ */
-import { firestore } from "./firebase-config.js?v=20261130a";
-import { DB } from "./db.js?v=20261130a";
-import { Shop } from "./shop.js?v=20261130a";
-import { i18n } from "./i18n.js?v=20261130a";
-import { cosmeticById, lookTag } from "./cosmetics.js?v=20261130a";
-import { HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261130a";
-import { figureSvg, pieceUrl, thumbUrl } from "./avatar3.js?v=20261130a";
-import { rarityByKey } from "./rpg-art.js?v=20261130a";
-import { xpForLevel, MAX_LEVEL, STATS, findClass, pathTo } from "./rpg.js?v=20261130a";
-import { ownsLook, currentLook, wornGear, syncProfileAvatar } from "./avatar3-ui.js?v=20261130a";
-import { openHero } from "./hero.js?v=20261130a";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261130a";
+import { firestore } from "./firebase-config.js?v=20261201a";
+import { DB } from "./db.js?v=20261201a";
+import { Shop } from "./shop.js?v=20261201a";
+import { i18n } from "./i18n.js?v=20261201a";
+import { cosmeticById, lookTag } from "./cosmetics.js?v=20261201a";
+import { HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261201a";
+import { figureSvg, pieceUrl, thumbUrl } from "./avatar3.js?v=20261201a";
+import { rarityByKey } from "./rpg-art.js?v=20261201a";
+import { xpForLevel, MAX_LEVEL, STATS, findClass, pathTo } from "./rpg.js?v=20261201a";
+import { ownsLook, currentLook, wornGear, syncProfileAvatar } from "./avatar3-ui.js?v=20261201a";
+import { openHero } from "./hero.js?v=20261201a";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261201a";
 
 /* ─── Les saisons : chacune a sa roue (100 parts en tout, la taille d'une case = sa chance) ───
    Dates en heure du téléphone. Une saison terminée : ses costumes ne se gagnent plus,
@@ -175,7 +175,11 @@ export const discounted = (price, coupon) => (coupon ? Math.max(0, Math.round((p
 export const normalizeCode = raw => String(raw || "").toUpperCase().replace(/\s+/g, "");
 const CODE_RE = /^[A-Z0-9-]{3,32}$/;
 /** Codes intégrés à l'appli : ils marchent même sans document dans la console */
-const BUILT_IN = { TRACKLIFT10: { active: true, spins: 1 } };
+const BUILT_IN = {
+  TRACKLIFT10: { active: true, spins: 1 },
+  // pesées perdues à cause du bug de novembre : remises sans passer par la console, jusqu'au 15 décembre
+  "FLAMME-STAIN": { active: true, spins: 1, fillFrom: "2026-11-07", fillTo: "2026-11-30", builtIn: true, until: new Date(2026, 11, 16).getTime() }
+};
 let fails = [];
 /** Vérifie un code et donne ses tours ; renvoie { ok, spins } ou { ok: false, reason } */
 export async function redeemCode(raw) {
@@ -200,14 +204,14 @@ export async function redeemCode(raw) {
   if (!data) { fails.push(now); return { ok: false, reason: "unknown" }; }
   // code réservé à un seul compte : pour les autres, il n'existe pas
   if (data.uid && data.uid !== DB.currentUserId) { fails.push(now); return { ok: false, reason: "unknown" }; }
-  if (data.active === false) return { ok: false, reason: "expired" };
+  if (data.active === false || (data.until && now > data.until)) return { ok: false, reason: "expired" };
   // réglage d'un compte (réservé à un seul compte : uid) : { level, balance } → niveau et réserve de points spé visés
   const adjusting = !!data.uid && (data.level != null || data.balance != null);
   const hero = heroGift(data);
   const spins = (adjusting || hero) && !Number(data.spins) ? 0 : Math.max(1, Math.min(MAX_SPINS, Math.floor(Number(data.spins) || 1)));
   if (!DB.getData() || DB.loadFailed) return { ok: false, reason: "save" };
   // geste commercial : les jours de pesée perdus sont remis d'abord (ils comptent dans le niveau réglé ensuite)
-  const days = data.uid && data.fillFrom && data.fillTo ? DB.fillMissingDays(String(data.fillFrom), String(data.fillTo)) : 0;
+  const days = (data.uid || data.builtIn) && data.fillFrom && data.fillTo ? DB.fillMissingDays(String(data.fillFrom), String(data.fillTo)) : 0;
   let adjust = null;
   let target = null;
   if (adjusting) {
