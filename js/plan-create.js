@@ -3,7 +3,7 @@
    programme guidé ou vide, séance, exercice, programme nutrition, import.
    L'appli donne les actions (act.wizard, act.empty, act.session(id)…).
    ═══════════════════════════════════════════════════════════ */
-import { openSheet, sheetHead, esc, t, tn } from "./potes-ui.js?v=20261202f";
+import { openSheet, sheetHead, esc, t, tn } from "./potes-ui.js?v=20261202g";
 
 const option = (go, title, sub, extra = "") => `
   <button type="button" class="drawer-menu-item drawer-cat" data-create="${go}"${extra}>

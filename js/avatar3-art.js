@@ -680,10 +680,10 @@ export const ART3 = {
     },
     "lame-legende": {
       "box": [
-        345,
-        375,
-        363,
-        423
+        296,
+        403,
+        385,
+        403
       ],
       "thumb": true
     },
@@ -693,6 +693,15 @@ export const ART3 = {
         404,
         415,
         437
+      ],
+      "thumb": true
+    },
+    "bouclier-royaume": {
+      "box": [
+        322,
+        392,
+        339,
+        400
       ],
       "thumb": true
     }

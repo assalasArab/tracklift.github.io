@@ -8,21 +8,21 @@
    Un objet choisi s'essaie sur le personnage avant de l'acheter.
    Règles du jeu : js/rpg.js ; légendes : js/lore.js.
    ═══════════════════════════════════════════════════════════ */
-import { character, CLASSES, GEAR, SLOTS, STATS, STAT_INFO, ATTR_INFO, GATES, upcoming, allocate, resetClass, equip, gearTag, className, gearName, CLASS_CHANGE_PRICE } from "./rpg.js?v=20261202f";
-import { emblemSvg, statIcon, gearIcon, BRANCH_COLORS, rarityOf, rarityOfPrice, rarityByKey } from "./rpg-art.js?v=20261202f";
-import { openWheel, wheelState, discounted, wheelOpen, seasonUntil, inSeason } from "./gift-wheel.js?v=20261202f";
-import { figureSvg, FACE_OPTIONS, thumbUrl } from "./avatar3.js?v=20261202f";
-import { COSMETIC_BACKGROUNDS, COSMETICS, cosmeticById, lookTag, GEAR_ART } from "./cosmetics.js?v=20261202f";
-import { SKINS, HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261202f";
-import { currentLook, saveLook, ownsLook, wornGear, syncProfileAvatar } from "./avatar3-ui.js?v=20261202f";
-import { rpgState, saveRpg, openClassChoice } from "./rpg-ui.js?v=20261202f";
-import { GEAR_LORE, LOOK_LORE, DYE_LORE, BRANCH_LORE, MERCHANT, loreText, pickLine } from "./lore.js?v=20261202f";
-import { i18n } from "./i18n.js?v=20261202f";
-import { showToast } from "./utils.js?v=20261202f";
-import { DB } from "./db.js?v=20261202f";
-import { Shop } from "./shop.js?v=20261202f";
-import { Social } from "./social.js?v=20261202f";
-import { openSheet, esc, cap, confirmSheet, reducedMotion, MASCOT } from "./potes-ui.js?v=20261202f";
+import { character, CLASSES, GEAR, SLOTS, STATS, STAT_INFO, ATTR_INFO, GATES, upcoming, allocate, resetClass, equip, gearTag, className, gearName, CLASS_CHANGE_PRICE } from "./rpg.js?v=20261202g";
+import { emblemSvg, statIcon, gearIcon, BRANCH_COLORS, rarityOf, rarityOfPrice, rarityByKey } from "./rpg-art.js?v=20261202g";
+import { openWheel, wheelState, discounted, wheelOpen, seasonUntil, inSeason } from "./gift-wheel.js?v=20261202g";
+import { figureSvg, FACE_OPTIONS, thumbUrl } from "./avatar3.js?v=20261202g";
+import { COSMETIC_BACKGROUNDS, COSMETICS, cosmeticById, lookTag, GEAR_ART } from "./cosmetics.js?v=20261202g";
+import { SKINS, HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261202g";
+import { currentLook, saveLook, ownsLook, wornGear, syncProfileAvatar, nextLookTag } from "./avatar3-ui.js?v=20261202g";
+import { rpgState, saveRpg, openClassChoice } from "./rpg-ui.js?v=20261202g";
+import { GEAR_LORE, LOOK_LORE, DYE_LORE, BRANCH_LORE, MERCHANT, loreText, pickLine } from "./lore.js?v=20261202g";
+import { i18n } from "./i18n.js?v=20261202g";
+import { showToast } from "./utils.js?v=20261202g";
+import { DB } from "./db.js?v=20261202g";
+import { Shop } from "./shop.js?v=20261202g";
+import { Social } from "./social.js?v=20261202g";
+import { openSheet, esc, cap, confirmSheet, reducedMotion, MASCOT } from "./potes-ui.js?v=20261202g";
 
 const PS = `<svg class="hx-ps" viewBox="0 0 24 24" aria-hidden="true"><use href="#ps-icon"/></svg>`;
 const ICON = {
@@ -844,7 +844,7 @@ export function openHero({ tab = "hero", slot = null, onChange } = {}) {
       const pay = discounted(info.price, coupon);
       if (rpgState().wallet.balance < pay) return;
       const [part, color] = info.id.split(":");
-      const tag = info.kind === "gear" ? gearTag(info.id) : info.kind === "dye" ? `${dyeKey(part)}:${color}` : lookTag(info.id);
+      const tag = info.kind === "gear" ? gearTag(info.id) : info.kind === "dye" ? `${dyeKey(part)}:${color}` : nextLookTag(info.id);
       // un achat payé avec un bon garde l'identifiant du bon : il ne sert qu'une fois
       if (!DB.addPurchase({ id: tag, price: pay, at: Date.now(), ...(coupon ? { coupon: coupon.id } : {}) })) return;
       st.coupon = null;

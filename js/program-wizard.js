@@ -4,8 +4,8 @@
    matériel, durée, charges de référence) puis construit un
    programme complet avec séries, répétitions et charges de départ.
    ═══════════════════════════════════════════════════════════ */
-import { illu } from "./illustrations.js?v=20261202f";
-import { showToast } from "./utils.js?v=20261202f";
+import { illu } from "./illustrations.js?v=20261202g";
+import { showToast, exerciseThumb } from "./utils.js?v=20261202g";
 
 /* ---------- bibliothèque de mouvements ----------
    gym / db / bw : exercice pour salle complète, haltères seuls, poids du corps (null = pas d'équivalent)
@@ -525,7 +525,7 @@ function renderSearchResults(query) {
   box.innerHTML = list.length ? list.map(ex => `
     <div class="wz-result-row">
       <button type="button" class="wz-result" data-act="add-ex" data-id="${esc(ex.id)}">
-        <span>+ ${esc(name(ex))}</span><small>${esc(String(ex.muscle_focus || "").replace(/_/g, " "))}</small>
+        ${exerciseThumb(ex)}<span class="wz-result-name">+ ${esc(name(ex))}</span><small>${esc(String(ex.muscle_focus || "").replace(/_/g, " "))}</small>
       </button>
       ${wiz.showDetails ? `<button type="button" class="wz-info" data-act="info" data-id="${esc(ex.id)}" aria-label="Détails : ${esc(name(ex))}">i</button>` : ""}
     </div>`).join("")

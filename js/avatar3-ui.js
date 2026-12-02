@@ -3,15 +3,15 @@
    (users/<uid> → rpg.look), publiée dans le profil des Potes.
    La fenêtre (équipement, apparence, boutique) est dans js/hero.js.
    ═══════════════════════════════════════════════════════════ */
-import { figureSvg, normalizeLook, visibleOutfit, visibleHat, visibleWeapon, DEFAULT_LOOK } from "./avatar3.js?v=20261202f";
-import { Social } from "./social.js?v=20261202f";
-import { normalizeAvatar } from "./avatar.js?v=20261202f";
-import { COSMETIC_BACKGROUNDS, COSMETICS, GEAR_ART, DEFAULT_OUTFIT, lookTag, cosmeticById } from "./cosmetics.js?v=20261202f";
-import { rpgState } from "./rpg-ui.js?v=20261202f";
-import { DB } from "./db.js?v=20261202f";
-import { GEAR, gearTag } from "./rpg.js?v=20261202f";
-import { openHero } from "./hero.js?v=20261202f";
-import { wornTitle } from "./trophies.js?v=20261202f";
+import { figureSvg, normalizeLook, visibleOutfit, visibleHat, visibleWeapon, DEFAULT_LOOK } from "./avatar3.js?v=20261202g";
+import { Social } from "./social.js?v=20261202g";
+import { normalizeAvatar } from "./avatar.js?v=20261202g";
+import { COSMETIC_BACKGROUNDS, COSMETICS, GEAR_ART, DEFAULT_OUTFIT, lookTag, cosmeticById } from "./cosmetics.js?v=20261202g";
+import { rpgState } from "./rpg-ui.js?v=20261202g";
+import { DB } from "./db.js?v=20261202g";
+import { GEAR, gearTag } from "./rpg.js?v=20261202g";
+import { openHero } from "./hero.js?v=20261202g";
+import { wornTitle } from "./trophies.js?v=20261202g";
 
 /* ─── Données : apparence enregistrée avec le personnage (users/<uid> → rpg.look) ─── */
 export function currentLook() { return normalizeLook((DB.getRpg() || {}).look); }
@@ -19,8 +19,28 @@ export function saveLook(patch) {
   const rpg = DB.getRpg() || {};
   DB.saveRpg({ ...rpg, look: { ...(rpg.look || {}), ...patch } });
 }
-/** Apparence à toi : gratuite, ou débloquée (un costume de la Roue des cadeaux se gagne toujours) */
-export const ownsLook = (id, price) => (!price && !cosmeticById(id)?.wheel) || DB.getPurchases().some(p => p.id === lookTag(id));
+/** Combien de fois ce skin est à toi : gagné ou acheté (look:<id>, puis look:<id>#2… s'il revient) moins fondu à la Forge */
+export function lookCount(id) {
+  const tag = lookTag(id);
+  let n = 0;
+  for (const p of DB.getPurchases()) {
+    const pid = String(p.id);
+    if (pid === tag || pid.startsWith(`${tag}#`)) n += 1;
+    else if (pid.startsWith("forge:")) n -= (p.forge?.used || []).filter(u => u === id).length;
+  }
+  return n;
+}
+/** Étiquette d'achat pour un skin (une nouvelle s'il a déjà été à toi puis fondu) */
+export function nextLookTag(id) {
+  const tag = lookTag(id);
+  const taken = new Set(DB.getPurchases().map(p => String(p.id)));
+  if (!taken.has(tag)) return tag;
+  let i = 2;
+  while (taken.has(`${tag}#${i}`)) i += 1;
+  return `${tag}#${i}`;
+}
+/** Apparence à toi : gratuite, ou débloquée (un costume du Coffre des cadeaux se gagne toujours) */
+export const ownsLook = (id, price) => (!price && !cosmeticById(id)?.wheel) || lookCount(id) > 0;
 
 /** L'avatar publié dans le profil (vu par les potes) : visage, couleurs, fond et tenue visible */
 export function profileAvatar() {

@@ -3,8 +3,8 @@
    charges, ajouter une série oubliée, retirer une série en trop.
    Rien n'est enregistré avant « Enregistrer ».
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261202f";
-import { openSheet, esc } from "./potes-ui.js?v=20261202f";
+import { i18n } from "./i18n.js?v=20261202g";
+import { openSheet, esc } from "./potes-ui.js?v=20261202g";
 
 const TEXT = {
   fr: {
@@ -69,7 +69,7 @@ export function openLogEditor({ log, title, nameOf, isTimed, findExercises, onSa
         <section class="card le-ex le-new">
           <h3 class="le-name">${esc(t.addExercise)}</h3>
           <input class="input le-search" type="search" autocomplete="off" placeholder="${esc(t.search)}" value="${esc(query)}" data-le-search aria-label="${esc(t.search)}">
-          <ul class="le-results">${query.trim() ? ((findExercises?.(query) || []).map(ex => `<li><button type="button" class="le-result" data-le-pick="${esc(ex.id)}">${esc(ex.name)}</button></li>`).join("") || `<li class="le-none">${esc(t.noResult)}</li>`) : ""}</ul>
+          <ul class="le-results">${query.trim() ? ((findExercises?.(query) || []).map(ex => `<li><button type="button" class="le-result" data-le-pick="${esc(ex.id)}">${ex.thumb || ""}<span>${esc(ex.name)}</span></button></li>`).join("") || `<li class="le-none">${esc(t.noResult)}</li>`) : ""}</ul>
         </section>
         <div class="le-dock">
           <button type="button" class="btn btn-surface" data-sheet-close>${esc(t.cancel)}</button>

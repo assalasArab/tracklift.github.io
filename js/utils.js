@@ -1,5 +1,5 @@
-import { i18n } from "./i18n.js?v=20261202f";
-import { openLayer } from "./back.js?v=20261202f";
+import { i18n } from "./i18n.js?v=20261202g";
+import { openLayer } from "./back.js?v=20261202g";
 
 export function uid() {
   return Math.random().toString(36).slice(2, 11) + Date.now().toString(36);
@@ -128,6 +128,12 @@ export function illustrationHtml(exercise, size = "thumb") {
     ${animated ? `<img class="ex-illu-end" src="${illu.end}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ""}
     ${ILLU_PLACEHOLDER}
   </div>`;
+}
+
+/** Miniature d'un exercice pour une liste de résultats ("" s'il n'a pas d'image), en <span> pour aller dans un bouton */
+export function exerciseThumb(exercise) {
+  if (!getExerciseIllustration(exercise)) return "";
+  return illustrationHtml(exercise, "thumb").replace(/<div/g, "<span").replace(/<\/div>/g, "</span>");
 }
 
 export function fallbackImage() {

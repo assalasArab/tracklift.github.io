@@ -4279,7 +4279,7 @@ body.workout-map-open.in-workout .main { padding-bottom: calc(120px + env(safe-a
 .hx-row-tag.is-locked .hx-ico { width: 13px; height: 13px; }
 .hx-shop-view { position: sticky; top: 8px; display: flex; flex-direction: column; gap: 8px; }
 .hx-shop-scene { aspect-ratio: 3 / 4.4; border-radius: 22px; }
-.hx-shop-scene .hx-doll { width: 88%; }
+.hx-shop-scene .hx-doll { width: 76%; margin-bottom: 6%; }   /* le personnage entier tient dans la carte, centré */
 .hx-shop-icon { position: absolute; top: 12px; left: 12px; z-index: 4; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--surface); box-shadow: inset 0 0 0 2px var(--r, var(--border)); }
 .hx-shop-icon img, .hx-shop-icon svg { width: 80%; height: 80%; object-fit: contain; }
 .hx-shop-info { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
@@ -4693,3 +4693,30 @@ body.rest-over .guided-card { box-shadow: inset 0 0 0 3px var(--p-orange); trans
 .gw-banner.is-lit .gw-banner-chest { animation: gcBob 1.6s var(--ease-out) infinite; transform-origin: 50% 90%; }
 @keyframes gcBob { 0%, 60%, 100% { transform: none; } 70% { transform: rotate(-7deg); } 80% { transform: rotate(6deg); } 90% { transform: rotate(-3deg); } }
 @media (prefers-reduced-motion: reduce) { .gc-reel.is-done .gc-card.is-win, .gw-banner.is-lit .gw-banner-chest { animation: none; } }
+
+/* ─── La Forge (dans le Coffre des cadeaux) : 3 skins de même rareté → 1 plus rare ─── */
+.gc-forge { margin-top: 18px; padding: 14px; border-radius: var(--radius-lg); background: var(--surface); }
+.gc-forge-text { margin: 0 0 12px; font-size: 14px; line-height: 1.4; color: var(--text2); }
+.gc-forge-tabs { margin-bottom: 12px; }
+.gc-forge-note { margin: 0; padding: 12px; border-radius: var(--radius); background: var(--bg); font-size: 14px; font-weight: 600; color: var(--text2); text-align: center; }
+.gc-forge-grid { margin-bottom: 12px; }
+.gc-pick { position: relative; display: block; width: 100%; min-width: 0; padding: 0; border: 0; border-radius: 14px; background: none; cursor: pointer; font: inherit; text-align: inherit; }
+.gc-pick .gc-card { width: 100%; height: 128px; transition: transform 160ms var(--ease-out), box-shadow 160ms; }
+.gc-pick.is-on .gc-card { box-shadow: inset 0 0 0 3px var(--p-orange), 0 0 0 2px color-mix(in srgb, var(--p-orange) 35%, transparent); transform: translateY(-2px); }
+.gc-pick.is-on::after { content: "✓"; position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--p-orange); color: #2b2620; font-weight: 800; font-size: 14px; }
+.gc-pick:focus-visible { outline: 3px solid var(--p-orange); outline-offset: 2px; }
+.gc-worn { position: absolute; top: 6px; left: 6px; padding: 2px 7px; border-radius: 999px; background: var(--p-brown); color: var(--cream); font-size: 12px; font-weight: 700; }
+.gc-forge-warn { margin: 0 0 10px; padding: 10px 12px; border-radius: var(--radius); background: color-mix(in srgb, var(--danger) 14%, var(--bg)); color: var(--text); font-size: 14px; font-weight: 600; }
+.gc-forge-actions { display: grid; gap: 8px; }
+.gc-forge-btn:disabled { opacity: 0.55; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .gc-pick .gc-card { transition: none; } .gc-pick.is-on .gc-card { transform: none; } }
+
+.gc-forge .hx-chip:not([aria-checked="true"]) { background: var(--bg); }
+
+/* miniatures dans les recherches d'exercices (séance, création guidée, séance passée) */
+#similar-list .exercise-item-head .ex-row { flex: 1; }
+.wz-result .ex-illu, .le-result .ex-illu { flex: none; }
+.wz-result .ex-illu-thumb, .le-result .ex-illu-thumb { width: 40px; height: 40px; border-radius: 10px; }
+.wz-result:has(.ex-illu) { align-items: center; }
+.wz-result .wz-result-name { flex: 1; }
+.le-result { display: flex; align-items: center; gap: 10px; }

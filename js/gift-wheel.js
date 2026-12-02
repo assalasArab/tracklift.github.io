@@ -13,19 +13,19 @@
      wheel:<id>   { gift }    un tour joué et son gain (gift.ps compte dans js/flames.js)
      un achat payé avec un bon porte coupon: <id du tour>
    ═══════════════════════════════════════════════════════════ */
-import { firestore } from "./firebase-config.js?v=20261202f";
-import { DB } from "./db.js?v=20261202f";
-import { Shop } from "./shop.js?v=20261202f";
-import { Social } from "./social.js?v=20261202f";
-import { i18n } from "./i18n.js?v=20261202f";
-import { cosmeticById, lookTag } from "./cosmetics.js?v=20261202f";
-import { HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261202f";
-import { figureSvg, pieceUrl, thumbUrl } from "./avatar3.js?v=20261202f";
-import { rarityByKey } from "./rpg-art.js?v=20261202f";
-import { xpForLevel, MAX_LEVEL, STATS, findClass, pathTo } from "./rpg.js?v=20261202f";
-import { ownsLook, currentLook, wornGear, syncProfileAvatar } from "./avatar3-ui.js?v=20261202f";
-import { openHero } from "./hero.js?v=20261202f";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261202f";
+import { firestore } from "./firebase-config.js?v=20261202g";
+import { DB } from "./db.js?v=20261202g";
+import { Shop } from "./shop.js?v=20261202g";
+import { Social } from "./social.js?v=20261202g";
+import { i18n } from "./i18n.js?v=20261202g";
+import { COSMETICS, cosmeticById, lookTag } from "./cosmetics.js?v=20261202g";
+import { HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261202g";
+import { figureSvg, pieceUrl, thumbUrl } from "./avatar3.js?v=20261202g";
+import { rarityByKey } from "./rpg-art.js?v=20261202g";
+import { xpForLevel, MAX_LEVEL, STATS, findClass, pathTo } from "./rpg.js?v=20261202g";
+import { ownsLook, currentLook, saveLook, wornGear, syncProfileAvatar, lookCount, nextLookTag } from "./avatar3-ui.js?v=20261202g";
+import { openHero } from "./hero.js?v=20261202g";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261202g";
 
 /* ─── Les saisons : chacune a sa roue (100 parts en tout, la taille d'une case = sa chance) ───
    Dates en heure du téléphone. Une saison terminée : ses costumes ne se gagnent plus,
@@ -66,10 +66,10 @@ export const SEASONS = [
     ]
   },
   {
-    // le Coffre de l'hiver : les skins de la saison 2 restent, les 6 nouveaux arrivent
+    // le Coffre de l'hiver : les skins de la saison 2 restent (sauf la Confrérie), les 6 nouveaux arrivent
     id: 3, starts: S3_START,
     wheel: [
-      { key: "ps50", kind: "ps", ps: 50, weight: 16, color: "#bee7b8" },
+      { key: "ps50", kind: "ps", ps: 50, weight: 12, color: "#bee7b8" },
       { key: "coupon20", kind: "coupon", pct: 20, weight: 12, color: "#fbe39a" },
       { key: "ps100", kind: "ps", ps: 100, weight: 9, color: "#d3dcbc" },
       { key: "dye", kind: "dye", weight: 9, color: "#f8d0d6" },
@@ -78,14 +78,14 @@ export const SEASONS = [
       { key: "bonnet", kind: "costume", item: "bonnet-heros", weight: 5 },
       { key: "bois", kind: "costume", item: "costume-heros-bois", weight: 6 },
       { key: "capuche", kind: "costume", item: "capuche-aigle", weight: 6 },
+      { key: "bouclier", kind: "costume", item: "skin-bouclier-royaume", weight: 4 },
       { key: "physicien", kind: "costume", item: "costume-physicien", weight: 6 },
       { key: "temps", kind: "costume", item: "costume-heros-temps", weight: 4 },
       { key: "lame", kind: "costume", item: "skin-lame-legende", weight: 3 },
       { key: "aigle", kind: "costume", item: "costume-aigle", weight: 4 },
       { key: "lameroi", kind: "costume", item: "skin-lame-roi", weight: 3 },
-      { key: "confrerie", kind: "costume", item: "costume-confrerie", weight: 2 },
-      { key: "loup", kind: "costume", item: "costume-loup-blanc", weight: 3 },
-      { key: "roi", kind: "costume", item: "costume-roi-dechu", weight: 2 }
+      { key: "loup", kind: "costume", item: "costume-loup-blanc", weight: 4 },
+      { key: "roi", kind: "costume", item: "costume-roi-dechu", weight: 3 }
     ]
   }
 ];
@@ -125,7 +125,13 @@ const TEXT = {
     },
     spins: "{n} coffres à ouvrir", spinsOne: "1 coffre à ouvrir", spinsNone: "Aucun coffre : entre un code ou achète un coffre.", buySpin: "Acheter un coffre", buyShort: "Il te manque {n} points spé pour un coffre.",
     spin: "Ouvrir le coffre", spinning: "Le coffre s'ouvre…", again: "Ouvrir encore",
-    win: "Tu gagnes", odds: "Dans ce coffre", card: { ps: "Points spé", coupon: "Bon de réduction" }, oddsSum: "Chance d'avoir un skin : {n} %",
+    win: "Tu gagnes", odds: "Dans ce coffre", card: { ps: "Points spé", coupon: "Bon de réduction" }, cancel: "Annuler",
+    forgeTitle: "La Forge", forgeText: "Fonds 3 skins de même rareté : tu reçois un skin de la rareté au-dessus, au hasard parmi ceux du coffre que tu n'as pas encore. Les 3 skins fondus disparaissent de ton sac.",
+    forgeTab: { epic: "Épique → Légendaire", legendary: "Légendaire → Mythique" },
+    forgeNone: "Tu n'as aucun skin de rareté {r} pour l'instant.", forgeFew: "Il te faut 3 skins de rareté {r} : tu en as {n}.",
+    forgeFull: "Tu as déjà tous les skins de rareté {r} du coffre : rien à forger.", forgeBtn: "Fondre 3 skins ({n}/3)",
+    forgeWarn: "Les 3 skins choisis vont disparaître de ton sac.", forgeConfirm: "Oui, les fondre", worn: "Porté",
+    forgeDetail: "Forgé avec 3 de tes skins. Il t'attend dans Mon héros › Apparence.", oddsSum: "Chance d'avoir un skin : {n} %",
     seg: { ps: "+{n} points spé", coupon: "Bon de réduction −{n} %", dye: "Teinture offerte" },
     detail: {
       costume: "Nouveau costume ! Il t'attend dans Mon héros › Apparence.",
@@ -159,7 +165,13 @@ const TEXT = {
     },
     spins: "{n} chests to open", spinsOne: "1 chest to open", spinsNone: "No chest: enter a code or buy a chest.", buySpin: "Buy a chest", buyShort: "You need {n} more spec points for a chest.",
     spin: "Open the chest", spinning: "The chest is opening…", again: "Open another",
-    win: "You win", odds: "In this chest", card: { ps: "Spec points", coupon: "Voucher" }, oddsSum: "Chance of a skin: {n} %",
+    win: "You win", odds: "In this chest", card: { ps: "Spec points", coupon: "Voucher" }, cancel: "Cancel",
+    forgeTitle: "The Forge", forgeText: "Melt 3 skins of the same rarity: you get a skin of the rarity above, at random among the chest's skins you don't have yet. The 3 melted skins leave your bag.",
+    forgeTab: { epic: "Epic → Legendary", legendary: "Legendary → Mythic" },
+    forgeNone: "You have no {r} skin yet.", forgeFew: "You need 3 {r} skins: you have {n}.",
+    forgeFull: "You already have every {r} skin in the chest: nothing to forge.", forgeBtn: "Melt 3 skins ({n}/3)",
+    forgeWarn: "The 3 chosen skins will leave your bag.", forgeConfirm: "Yes, melt them", worn: "Worn",
+    forgeDetail: "Forged from 3 of your skins. It's waiting in My hero › Look.", oddsSum: "Chance of a skin: {n} %",
     seg: { ps: "+{n} spec points", coupon: "−{n} % voucher", dye: "Free dye" },
     detail: {
       costume: "New costume! It's waiting in My hero › Look.",
@@ -209,7 +221,7 @@ const BUILT_IN = {
   // et tous les skins sauf le Bonnet du Héros et l'Épée de légende ; donné tout seul à l'ouverture (autoGift)
   "HEROS-YAIKI": {
     active: true, builtIn: true, who: "yaikiteiru", level: 19, until: new Date(2027, 0, 1).getTime(),
-    looks: ["tenue-armure", "tenue-robe", "skin-baton", "skin-epee", "skin-grimoire", "skin-sceptre", "skin-cle", "skin-dague", "skin-bouclier", "skin-faux",
+    looks: ["tenue-armure", "tenue-robe", "skin-faux",
       "costume-infini", "costume-nuages", "costume-aura", "costume-heros-bois", "costume-heros-temps", "costume-confrerie"]
   }
 };
@@ -245,7 +257,7 @@ export async function redeemCode(raw) {
   const hero = heroGift(data, locked);
   // skins offertes (looks : identifiants de js/cosmetics.js), seulement celles qu'on n'a pas encore
   const looks = locked && Array.isArray(data.looks)
-    ? [...new Set(data.looks.map(String))].filter(id => cosmeticById(id) && !DB.getPurchases().some(p => p.id === lookTag(id)))
+    ? [...new Set(data.looks.map(String))].filter(id => cosmeticById(id) && lookCount(id) <= 0)
     : [];
   const spins = (adjusting || hero || looks.length) && !Number(data.spins) ? 0 : Math.max(1, Math.min(MAX_SPINS, Math.floor(Number(data.spins) || 1)));
   if (!DB.getData() || DB.loadFailed) return { ok: false, reason: "save" };
@@ -261,7 +273,7 @@ export async function redeemCode(raw) {
     adjust = { earned: earned - w.earned, spent: earned - balance - w.spent };
     target = { level: level || null, balance };
   }
-  const gifts = looks.map(id => ({ id: lookTag(id), price: 0, at: now, from: "gift" }));
+  const gifts = looks.map(id => ({ id: nextLookTag(id), price: 0, at: now, from: "gift" }));
   if (!DB.addPurchases([...gifts, { id: codeTag(code), price: 0, at: now, spins, ...(adjust ? { adjust } : {}) }])) return { ok: false, reason: DB.getData() ? "used" : "save" };
   if (hero) DB.saveRpg({ ...(DB.getRpg() || {}), ...hero });
   return { ok: true, spins, days, adjusted: target, hero: !!hero, looks: looks.length };
@@ -270,6 +282,7 @@ export async function redeemCode(raw) {
 /** Cadeau réservé à un pseudo : donné tout seul à l'ouverture, une fois (renvoie { days, spins } ou null) */
 let autoDone = false;
 export async function autoGift() {
+  grantSplitShield();
   const who = Social.profile?.usernameLower;
   if (autoDone || !who || !DB.confirmed || DB.loadFailed || !DB._daysKnown) return null;
   const code = Object.keys(BUILT_IN).find(key => BUILT_IN[key].who === who && Date.now() < BUILT_IN[key].until);
@@ -277,6 +290,51 @@ export async function autoGift() {
   autoDone = true;
   const result = await redeemCode(code);
   return result.ok ? result : null;
+}
+
+/** L'Épée de légende venait avec le Bouclier du Royaume : qui l'avait avant le 3 décembre reçoit aussi le bouclier, une fois */
+const SPLIT_BEFORE = new Date(2026, 11, 3, 0, 0, 0).getTime();
+let shieldDone = false;
+function grantSplitShield() {
+  if (shieldDone || !DB.confirmed || DB.loadFailed || !DB.getData()) return;
+  shieldDone = true;
+  const list = DB.getPurchases();
+  const sword = list.find(p => String(p.id) === lookTag("skin-lame-legende"));
+  const shieldTag = lookTag("skin-bouclier-royaume");
+  if (!sword || (Number(sword.at) || 0) >= SPLIT_BEFORE || list.some(p => String(p.id) === shieldTag || String(p.id).startsWith(`${shieldTag}#`))) return;
+  DB.addPurchase({ id: shieldTag, price: 0, at: Date.now(), from: "split" });
+}
+
+/* ─── La Forge : 3 skins de même rareté fondus → 1 skin de la rareté au-dessus ───
+   Ce qu'on reçoit : au hasard (chances du coffre) parmi les skins de la rareté au-dessus du coffre en cours
+   qu'on n'a pas encore. Noté forge:<id> { forge: { used: [3 ids], got } } + look:<got> ; les skins fondus ne sont plus à soi. */
+export const FORGE_UP = { epic: "legendary", legendary: "mythic" };
+/** Les skins du coffre (toutes saisons) qu'on a, d'une rareté */
+export const forgeable = rarity => COSMETICS.filter(c => c.wheel && c.rarity === rarity && lookCount(c.id) > 0);
+/** Ce que la Forge peut donner pour cette rareté */
+export const forgePool = rarity => WHEEL().filter(seg => seg.kind === "costume" && cosmeticById(seg.item)?.rarity === FORGE_UP[rarity] && lookCount(seg.item) <= 0);
+export function forge(ids) {
+  if (!wheelOpen() || !Array.isArray(ids) || ids.length !== 3 || new Set(ids).size !== 3) return null;
+  const items = ids.map(id => cosmeticById(id));
+  if (items.some(item => !item?.wheel || lookCount(item.id) <= 0)) return null;
+  const rarity = items[0].rarity;
+  if (!FORGE_UP[rarity] || items.some(item => item.rarity !== rarity)) return null;
+  const pool = forgePool(rarity);
+  if (!pool.length) return null;
+  const total = pool.reduce((n, seg) => n + seg.weight, 0);
+  let r = randomInt(total * 1000) / 1000;
+  let seg = pool[pool.length - 1];
+  for (const x of pool) { r -= x.weight; if (r < 0) { seg = x; break; } }
+  const at = Date.now();
+  const id = `forge:${at.toString(36)}${randomInt(1e6).toString(36)}`;
+  if (!DB.addPurchases([{ id, price: 0, at, forge: { used: ids, got: seg.item } }, { id: nextLookTag(seg.item), price: 0, at, from: "forge" }])) return null;
+  // un skin fondu qu'on portait est retiré
+  const look = currentLook();
+  const off = {};
+  for (const item of items) if (look[item.slot] === item.id) off[item.slot] = null;
+  if (Object.keys(off).length) saveLook(off);
+  const reel = WHEEL().filter(x => x.kind === "costume" && cosmeticById(x.item)?.rarity === FORGE_UP[rarity]);
+  return { seg, gift: { kind: "costume", seg: seg.key, item: seg.item, forged: true }, reel };
 }
 
 const POINTS_MAX = 5 * MAX_LEVEL;
@@ -310,7 +368,7 @@ export function spinOnce({ paid = false } = {}) {
   else if (seg.kind === "costume") {
     const item = cosmeticById(seg.item);
     if (ownsLook(item.id, item.price)) gift = { kind: "costume", seg: seg.key, item: item.id, dup: true, refund: paid ? SPIN_PRICE : 0 };
-    else { gift = { kind: "costume", seg: seg.key, item: item.id }; extra.push({ id: lookTag(item.id), price: 0, at, from: "wheel" }); }
+    else { gift = { kind: "costume", seg: seg.key, item: item.id }; extra.push({ id: nextLookTag(item.id), price: 0, at, from: "wheel" }); }
   } else {
     const dyes = [...HAIR_COLORS.map(c => ["hairColor", c.id]), ...EYE_COLORS.map(c => ["eyeColor", c.id])]
       .filter(([key, color]) => priceOf(key, color) && !Shop.owned(key, color));
@@ -357,7 +415,7 @@ const STEP = 112;          // carte + espace
 const REEL_LEN = 54;
 const WIN_AT = 47;         // la carte gagnante, vers la fin de la bande
 const START_AT = 2;        // carte au centre avant l'ouverture
-const reelCards = win => Array.from({ length: REEL_LEN }, (_, i) => card(win && i === WIN_AT ? win : pickLook(), i === WIN_AT ? " data-gc-win" : "")).join("");
+const reelCards = (win, pick = pickLook) => Array.from({ length: REEL_LEN }, (_, i) => card(win && i === WIN_AT ? win : pick(), i === WIN_AT ? " data-gc-win" : "")).join("");
 
 function segLabel(seg) {
   const t = T();
@@ -371,7 +429,7 @@ function segLabel(seg) {
 export function openWheel({ onChange, onClose } = {}) {
   const { sheet } = openSheet({ onClose });
   sheet.classList.add("hx", "gw");
-  const st = { spinning: false, result: null, msg: null };
+  const st = { spinning: false, result: null, msg: null, forge: { from: "epic", picked: [], confirm: false } };
   const changed = () => { onChange?.(); syncProfileAvatar(); };
 
   /** Contenu du coffre : chaque lot avec sa chance, du plus rare au plus courant */
@@ -409,6 +467,7 @@ export function openWheel({ onChange, onClose } = {}) {
       <p class="gw-spins" aria-live="polite"></p>
       <div class="gw-result" aria-live="polite"></div>
       <div class="gw-actions"></div>
+      ${wheelOpen() ? `<section class="gc-forge" aria-labelledby="gc-forge-title"><h3 id="gc-forge-title" class="gc-h">${esc(T().forgeTitle)}</h3><p class="gc-forge-text">${esc(T().forgeText)}</p><div class="gc-forge-body"></div></section>` : ""}
       ${wheelOpen() ? contents() : ""}
     </div>`;
 
@@ -452,7 +511,7 @@ export function openWheel({ onChange, onClose } = {}) {
       rarity = rarityByKey(item.rarity);
       name = item[L];
       art = `<div class="gw-prize-fig">${figureSvg({ ...currentLook(), [item.slot]: item.id }, { view: "full", size: 112, frame: true, gear: wornGear(), label: name })}</div>`;
-      detail = gift.dup ? (gift.refund ? fill(t.detail.costumeDup, { n: gift.refund }) : t.detail.costumeDupFree) : t.detail.costume;
+      detail = gift.forged ? t.forgeDetail : gift.dup ? (gift.refund ? fill(t.detail.costumeDup, { n: gift.refund }) : t.detail.costumeDupFree) : t.detail.costume;
     } else if (gift.kind === "ps") {
       name = fill(t.seg.ps, { n: gift.ps });
       art = `<svg class="gw-prize-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#ps-icon"/></svg>`;
@@ -490,6 +549,36 @@ export function openWheel({ onChange, onClose } = {}) {
       </article>`;
   };
 
+  /** La Forge : choisir 3 skins de même rareté, confirmer, puis la bande révèle le skin forgé */
+  const renderForge = () => {
+    const box = $(".gc-forge-body");
+    if (!box) return;
+    const t = T();
+    const from = st.forge.from;
+    const owned = forgeable(from);
+    st.forge.picked = st.forge.picked.filter(id => owned.some(c => c.id === id));
+    const pool = forgePool(from);
+    const look = currentLook();
+    const rname = key => rarityByKey(key)[lang()].toLowerCase();
+    const tabs = `<div class="hx-chips gc-forge-tabs" role="radiogroup" aria-label="${esc(t.forgeTitle)}">${Object.keys(FORGE_UP).map(k => `<button type="button" role="radio" class="hx-chip" aria-checked="${k === from}" data-gc-from="${k}">${esc(t.forgeTab[k])}</button>`).join("")}</div>`;
+    let body;
+    if (!pool.length) body = `<p class="gc-forge-note">${esc(fill(t.forgeFull, { r: rname(FORGE_UP[from]) }))}</p>`;
+    else if (owned.length < 3) body = `<p class="gc-forge-note">${esc(fill(owned.length ? t.forgeFew : t.forgeNone, { r: rname(from), n: owned.length }))}</p>`;
+    else {
+      const n = st.forge.picked.length;
+      const grid = owned.map(c => {
+        const on = st.forge.picked.includes(c.id);
+        const worn = look[c.slot] === c.id;
+        return `<button type="button" class="gc-pick${on ? " is-on" : ""}" data-gc-pick="${esc(c.id)}" aria-pressed="${on}">${card({ kind: "costume", item: c.id })}${worn ? `<span class="gc-worn">${esc(t.worn)}</span>` : ""}</button>`;
+      }).join("");
+      const action = st.forge.confirm && n === 3
+        ? `<p class="gc-forge-warn" role="alert">${esc(t.forgeWarn)}</p><div class="gc-forge-actions"><button type="button" class="btn btn-primary btn-block" data-gc-forge-go>${esc(t.forgeConfirm)}</button><button type="button" class="btn btn-surface btn-block" data-gc-forge-cancel>${esc(t.cancel)}</button></div>`
+        : `<button type="button" class="btn btn-primary btn-block gc-forge-btn" data-gc-forge${n === 3 ? "" : " disabled"}>${esc(fill(t.forgeBtn, { n }))}</button>`;
+      body = `<div class="gc-grid gc-forge-grid">${grid}</div>${action}`;
+    }
+    box.innerHTML = tabs + body;
+  };
+
   const showResult = () => {
     st.spinning = false;
     reel.classList.remove("is-rolling");
@@ -497,6 +586,7 @@ export function openWheel({ onChange, onClose } = {}) {
     $("[data-gc-win]")?.classList.add("is-win");
     $(".gw-result").innerHTML = st.result ? prizeHtml(st.result) : "";
     renderBar();
+    renderForge();
     $(".gw-prize-name")?.focus({ preventScroll: true });
     $(".gw-result")?.scrollIntoView({ block: "nearest", behavior: reducedMotion() ? "auto" : "smooth" });
     try { navigator.vibrate?.([18, 40, 30]); } catch { /* sans vibreur */ }
@@ -509,10 +599,14 @@ export function openWheel({ onChange, onClose } = {}) {
     st.result = res;
     st.spinning = true;
     changed();
+    roll(res.seg);
+  };
+
+  /** La bande défile et s'arrête sur le gain (déjà tiré) : carte WIN_AT ; pick remplit le reste */
+  const roll = (winSeg, pick = pickLook) => {
     $(".gw-result").innerHTML = "";
     reel.classList.remove("is-done");
-    // une nouvelle bande : le gain (déjà tiré) est la carte WIN_AT, le reste au hasard
-    strip.innerHTML = reelCards(res.seg);
+    strip.innerHTML = reelCards(winSeg, pick);
     place(offsetFor(START_AT));
     renderBar();
     const target = offsetFor(WIN_AT, (Math.random() - 0.5) * (CARD_W - 28));
@@ -569,7 +663,36 @@ export function openWheel({ onChange, onClose } = {}) {
   });
 
   sheet.addEventListener("click", event => {
-    if (!wheelOpen() && event.target.closest("[data-gw-spin], [data-gw-buy]")) return;
+    if (!wheelOpen() && event.target.closest("[data-gw-spin], [data-gw-buy], [data-gc-from], [data-gc-pick], [data-gc-forge], [data-gc-forge-go]")) return;
+    // la Forge
+    const fromBtn = event.target.closest("[data-gc-from]");
+    if (fromBtn) { if (st.spinning) return; st.forge = { from: fromBtn.dataset.gcFrom, picked: [], confirm: false }; renderForge(); $(`[data-gc-from="${st.forge.from}"]`)?.focus(); return; }
+    const pickBtn = event.target.closest("[data-gc-pick]");
+    if (pickBtn) {
+      if (st.spinning) return;
+      const id = pickBtn.dataset.gcPick;
+      const picked = st.forge.picked;
+      st.forge.picked = picked.includes(id) ? picked.filter(x => x !== id) : picked.length < 3 ? [...picked, id] : picked;
+      st.forge.confirm = false;
+      renderForge();
+      $(`[data-gc-pick="${id}"]`)?.focus();
+      return;
+    }
+    if (event.target.closest("[data-gc-forge]")) { if (st.forge.picked.length === 3) { st.forge.confirm = true; renderForge(); $("[data-gc-forge-go]")?.focus(); } return; }
+    if (event.target.closest("[data-gc-forge-cancel]")) { st.forge.confirm = false; renderForge(); $("[data-gc-forge]")?.focus(); return; }
+    if (event.target.closest("[data-gc-forge-go]")) {
+      if (st.spinning) return;
+      const res = forge(st.forge.picked);
+      st.forge = { from: st.forge.from, picked: [], confirm: false };
+      if (!res) { renderForge(); return; }
+      st.result = res;
+      st.spinning = true;
+      changed();
+      renderForge();
+      reel.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" });
+      roll(res.seg, () => res.reel[randomInt(res.reel.length)]);
+      return;
+    }
     if (event.target.closest("[data-gw-spin]")) { spin(); return; }
     // acheter un tour puis le jouer tout de suite
     if (event.target.closest("[data-gw-buy]")) {
@@ -587,6 +710,7 @@ export function openWheel({ onChange, onClose } = {}) {
   });
 
   renderBar();
+  renderForge();
   $("#tl-sheet-title")?.focus();
   return sheet;
 }

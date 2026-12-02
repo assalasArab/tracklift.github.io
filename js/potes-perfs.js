@@ -5,11 +5,11 @@
    - défis sur un exercice : lancer, inviter, classement.
    Données : js/perfs.js ; sécurité : firestore.rules.
    ═══════════════════════════════════════════════════════════ */
-import { showToast } from "./utils.js?v=20261202f";
-import { i18n } from "./i18n.js?v=20261202f";
-import { Social } from "./social.js?v=20261202f";
-import { Perfs, perfsOf, challengeResult, challengeRanking } from "./perfs.js?v=20261202f";
-import { esc, openSheet, sheetHead, confirmSheet, personAvatar, nameOf, MASCOT, Bridge } from "./potes-ui.js?v=20261202f";
+import { showToast } from "./utils.js?v=20261202g";
+import { i18n } from "./i18n.js?v=20261202g";
+import { Social } from "./social.js?v=20261202g";
+import { Perfs, perfsOf, challengeResult, challengeRanking } from "./perfs.js?v=20261202g";
+import { esc, openSheet, sheetHead, confirmSheet, personAvatar, nameOf, MASCOT, Bridge } from "./potes-ui.js?v=20261202g";
 
 const DAY = 86400000;
 const TEXT = {

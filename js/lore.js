@@ -301,34 +301,6 @@ export const LOOK_LORE = {
     fr: "Copiée sur la robe d'un archimage qui ne l'a jamais su. Les étoiles brodées brillent sans aucun sort.",
     en: "Copied from an archmage's robe without them ever knowing. The embroidered stars shine without any spell."
   },
-  "skin-baton": {
-    fr: "Une réplique du bâton des premiers jours, taillée par le marchand. L'allure est là, ta vraie arme garde la force.",
-    en: "A replica of the day-one staff, carved by the merchant. The look is there; your real weapon keeps the power."
-  },
-  "skin-epee": {
-    fr: "Polie jusqu'à refléter ton visage après la séance. La lame est pour la galerie, la force vient de ton arme.",
-    en: "Polished until it reflects your post-workout face. The blade is for show; the strength comes from your weapon."
-  },
-  "skin-grimoire": {
-    fr: "Un carnet à l'ancienne, pendu à la ceinture. Il ne contient aucun sort… seulement tes meilleures séries.",
-    en: "An old-style log hanging from your belt. No spells inside… only your best sets."
-  },
-  "skin-sceptre": {
-    fr: "Sa pierre violette change de reflet selon ton humeur. Ce jour-là, elle était plutôt motivée.",
-    en: "Its purple gem changes shade with your mood. Today it looks rather motivated."
-  },
-  "skin-cle": {
-    fr: "Dorée à l'or fin par un Mécanicien qui avait trop de temps entre deux séries.",
-    en: "Gilded by a Mechanic who had too much time between sets."
-  },
-  "skin-dague": {
-    fr: "Une dague de parade, glissée dans la ceinture. Elle ne coupe rien, mais elle impressionne au vestiaire.",
-    en: "A parade dagger tucked into the belt. It cuts nothing, but it impresses in the locker room."
-  },
-  "skin-bouclier": {
-    fr: "Un bouclier violet porté dans le dos, comme ceux des gardes du Temple. Il ne protège de rien, mais personne n'ose te doubler à la machine.",
-    en: "A purple shield worn on the back, like those of the Temple guards. It protects from nothing, but nobody dares to cut in line at the machine."
-  },
   "skin-faux": {
     fr: "Une faux entourée d'une fumée violette. Purement décorative… du moins, c'est ce que dit le marchand.",
     en: "A scythe wrapped in purple smoke. Purely decorative… or so the merchant says."
@@ -380,6 +352,10 @@ export const LOOK_LORE = {
   "costume-loup-blanc": {
     fr: "Cuir, mailles et deux épées dans le dos : une pour les monstres, une pour les jours sans motivation. Va très bien avec des cheveux blancs.",
     en: "Leather, chainmail and two swords on the back: one for monsters, one for unmotivated days. Goes great with white hair."
+  },
+  "skin-bouclier-royaume": {
+    fr: "Le bouclier qui dormait à côté de l'Épée de légende. Il a encaissé des boules de feu, des rochers et des remarques sur ta prise de masse : il tient toujours.",
+    en: "The shield that slept next to the Legend sword. It has taken fireballs, boulders and comments about your bulk: it still holds."
   },
   "bonnet-heros": {
     fr: "Long, vert, pointu : impossible de le perdre de vue. Celui qui le porte a toujours l'air prêt à partir à l'aventure, même pour aller aux toilettes de la salle.",

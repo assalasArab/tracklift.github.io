@@ -2,10 +2,33 @@
    Nouveautés : à l'ouverture de l'appli, une fenêtre annonce la mise à jour
    (une seule fois par mise à jour et par téléphone). La plus récente en tête.
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261202f";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261202f";
+import { i18n } from "./i18n.js?v=20261202g";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261202g";
 
 export const PATCHES = [
+  {
+    id: "2026-12-02e",
+    fr: {
+      title: "La Forge",
+      items: [
+        "La Forge, dans le Coffre des cadeaux : fonds 3 skins de même rareté (épiques ou légendaires) et reçois un skin de la rareté au-dessus que tu n'as pas encore.",
+        "L'Épée de légende a un nouveau dessin, et le Bouclier du Royaume devient un skin à part, à gagner dans le coffre. Si tu avais l'épée, le bouclier t'est offert.",
+        "Les skins Bâton, Épée, Grimoire, Sceptre, Clé à molette, Dague et Bouclier quittent la boutique : ce sont des armes, elles sont dans Armes.",
+        "La Tenue de la Confrérie ne se gagne plus dans le coffre. Si tu l'as, tu la gardes.",
+        "Quand tu cherches un exercice (en séance, en créant ton programme, en corrigeant une séance), sa miniature s'affiche à côté."
+      ]
+    },
+    en: {
+      title: "The Forge",
+      items: [
+        "The Forge, in the Gift chest: melt 3 skins of the same rarity (epic or legendary) and get a skin of the rarity above that you don't have yet.",
+        "The Legend sword has a new drawing, and the Kingdom shield becomes its own skin, to win in the chest. If you had the sword, the shield is yours.",
+        "The Staff, Sword, Spellbook, Sceptre, Wrench, Dagger and Shield skins leave the shop: they are weapons, found in Weapons.",
+        "The Brotherhood attire can no longer be won in the chest. If you have it, you keep it.",
+        "When you search for an exercise (during a workout, building your program, fixing a workout), its thumbnail shows next to it."
+      ]
+    }
+  },
   {
     id: "2026-12-02d",
     fr: {

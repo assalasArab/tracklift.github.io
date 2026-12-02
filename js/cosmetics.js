@@ -38,13 +38,6 @@ export const COSMETICS = [
   { id: "tenue-tracklift", slot: "costume", fr: "Tenue TrackLift", en: "TrackLift outfit", price: 0, art: { outfit: "casual" } },
   { id: "tenue-armure", slot: "costume", fr: "Armure", en: "Armour", price: 300, art: { outfit: "armor" } },
   { id: "tenue-robe", slot: "costume", fr: "Robe de mage", en: "Mage robe", price: 300, art: { outfit: "robe" } },
-  { id: "skin-baton", slot: "weaponSkin", fr: "Bâton", en: "Staff", price: 150, art: { weapon: "staff" } },
-  { id: "skin-epee", slot: "weaponSkin", fr: "Épée", en: "Sword", price: 200, art: { weapon: "sword" } },
-  { id: "skin-grimoire", slot: "weaponSkin", fr: "Grimoire", en: "Spellbook", price: 200, art: { weapon: "grimoire" } },
-  { id: "skin-sceptre", slot: "weaponSkin", fr: "Sceptre", en: "Sceptre", price: 200, art: { weapon: "scepter" } },
-  { id: "skin-cle", slot: "weaponSkin", fr: "Clé à molette", en: "Wrench", price: 200, art: { weapon: "wrench" } },
-  { id: "skin-dague", slot: "weaponSkin", fr: "Dague", en: "Dagger", price: 200, art: { weapon: "dagger" } },
-  { id: "skin-bouclier", slot: "weaponSkin", fr: "Bouclier", en: "Shield", price: 250, art: { weapon: "shield" } },
   { id: "skin-faux", slot: "weaponSkin", fr: "Faux", en: "Scythe", price: 300, art: { weapon: "scythe" } },
   // costumes de la Roue des cadeaux (du moins rare au plus rare)
   { id: "costume-infini", slot: "costume", fr: "Tenue de l'Infini", en: "Infinity outfit", price: 0, wheel: true, rarity: "epic", art: { outfit: "gojo" } },
@@ -53,7 +46,8 @@ export const COSMETICS = [
   // saison 2 (dessins faits avec Gemini, installés par _bench/gemini-import.py)
   { id: "costume-heros-bois", slot: "costume", fr: "Tunique du Héros des Bois", en: "Woodland Hero tunic", price: 0, wheel: true, rarity: "epic", art: { outfit: "heros-bois" } },
   { id: "costume-heros-temps", slot: "costume", fr: "Tunique du Héros du Temps", en: "Hero of Time tunic", price: 0, wheel: true, rarity: "legendary", art: { outfit: "heros-temps" } },
-  { id: "skin-lame-legende", slot: "weaponSkin", fr: "Épée de légende et Bouclier du Royaume", en: "Legend sword and Kingdom shield", price: 0, wheel: true, rarity: "legendary", art: { weapon: "lame-legende" } },
+  { id: "skin-lame-legende", slot: "weaponSkin", fr: "Épée de légende", en: "Legend sword", price: 0, wheel: true, rarity: "legendary", art: { weapon: "lame-legende" } },
+  { id: "skin-bouclier-royaume", slot: "weaponSkin", fr: "Bouclier du Royaume", en: "Kingdom shield", price: 0, wheel: true, rarity: "epic", art: { weapon: "bouclier-royaume" } },
   { id: "bonnet-heros", slot: "hat", fr: "Bonnet du Héros", en: "Hero's cap", price: 0, wheel: true, rarity: "epic", art: { hat: "bonnet-heros" } },
   { id: "costume-confrerie", slot: "costume", fr: "Tenue de la Confrérie", en: "Brotherhood attire", price: 0, wheel: true, rarity: "mythic", art: { outfit: "confrerie" } },
   // décembre 2026, Coffre de l'hiver (dossier « new skin » : une skin avec coupe ou capuche est séparée en deux pièces)
