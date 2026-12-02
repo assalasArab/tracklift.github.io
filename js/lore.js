@@ -361,6 +361,10 @@ export const LOOK_LORE = {
     fr: "Une visière dorée qui cache tout : on ne sait jamais si son porteur sourit ou s'il est en train de souffrir sur sa dernière série.",
     en: "A golden visor that hides everything: you never know if its wearer is smiling or suffering through his last set."
   },
+  "skin-cle-lumiere": {
+    fr: "Une clé géante qui ouvre toutes les serrures… sauf celle de la salle le dimanche. Le porte-clé au bout tinte à chaque répétition.",
+    en: "A giant key that opens every lock… except the gym's on Sundays. The charm at the end jingles on every rep."
+  },
   "costume-porte-cle": {
     fr: "Veste noire, poches partout et chaussures deux fois trop grandes. Son porteur dit que l'amitié est sa plus grande force ; ses potes disent que c'est surtout son développé couché.",
     en: "Black jacket, pockets everywhere and shoes two sizes too big. Its wearer says friendship is his greatest strength; his friends say it's mostly his bench press."

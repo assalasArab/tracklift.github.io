@@ -59,6 +59,7 @@ export const COSMETICS = [
   { id: "capuche-aigle", slot: "hat", fr: "Capuche de l'Aigle blanc", en: "White Eagle hood", price: 0, wheel: true, rarity: "epic", art: { hat: "capuche-aigle" } },
   { id: "costume-spartan", slot: "costume", fr: "Armure du Spartan", en: "Spartan armour", price: 0, wheel: true, rarity: "legendary", art: { outfit: "spartan" } },
   { id: "casque-spartan", slot: "hat", fr: "Casque du Spartan", en: "Spartan helmet", price: 0, wheel: true, rarity: "epic", art: { hat: "casque-spartan" } },
+  { id: "skin-cle-lumiere", slot: "weaponSkin", fr: "Clé de lumière", en: "Key of light", price: 0, wheel: true, rarity: "legendary", art: { weapon: "cle-lumiere" } },
   { id: "costume-porte-cle", slot: "costume", fr: "Tenue du Porteur de Clé", en: "Keybearer outfit", price: 0, wheel: true, rarity: "legendary", art: { outfit: "porte-cle" } },
   { id: "costume-loup-blanc", slot: "costume", fr: "Armure du Loup blanc", en: "White Wolf armour", price: 0, wheel: true, rarity: "mythic", art: { outfit: "loup-blanc" } }
 ];

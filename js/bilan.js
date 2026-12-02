@@ -4,11 +4,11 @@
    « Par e-mail ». Les calculs sont dans bilan-engine.js (partagés
    avec l'envoi des e-mails).
    ═══════════════════════════════════════════════════════════ */
-import { buildBilan, bilanContent, bilanWeek, dayOf, formatters, shiftDay } from "./bilan-engine.js?v=20261202h";
-import { BILAN_EMAIL_READY } from "./bilan-config.js?v=20261202h";
-import { i18n } from "./i18n.js?v=20261202h";
-import { showToast } from "./utils.js?v=20261202h";
-import { openSheet, sheetHead, esc } from "./potes-ui.js?v=20261202h";
+import { buildBilan, bilanContent, bilanWeek, dayOf, formatters, shiftDay } from "./bilan-engine.js?v=20261202i";
+import { BILAN_EMAIL_READY } from "./bilan-config.js?v=20261202i";
+import { i18n } from "./i18n.js?v=20261202i";
+import { showToast } from "./utils.js?v=20261202i";
+import { openSheet, sheetHead, esc } from "./potes-ui.js?v=20261202i";
 
 const UI = {
   fr: {

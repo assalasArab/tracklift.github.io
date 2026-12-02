@@ -2,10 +2,27 @@
    Nouveautés : à l'ouverture de l'appli, une fenêtre annonce la mise à jour
    (une seule fois par mise à jour et par téléphone). La plus récente en tête.
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261202h";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261202h";
+import { i18n } from "./i18n.js?v=20261202i";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261202i";
 
 export const PATCHES = [
+  {
+    id: "2026-12-02g",
+    fr: {
+      title: "Clé de lumière",
+      items: [
+        "Nouveau skin d'arme dans le coffre : la Clé de lumière, portée dans le dos.",
+        "La coupe en pointes et l'Armure du Spartan ont un dessin plus propre."
+      ]
+    },
+    en: {
+      title: "Key of light",
+      items: [
+        "New weapon skin in the chest: the Key of light, worn on the back.",
+        "The spiky haircut and the Spartan armour have a cleaner drawing."
+      ]
+    }
+  },
   {
     id: "2026-12-02f",
     fr: {
