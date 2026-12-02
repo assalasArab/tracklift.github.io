@@ -4,8 +4,8 @@
    matériel, durée, charges de référence) puis construit un
    programme complet avec séries, répétitions et charges de départ.
    ═══════════════════════════════════════════════════════════ */
-import { illu } from "./illustrations.js?v=20261202i";
-import { showToast, exerciseThumb } from "./utils.js?v=20261202i";
+import { illu } from "./illustrations.js?v=20261202j";
+import { showToast, exerciseThumb } from "./utils.js?v=20261202j";
 
 /* ---------- bibliothèque de mouvements ----------
    gym / db / bw : exercice pour salle complète, haltères seuls, poids du corps (null = pas d'équivalent)

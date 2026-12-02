@@ -13,19 +13,19 @@
      wheel:<id>   { gift }    un tour joué et son gain (gift.ps compte dans js/flames.js)
      un achat payé avec un bon porte coupon: <id du tour>
    ═══════════════════════════════════════════════════════════ */
-import { firestore } from "./firebase-config.js?v=20261202i";
-import { DB } from "./db.js?v=20261202i";
-import { Shop } from "./shop.js?v=20261202i";
-import { Social } from "./social.js?v=20261202i";
-import { i18n } from "./i18n.js?v=20261202i";
-import { COSMETICS, cosmeticById, lookTag } from "./cosmetics.js?v=20261202i";
-import { HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261202i";
-import { figureSvg, pieceUrl, thumbUrl } from "./avatar3.js?v=20261202i";
-import { rarityByKey } from "./rpg-art.js?v=20261202i";
-import { xpForLevel, MAX_LEVEL, STATS, findClass, pathTo } from "./rpg.js?v=20261202i";
-import { ownsLook, currentLook, saveLook, wornGear, syncProfileAvatar, lookCount, nextLookTag } from "./avatar3-ui.js?v=20261202i";
-import { openHero } from "./hero.js?v=20261202i";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261202i";
+import { firestore } from "./firebase-config.js?v=20261202j";
+import { DB } from "./db.js?v=20261202j";
+import { Shop } from "./shop.js?v=20261202j";
+import { Social } from "./social.js?v=20261202j";
+import { i18n } from "./i18n.js?v=20261202j";
+import { COSMETICS, cosmeticById, lookTag } from "./cosmetics.js?v=20261202j";
+import { HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261202j";
+import { figureSvg, pieceUrl, thumbUrl } from "./avatar3.js?v=20261202j";
+import { rarityByKey } from "./rpg-art.js?v=20261202j";
+import { xpForLevel, MAX_LEVEL, STATS, findClass, pathTo } from "./rpg.js?v=20261202j";
+import { ownsLook, currentLook, saveLook, wornGear, syncProfileAvatar, lookCount, nextLookTag } from "./avatar3-ui.js?v=20261202j";
+import { openHero } from "./hero.js?v=20261202j";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261202j";
 
 /* ─── Les saisons : chacune a sa roue (100 parts en tout, la taille d'une case = sa chance) ───
    Dates en heure du téléphone. Une saison terminée : ses costumes ne se gagnent plus,
