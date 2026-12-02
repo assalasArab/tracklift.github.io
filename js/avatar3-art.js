@@ -339,6 +339,14 @@ export const ART3 = {
         415,
         299
       ]
+    },
+    "h16": {
+      "box": [
+        255,
+        28,
+        492,
+        448
+      ]
     }
   },
   "outfit": {
@@ -541,6 +549,22 @@ export const ART3 = {
         371,
         522
       ]
+    },
+    "porte-cle": {
+      "box": [
+        311,
+        477,
+        361,
+        545
+      ]
+    },
+    "spartan": {
+      "box": [
+        327,
+        444,
+        318,
+        578
+      ]
     }
   },
   "weapon": {
@@ -722,6 +746,15 @@ export const ART3 = {
         35,
         435,
         484
+      ],
+      "hideHair": true
+    },
+    "casque-spartan": {
+      "box": [
+        291,
+        27,
+        401,
+        427
       ],
       "hideHair": true
     }

@@ -353,6 +353,18 @@ export const LOOK_LORE = {
     fr: "Cuir, mailles et deux épées dans le dos : une pour les monstres, une pour les jours sans motivation. Va très bien avec des cheveux blancs.",
     en: "Leather, chainmail and two swords on the back: one for monsters, one for unmotivated days. Goes great with white hair."
   },
+  "costume-spartan": {
+    fr: "Une armure verte de soldat d'élite, numéro 117 gravé quelque part. Elle ne quitte jamais son porteur : il paraît qu'il dort avec, et qu'il fait ses squats avec aussi.",
+    en: "A green elite soldier's armour, number 117 engraved somewhere. It never leaves its wearer: they say he sleeps in it, and squats in it too."
+  },
+  "casque-spartan": {
+    fr: "Une visière dorée qui cache tout : on ne sait jamais si son porteur sourit ou s'il est en train de souffrir sur sa dernière série.",
+    en: "A golden visor that hides everything: you never know if its wearer is smiling or suffering through his last set."
+  },
+  "costume-porte-cle": {
+    fr: "Veste noire, poches partout et chaussures deux fois trop grandes. Son porteur dit que l'amitié est sa plus grande force ; ses potes disent que c'est surtout son développé couché.",
+    en: "Black jacket, pockets everywhere and shoes two sizes too big. Its wearer says friendship is his greatest strength; his friends say it's mostly his bench press."
+  },
   "skin-bouclier-royaume": {
     fr: "Le bouclier qui dormait à côté de l'Épée de légende. Il a encaissé des boules de feu, des rochers et des remarques sur ta prise de masse : il tient toujours.",
     en: "The shield that slept next to the Legend sword. It has taken fireballs, boulders and comments about your bulk: it still holds."

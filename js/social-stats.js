@@ -4,7 +4,7 @@
    gonfler ses chiffres. C'est accepté entre potes.
    Semaines du lundi au dimanche et mois à l'heure de Paris.
    ═══════════════════════════════════════════════════════════ */
-import { computeStreak } from "./streak.js?v=20261202g";
+import { computeStreak } from "./streak.js?v=20261202h";
 
 const WEEKDAYS = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 };
 const PARIS = new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Paris", year: "numeric", month: "numeric", day: "numeric", weekday: "short" });
@@ -141,7 +141,7 @@ export function buildSharedItems({ share = {}, board = {}, weeklyGoal = 3, logs 
   const monthRecords = records.filter(r => monthKey(r.date) === month);
   const clip = (text, n) => String(text || "").slice(0, n);
 
-  if (share.hero && hero) items.hero = { level: hero.level, cls: hero.cls, outfit: hero.outfit || null, weapon: hero.weapon || null, hat: hero.hat || null, title: hero.title || null };
+  if (share.hero && hero) items.hero = { level: hero.level, cls: hero.cls, outfit: hero.outfit || null, weapon: hero.weapon || null, offhand: hero.offhand || null, hat: hero.hat || null, title: hero.title || null };
   // séance en cours : visible 3 h au plus (une appli fermée en pleine séance ne laisse pas le point allumé)
   if (share.live && live?.since) items.live = { since: live.since, until: live.since + 3 * 3600000, name: clip(live.name, 40) };
   if (share.streak) items.streak = streak;

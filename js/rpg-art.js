@@ -5,7 +5,7 @@
      ailes, couronne dorée) ;
    - les icônes des caractéristiques et de l'équipement.
    ═══════════════════════════════════════════════════════════ */
-import { CLASSES } from "./rpg.js?v=20261202g";
+import { CLASSES } from "./rpg.js?v=20261202h";
 
 export const BRANCH_COLORS = {
   novice: "#8d8e95",

@@ -3,9 +3,9 @@
    Firestore ideas/<id> { text, uid, createdAt, lang } : écrit par l'appli,
    lu et vidé seulement par l'administrateur (tools/ideas/ideas.mjs).
    ═══════════════════════════════════════════════════════════ */
-import { firestore } from "./firebase-config.js?v=20261202g";
-import { i18n } from "./i18n.js?v=20261202g";
-import { openSheet, esc } from "./potes-ui.js?v=20261202g";
+import { firestore } from "./firebase-config.js?v=20261202h";
+import { i18n } from "./i18n.js?v=20261202h";
+import { openSheet, esc } from "./potes-ui.js?v=20261202h";
 
 const TEXT = {
   fr: {

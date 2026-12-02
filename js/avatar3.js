@@ -11,9 +11,9 @@
    Une « skin » se pose sur l'emplacement de son équipement : elle remplace
    le dessin, les bonus restent ceux de l'équipement.
    ═══════════════════════════════════════════════════════════ */
-import { ART3 } from "./avatar3-art.js?v=20261202g";
-import { SKINS, HAIR_COLORS, EYE_COLORS } from "./avatar-parts.js?v=20261202g";
-import { COSMETIC_BACKGROUNDS, cosmeticById, GEAR_ART, DEFAULT_OUTFIT } from "./cosmetics.js?v=20261202g";
+import { ART3 } from "./avatar3-art.js?v=20261202h";
+import { SKINS, HAIR_COLORS, EYE_COLORS } from "./avatar-parts.js?v=20261202h";
+import { COSMETIC_BACKGROUNDS, cosmeticById, GEAR_ART, DEFAULT_OUTFIT } from "./cosmetics.js?v=20261202h";
 
 const VERSION = "4";
 const a3 = file => `./assets/avatar3/${file}.png?a=${VERSION}`;
@@ -40,12 +40,14 @@ export function normalizeLook(look) {
     eyes: option("eyes"), mouth: option("mouth"), hair: option("hair"),
     costume: l.costume || null,
     weaponSkin: l.weaponSkin || null,
+    offhandSkin: l.offhandSkin || null,
     companion: l.companion || null,
     hat: l.hat || null,
     // couvre-chef publié dans le profil (vu par les potes, rangé dans « accessory »)
     hatArt: ART3.hat?.[l.hatArt || l.accessory] ? (l.hatArt || l.accessory) : null,
     // arme vue par les potes (héros partagé)
     weaponArt: ART3.weapon?.[l.weaponArt] ? l.weaponArt : null,
+    offhandArt: ART3.weapon?.[l.offhandArt] ? l.offhandArt : null,
     // tenue visible publiée dans le profil (avatar vu par les potes)
     outfitArt: ART3.outfit?.[l.outfitArt || l.outfit] ? (l.outfitArt || l.outfit) : null
   };
@@ -68,12 +70,15 @@ function wornPieces(l, gear = {}) {
   const outfit = cosmeticById(l.costume)?.art?.outfit || GEAR_ART[gear.outfit]?.outfit || l.outfitArt || DEFAULT_OUTFIT;
   const weapon = cosmeticById(l.weaponSkin)?.art?.weapon || GEAR_ART[gear.weapon]?.weapon || l.weaponArt || null;
   const hat = cosmeticById(l.hat)?.art?.hat || l.hatArt || null;
-  return { outfit, weapon, hat: ART3.hat?.[hat] ? hat : null };
+  const offhand = cosmeticById(l.offhandSkin)?.art?.weapon || GEAR_ART[gear.offhand]?.weapon || l.offhandArt || null;
+  return { outfit, weapon, offhand: offhand && offhand !== weapon ? offhand : null, hat: ART3.hat?.[hat] ? hat : null };
 }
 /** Couvre-chef visible (pour le profil public) */
 export const visibleHat = look => wornPieces(normalizeLook(look)).hat;
 /** Arme visible (dessin), pour le héros partagé avec les potes */
 export const visibleWeapon = (look, gear) => wornPieces(normalizeLook(look), gear).weapon;
+/** Seconde main visible (bouclier), pour le héros partagé avec les potes */
+export const visibleOffhand = (look, gear) => wornPieces(normalizeLook(look), gear).offhand;
 
 /** Adresse du dessin d'une pièce */
 export const pieceUrl = (cat, name) => (ART3[cat]?.[name] ? a3(`${cat}-${name}`) : null);
@@ -90,7 +95,11 @@ function characterSvg(l, colors, id, gear) {
   const worn = wornPieces(l, gear);
   const W = worn.weapon && ART3.weapon?.[worn.weapon];
   const weapon = W ? img(`weapon-${worn.weapon}`, W.box) : "";
-  // les armes se portent dans le dos (dessinées avant le corps), sauf celles portées devant
+  const Wo = worn.offhand && ART3.weapon?.[worn.offhand];
+  const offhand = Wo ? img(`weapon-${worn.offhand}`, Wo.box) : "";
+  // les armes se portent dans le dos (dessinées avant le corps), sauf celles portées devant ;
+  // la seconde main (bouclier) est contre le dos, l'arme principale passe par-dessus
+  if (!Wo?.front) body += offhand;
   if (!W?.front) body += weapon;
   const B = ART3.body;
   if (B) {
@@ -99,6 +108,7 @@ function characterSvg(l, colors, id, gear) {
   }
   const O = ART3.outfit?.[worn.outfit];
   if (O) body += img(`outfit-${worn.outfit}`, O.box);
+  if (Wo?.front) body += offhand;
   if (W?.front) body += weapon;
   const M = ART3.mouth?.[l.mouth];
   if (M) body += img(`mouth-${l.mouth}`, M.box);

@@ -2,10 +2,29 @@
    Nouveautés : à l'ouverture de l'appli, une fenêtre annonce la mise à jour
    (une seule fois par mise à jour et par téléphone). La plus récente en tête.
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261202g";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261202g";
+import { i18n } from "./i18n.js?v=20261202h";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261202h";
 
 export const PATCHES = [
+  {
+    id: "2026-12-02f",
+    fr: {
+      title: "Seconde main et nouveaux skins",
+      items: [
+        "Nouveaux skins dans le coffre : Armure du Spartan, Casque du Spartan et Tenue du Porteur de Clé. Une nouvelle coupe en pointes est dans Mon héros › Apparence, dans la couleur de ton choix.",
+        "Nouvel emplacement « Seconde main » dans Mon héros : porte un bouclier en plus de ton arme, par exemple l'Épée de légende avec le Bouclier du Royaume.",
+        "Les boucliers d'équipement (Grand bouclier, Égide céleste, Rempart de l'aurore) peuvent aussi aller en seconde main, avec leurs bonus."
+      ]
+    },
+    en: {
+      title: "Off-hand and new skins",
+      items: [
+        "New skins in the chest: Spartan armour, Spartan helmet and Keybearer outfit. A new spiky haircut is in My hero › Look, in the colour of your choice.",
+        "New “Off-hand” slot in My hero: wear a shield on top of your weapon, for example the Legend sword with the Kingdom shield.",
+        "Gear shields (Tower shield, Celestial aegis, Dawn bulwark) can also go in the off-hand, with their bonuses."
+      ]
+    }
+  },
   {
     id: "2026-12-02e",
     fr: {

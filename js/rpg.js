@@ -247,7 +247,10 @@ export const GEAR = Object.fromEntries([
   A("couronneEternelle", 90, 5000, { fce: 22, agi: 22, int: 22, vol: 22, vit: 22 }, "crown", 3, "Couronne éternelle", "Eternal crown")
 ]);
 
-export const SLOTS = ["weapon", "outfit", "accessory"];
+export const SLOTS = ["weapon", "offhand", "outfit", "accessory"];
+/** Seconde main : seulement les boucliers (ils se portent aussi en arme principale) */
+export const isShield = item => item?.slot === "weapon" && item.art === "shield";
+export const fitsSlot = (item, slot) => !!item && (slot === "offhand" ? isShield(item) : item.slot === slot);
 export const gearTag = id => `gear:${id}`;
 
 /** L'objet peut-il être porté maintenant ? (niveau atteint et bonne classe) */
@@ -313,7 +316,8 @@ export function character({ xp = 0, rpg = null, owned = () => false } = {}) {
   for (const slot of SLOTS) {
     const id = rpg?.gear?.[slot];
     const item = GEAR[id];
-    if (!item || item.slot !== slot || !owned(id)) continue;
+    // un même bouclier ne compte qu'une fois, même s'il était noté dans les deux mains
+    if (!fitsSlot(item, slot) || !owned(id) || (slot === "offhand" && rpg?.gear?.weapon === id)) continue;
     const active = canWear(item, level, cls.chain);
     gear[slot] = { id, item, active };
     if (active) for (const [s, n] of Object.entries(item.bonus)) gearBonus[s] += n;
@@ -357,8 +361,12 @@ export function resetClass(rpg) {
 /** Porte un objet (ou retire l'objet de cet emplacement avec id = null) */
 export function equip(rpg, slot, id) {
   const gear = { ...(rpg?.gear || {}) };
-  if (id) gear[slot] = id;
-  else delete gear[slot];
+  if (id) {
+    gear[slot] = id;
+    // un même bouclier ne se porte pas dans les deux mains à la fois
+    const other = slot === "weapon" ? "offhand" : slot === "offhand" ? "weapon" : null;
+    if (other && gear[other] === id) delete gear[other];
+  } else delete gear[slot];
   return { ...(rpg || {}), gear };
 }
 

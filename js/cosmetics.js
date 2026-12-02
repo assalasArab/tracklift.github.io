@@ -14,6 +14,7 @@
 export const LOOK_SLOTS = [
   { key: "costume", covers: "outfit" },
   { key: "weaponSkin", covers: "weapon" },
+  { key: "offhandSkin", covers: "offhand" },
   { key: "hat", covers: null },
   { key: "companion", covers: null },
   { key: "bg", covers: null }
@@ -47,7 +48,7 @@ export const COSMETICS = [
   { id: "costume-heros-bois", slot: "costume", fr: "Tunique du Héros des Bois", en: "Woodland Hero tunic", price: 0, wheel: true, rarity: "epic", art: { outfit: "heros-bois" } },
   { id: "costume-heros-temps", slot: "costume", fr: "Tunique du Héros du Temps", en: "Hero of Time tunic", price: 0, wheel: true, rarity: "legendary", art: { outfit: "heros-temps" } },
   { id: "skin-lame-legende", slot: "weaponSkin", fr: "Épée de légende", en: "Legend sword", price: 0, wheel: true, rarity: "legendary", art: { weapon: "lame-legende" } },
-  { id: "skin-bouclier-royaume", slot: "weaponSkin", fr: "Bouclier du Royaume", en: "Kingdom shield", price: 0, wheel: true, rarity: "epic", art: { weapon: "bouclier-royaume" } },
+  { id: "skin-bouclier-royaume", slot: "weaponSkin", offhand: true, fr: "Bouclier du Royaume", en: "Kingdom shield", price: 0, wheel: true, rarity: "epic", art: { weapon: "bouclier-royaume" } },
   { id: "bonnet-heros", slot: "hat", fr: "Bonnet du Héros", en: "Hero's cap", price: 0, wheel: true, rarity: "epic", art: { hat: "bonnet-heros" } },
   { id: "costume-confrerie", slot: "costume", fr: "Tenue de la Confrérie", en: "Brotherhood attire", price: 0, wheel: true, rarity: "mythic", art: { outfit: "confrerie" } },
   // décembre 2026, Coffre de l'hiver (dossier « new skin » : une skin avec coupe ou capuche est séparée en deux pièces)
@@ -56,6 +57,9 @@ export const COSMETICS = [
   { id: "costume-physicien", slot: "costume", fr: "Combinaison du physicien", en: "Physicist's suit", price: 0, wheel: true, rarity: "epic", art: { outfit: "physicien" } },
   { id: "costume-aigle", slot: "costume", fr: "Tenue de l'Aigle blanc", en: "White Eagle attire", price: 0, wheel: true, rarity: "legendary", art: { outfit: "aigle" } },
   { id: "capuche-aigle", slot: "hat", fr: "Capuche de l'Aigle blanc", en: "White Eagle hood", price: 0, wheel: true, rarity: "epic", art: { hat: "capuche-aigle" } },
+  { id: "costume-spartan", slot: "costume", fr: "Armure du Spartan", en: "Spartan armour", price: 0, wheel: true, rarity: "legendary", art: { outfit: "spartan" } },
+  { id: "casque-spartan", slot: "hat", fr: "Casque du Spartan", en: "Spartan helmet", price: 0, wheel: true, rarity: "epic", art: { hat: "casque-spartan" } },
+  { id: "costume-porte-cle", slot: "costume", fr: "Tenue du Porteur de Clé", en: "Keybearer outfit", price: 0, wheel: true, rarity: "legendary", art: { outfit: "porte-cle" } },
   { id: "costume-loup-blanc", slot: "costume", fr: "Armure du Loup blanc", en: "White Wolf armour", price: 0, wheel: true, rarity: "mythic", art: { outfit: "loup-blanc" } }
 ];
 
@@ -90,3 +94,5 @@ export const DEFAULT_OUTFIT = "underwear";
 export const cosmeticById = id => (id ? COSMETICS.find(item => item.id === id) || null : null);
 export const cosmeticsFor = slot => COSMETICS.filter(item => item.slot === slot);
 export const lookTag = id => `look:${id}`;
+/** Skin qui se porte aussi en seconde main (bouclier) */
+export const canOffhand = item => !!item?.offhand;

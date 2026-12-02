@@ -3,15 +3,15 @@
    (users/<uid> → rpg.look), publiée dans le profil des Potes.
    La fenêtre (équipement, apparence, boutique) est dans js/hero.js.
    ═══════════════════════════════════════════════════════════ */
-import { figureSvg, normalizeLook, visibleOutfit, visibleHat, visibleWeapon, DEFAULT_LOOK } from "./avatar3.js?v=20261202g";
-import { Social } from "./social.js?v=20261202g";
-import { normalizeAvatar } from "./avatar.js?v=20261202g";
-import { COSMETIC_BACKGROUNDS, COSMETICS, GEAR_ART, DEFAULT_OUTFIT, lookTag, cosmeticById } from "./cosmetics.js?v=20261202g";
-import { rpgState } from "./rpg-ui.js?v=20261202g";
-import { DB } from "./db.js?v=20261202g";
-import { GEAR, gearTag } from "./rpg.js?v=20261202g";
-import { openHero } from "./hero.js?v=20261202g";
-import { wornTitle } from "./trophies.js?v=20261202g";
+import { figureSvg, normalizeLook, visibleOutfit, visibleHat, visibleWeapon, visibleOffhand, DEFAULT_LOOK } from "./avatar3.js?v=20261202h";
+import { Social } from "./social.js?v=20261202h";
+import { normalizeAvatar } from "./avatar.js?v=20261202h";
+import { COSMETIC_BACKGROUNDS, COSMETICS, GEAR_ART, DEFAULT_OUTFIT, lookTag, cosmeticById } from "./cosmetics.js?v=20261202h";
+import { rpgState } from "./rpg-ui.js?v=20261202h";
+import { DB } from "./db.js?v=20261202h";
+import { GEAR, gearTag } from "./rpg.js?v=20261202h";
+import { openHero } from "./hero.js?v=20261202h";
+import { wornTitle } from "./trophies.js?v=20261202h";
 
 /* ─── Données : apparence enregistrée avec le personnage (users/<uid> → rpg.look) ─── */
 export function currentLook() { return normalizeLook((DB.getRpg() || {}).look); }
@@ -53,7 +53,7 @@ export function heroSummary() {
   const { ch } = rpgState();
   const look = currentLook();
   const gear = wornGear();
-  return { level: ch.level, cls: ch.cls.id, outfit: visibleOutfit(look, gear), weapon: visibleWeapon(look, gear) || null, hat: visibleHat(look) || null, title: wornTitle() };
+  return { level: ch.level, cls: ch.cls.id, outfit: visibleOutfit(look, gear), weapon: visibleWeapon(look, gear) || null, offhand: visibleOffhand(look, gear) || null, hat: visibleHat(look) || null, title: wornTitle() };
 }
 
 /** Met à jour le profil public si le personnage a changé (seulement dans la partie Potes) */
@@ -113,7 +113,7 @@ export function headHtml(size = 76, label = "") { return figureSvg(currentLook()
 /** Équipement porté (acheté), pour dessiner la tenue et l'arme sur le personnage */
 export function wornGear() {
   const { ch } = rpgState();
-  return { outfit: ch.gear.outfit?.id || null, weapon: ch.gear.weapon?.id || null };
+  return { outfit: ch.gear.outfit?.id || null, weapon: ch.gear.weapon?.id || null, offhand: ch.gear.offhand?.id || null };
 }
 
 /* ─── La fenêtre du personnage : maintenant la fenêtre du héros (js/hero.js) ─── */

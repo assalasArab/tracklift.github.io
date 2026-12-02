@@ -13,19 +13,19 @@
      wheel:<id>   { gift }    un tour joué et son gain (gift.ps compte dans js/flames.js)
      un achat payé avec un bon porte coupon: <id du tour>
    ═══════════════════════════════════════════════════════════ */
-import { firestore } from "./firebase-config.js?v=20261202g";
-import { DB } from "./db.js?v=20261202g";
-import { Shop } from "./shop.js?v=20261202g";
-import { Social } from "./social.js?v=20261202g";
-import { i18n } from "./i18n.js?v=20261202g";
-import { COSMETICS, cosmeticById, lookTag } from "./cosmetics.js?v=20261202g";
-import { HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261202g";
-import { figureSvg, pieceUrl, thumbUrl } from "./avatar3.js?v=20261202g";
-import { rarityByKey } from "./rpg-art.js?v=20261202g";
-import { xpForLevel, MAX_LEVEL, STATS, findClass, pathTo } from "./rpg.js?v=20261202g";
-import { ownsLook, currentLook, saveLook, wornGear, syncProfileAvatar, lookCount, nextLookTag } from "./avatar3-ui.js?v=20261202g";
-import { openHero } from "./hero.js?v=20261202g";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261202g";
+import { firestore } from "./firebase-config.js?v=20261202h";
+import { DB } from "./db.js?v=20261202h";
+import { Shop } from "./shop.js?v=20261202h";
+import { Social } from "./social.js?v=20261202h";
+import { i18n } from "./i18n.js?v=20261202h";
+import { COSMETICS, cosmeticById, lookTag } from "./cosmetics.js?v=20261202h";
+import { HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261202h";
+import { figureSvg, pieceUrl, thumbUrl } from "./avatar3.js?v=20261202h";
+import { rarityByKey } from "./rpg-art.js?v=20261202h";
+import { xpForLevel, MAX_LEVEL, STATS, findClass, pathTo } from "./rpg.js?v=20261202h";
+import { ownsLook, currentLook, saveLook, wornGear, syncProfileAvatar, lookCount, nextLookTag } from "./avatar3-ui.js?v=20261202h";
+import { openHero } from "./hero.js?v=20261202h";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261202h";
 
 /* ─── Les saisons : chacune a sa roue (100 parts en tout, la taille d'une case = sa chance) ───
    Dates en heure du téléphone. Une saison terminée : ses costumes ne se gagnent plus,
@@ -69,21 +69,24 @@ export const SEASONS = [
     // le Coffre de l'hiver : les skins de la saison 2 restent (sauf la Confrérie), les 6 nouveaux arrivent
     id: 3, starts: S3_START,
     wheel: [
-      { key: "ps50", kind: "ps", ps: 50, weight: 12, color: "#bee7b8" },
-      { key: "coupon20", kind: "coupon", pct: 20, weight: 12, color: "#fbe39a" },
+      { key: "ps50", kind: "ps", ps: 50, weight: 9, color: "#bee7b8" },
+      { key: "coupon20", kind: "coupon", pct: 20, weight: 10, color: "#fbe39a" },
       { key: "ps100", kind: "ps", ps: 100, weight: 9, color: "#d3dcbc" },
       { key: "dye", kind: "dye", weight: 9, color: "#f8d0d6" },
       { key: "coupon40", kind: "coupon", pct: 40, weight: 6, color: "#ffd5b0" },
       { key: "ps250", kind: "ps", ps: 250, weight: 4, color: "#cde4ee" },
-      { key: "bonnet", kind: "costume", item: "bonnet-heros", weight: 5 },
-      { key: "bois", kind: "costume", item: "costume-heros-bois", weight: 6 },
-      { key: "capuche", kind: "costume", item: "capuche-aigle", weight: 6 },
+      { key: "bonnet", kind: "costume", item: "bonnet-heros", weight: 4 },
+      { key: "bois", kind: "costume", item: "costume-heros-bois", weight: 5 },
+      { key: "capuche", kind: "costume", item: "capuche-aigle", weight: 5 },
+      { key: "casque", kind: "costume", item: "casque-spartan", weight: 3 },
       { key: "bouclier", kind: "costume", item: "skin-bouclier-royaume", weight: 4 },
-      { key: "physicien", kind: "costume", item: "costume-physicien", weight: 6 },
+      { key: "physicien", kind: "costume", item: "costume-physicien", weight: 5 },
       { key: "temps", kind: "costume", item: "costume-heros-temps", weight: 4 },
       { key: "lame", kind: "costume", item: "skin-lame-legende", weight: 3 },
       { key: "aigle", kind: "costume", item: "costume-aigle", weight: 4 },
       { key: "lameroi", kind: "costume", item: "skin-lame-roi", weight: 3 },
+      { key: "spartan", kind: "costume", item: "costume-spartan", weight: 3 },
+      { key: "portecle", kind: "costume", item: "costume-porte-cle", weight: 3 },
       { key: "loup", kind: "costume", item: "costume-loup-blanc", weight: 4 },
       { key: "roi", kind: "costume", item: "costume-roi-dechu", weight: 3 }
     ]

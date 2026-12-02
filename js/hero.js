@@ -8,21 +8,21 @@
    Un objet choisi s'essaie sur le personnage avant de l'acheter.
    Règles du jeu : js/rpg.js ; légendes : js/lore.js.
    ═══════════════════════════════════════════════════════════ */
-import { character, CLASSES, GEAR, SLOTS, STATS, STAT_INFO, ATTR_INFO, GATES, upcoming, allocate, resetClass, equip, gearTag, className, gearName, CLASS_CHANGE_PRICE } from "./rpg.js?v=20261202g";
-import { emblemSvg, statIcon, gearIcon, BRANCH_COLORS, rarityOf, rarityOfPrice, rarityByKey } from "./rpg-art.js?v=20261202g";
-import { openWheel, wheelState, discounted, wheelOpen, seasonUntil, inSeason } from "./gift-wheel.js?v=20261202g";
-import { figureSvg, FACE_OPTIONS, thumbUrl } from "./avatar3.js?v=20261202g";
-import { COSMETIC_BACKGROUNDS, COSMETICS, cosmeticById, lookTag, GEAR_ART } from "./cosmetics.js?v=20261202g";
-import { SKINS, HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261202g";
-import { currentLook, saveLook, ownsLook, wornGear, syncProfileAvatar, nextLookTag } from "./avatar3-ui.js?v=20261202g";
-import { rpgState, saveRpg, openClassChoice } from "./rpg-ui.js?v=20261202g";
-import { GEAR_LORE, LOOK_LORE, DYE_LORE, BRANCH_LORE, MERCHANT, loreText, pickLine } from "./lore.js?v=20261202g";
-import { i18n } from "./i18n.js?v=20261202g";
-import { showToast } from "./utils.js?v=20261202g";
-import { DB } from "./db.js?v=20261202g";
-import { Shop } from "./shop.js?v=20261202g";
-import { Social } from "./social.js?v=20261202g";
-import { openSheet, esc, cap, confirmSheet, reducedMotion, MASCOT } from "./potes-ui.js?v=20261202g";
+import { character, CLASSES, GEAR, SLOTS, isShield, STATS, STAT_INFO, ATTR_INFO, GATES, upcoming, allocate, resetClass, equip, gearTag, className, gearName, CLASS_CHANGE_PRICE } from "./rpg.js?v=20261202h";
+import { emblemSvg, statIcon, gearIcon, BRANCH_COLORS, rarityOf, rarityOfPrice, rarityByKey } from "./rpg-art.js?v=20261202h";
+import { openWheel, wheelState, discounted, wheelOpen, seasonUntil, inSeason } from "./gift-wheel.js?v=20261202h";
+import { figureSvg, FACE_OPTIONS, thumbUrl } from "./avatar3.js?v=20261202h";
+import { COSMETIC_BACKGROUNDS, COSMETICS, cosmeticById, lookTag, GEAR_ART } from "./cosmetics.js?v=20261202h";
+import { SKINS, HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261202h";
+import { currentLook, saveLook, ownsLook, wornGear, syncProfileAvatar, nextLookTag } from "./avatar3-ui.js?v=20261202h";
+import { rpgState, saveRpg, openClassChoice } from "./rpg-ui.js?v=20261202h";
+import { GEAR_LORE, LOOK_LORE, DYE_LORE, BRANCH_LORE, MERCHANT, loreText, pickLine } from "./lore.js?v=20261202h";
+import { i18n } from "./i18n.js?v=20261202h";
+import { showToast } from "./utils.js?v=20261202h";
+import { DB } from "./db.js?v=20261202h";
+import { Shop } from "./shop.js?v=20261202h";
+import { Social } from "./social.js?v=20261202h";
+import { openSheet, esc, cap, confirmSheet, reducedMotion, MASCOT } from "./potes-ui.js?v=20261202h";
 
 const PS = `<svg class="hx-ps" viewBox="0 0 24 24" aria-hidden="true"><use href="#ps-icon"/></svg>`;
 const ICON = {
@@ -41,6 +41,8 @@ const ICON = {
     accessory: `<circle cx="12" cy="14.5" r="6"/><path d="M9.5 6.5L12 3l2.5 3.5L12 8.5z"/>`,
     costume: `<path d="M12 3c-3 0-4.5 2-4.5 4.5L4 20.5h16L16.5 7.5C16.5 5 15 3 12 3z"/>`,
     weaponSkin: `<path d="M12 2.5l2.2 4V15H9.8V6.5z"/><path d="M7.5 15h9M12 15v4.5"/>`,
+    offhand: `<path d="M12 3.5l7 2.6v5.2c0 4.3-2.9 7.6-7 9.2-4.1-1.6-7-4.9-7-9.2V6.1z"/>`,
+    offhandSkin: `<path d="M12 3.5l7 2.6v5.2c0 4.3-2.9 7.6-7 9.2-4.1-1.6-7-4.9-7-9.2V6.1z"/><path d="M12 8v8M8.5 11.5h7"/>`,
     hat: `<path d="M4 17.5h16"/><path d="M6.5 17.5c0-6 2.5-10 5.5-10s5.5 4 5.5 10"/><path d="M9 11.5h6"/>`,
     companion: `<path d="M5 18c0-4 3-7 7-7s7 3 7 7"/><circle cx="8.5" cy="6.5" r="2"/><circle cx="15.5" cy="6.5" r="2"/>`,
     bg: `<rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M3.5 15l5-4 4 3 3-2 5 4"/>`
@@ -62,14 +64,14 @@ const TEXT = {
     tabs: { hero: "Héros", stats: "Stats", look: "Apparence", shop: "Boutique", path: "Voie" },
     purse: "points spé", level: "Niv. {n}", power: "Puissance",
     xpNext: "{have} / {need} avant le niveau {n}", xpMax: "Niveau maximum atteint",
-    slot: { weapon: "Arme", outfit: "Tenue", accessory: "Accessoire", costume: "Tenue entière", weaponSkin: "Skin d'arme", hat: "Tête", companion: "Compagnon", bg: "Fond" },
+    slot: { weapon: "Arme", offhand: "Seconde main", outfit: "Tenue", accessory: "Accessoire", costume: "Tenue entière", weaponSkin: "Skin d'arme", offhandSkin: "Seconde main", hat: "Tête", companion: "Compagnon", bg: "Fond" },
     empty: "Vide", hint: "Touche un emplacement pour ouvrir ton sac.", lookHint: "Apparence seule : les bonus restent ceux de ton équipement.",
     gearBonus: "Bonus de l'équipement", noGear: "Rien sur le dos pour l'instant : touche un emplacement.",
     toPlace: "points à placer", toPlaceOne: "point à placer", place: "Les placer",
     chooseCta: "Niveau {n} : choisis ta voie", choose: "Choisir",
     levelUp: "Niveau {n} !", levelUpSub: "+{pts} points de caractéristique à placer", levelUpChoose: "Une nouvelle voie s'ouvre à toi.",
     inBag: "Dans ton sac", atMerchant: "Chez le marchand", bagEmpty: "Rien dans ton sac pour cet emplacement.",
-    type: { weapon: "Arme", outfit: "Tenue", accessory: "Accessoire", costume: "Skin · tenue entière", weaponSkin: "Skin d'arme", hat: "Skin · tête", bg: "Fond", dye: "Teinture", companion: "Compagnon" },
+    type: { weapon: "Arme", offhand: "Seconde main", outfit: "Tenue", accessory: "Accessoire", costume: "Skin · tenue entière", weaponSkin: "Skin d'arme", offhandSkin: "Skin · seconde main", hat: "Skin · tête", bg: "Fond", dye: "Teinture", companion: "Compagnon" },
     reqLevel: "Niveau {n}", reqClass: "Voie : {cls}", vs: "Comparé à : {name}",
     coveredBy: "Ta skin « {name} » recouvre cet objet : il garde ses bonus.", skinNote: "Apparence seule : les bonus restent ceux de ton équipement.",
     equip: "Équiper", unequip: "Retirer", apply: "Utiliser", inUse: "Utilisé",
@@ -108,14 +110,14 @@ const TEXT = {
     tabs: { hero: "Hero", stats: "Stats", look: "Look", shop: "Shop", path: "Path" },
     purse: "spec points", level: "Lv. {n}", power: "Power",
     xpNext: "{have} / {need} before level {n}", xpMax: "Max level reached",
-    slot: { weapon: "Weapon", outfit: "Outfit", accessory: "Accessory", costume: "Full outfit", weaponSkin: "Weapon skin", hat: "Head", companion: "Companion", bg: "Background" },
+    slot: { weapon: "Weapon", offhand: "Off-hand", outfit: "Outfit", accessory: "Accessory", costume: "Full outfit", weaponSkin: "Weapon skin", offhandSkin: "Off-hand", hat: "Head", companion: "Companion", bg: "Background" },
     empty: "Empty", hint: "Tap a slot to open your bag.", lookHint: "Look only: bonuses stay those of your gear.",
     gearBonus: "Gear bonuses", noGear: "Nothing on your back yet: tap a slot.",
     toPlace: "points to assign", toPlaceOne: "point to assign", place: "Assign",
     chooseCta: "Level {n}: choose your path", choose: "Choose",
     levelUp: "Level {n}!", levelUpSub: "+{pts} attribute points to assign", levelUpChoose: "A new path opens before you.",
     inBag: "In your bag", atMerchant: "At the merchant", bagEmpty: "Nothing in your bag for this slot.",
-    type: { weapon: "Weapon", outfit: "Outfit", accessory: "Accessory", costume: "Skin · full outfit", weaponSkin: "Weapon skin", hat: "Skin · head", bg: "Background", dye: "Dye", companion: "Companion" },
+    type: { weapon: "Weapon", offhand: "Off-hand", outfit: "Outfit", accessory: "Accessory", costume: "Skin · full outfit", weaponSkin: "Weapon skin", offhandSkin: "Skin · off-hand", hat: "Skin · head", bg: "Background", dye: "Dye", companion: "Companion" },
     reqLevel: "Level {n}", reqClass: "Path: {cls}", vs: "Compared to: {name}",
     coveredBy: "Your “{name}” skin covers this item: it keeps its bonuses.", skinNote: "Look only: bonuses stay those of your gear.",
     equip: "Equip", unequip: "Take off", apply: "Use", inUse: "In use",
@@ -178,10 +180,12 @@ function reachable(item, cls) {
   return below(cls.id);
 }
 /** Équipement d'un emplacement, du plus petit niveau au plus grand */
-const gearFor = (slot, cls) => Object.entries(GEAR).filter(([, g]) => g.slot === slot && reachable(g, cls))
+const gearFor = (slot, cls) => Object.entries(GEAR).filter(([, g]) => (slot === "offhand" ? isShield(g) : g.slot === slot) && reachable(g, cls))
   .sort((a, b) => a[1].req.level - b[1].req.level || a[1].price - b[1].price).map(([id]) => id);
 
 /* ─── Tout objet du jeu, ramené à une même fiche ───────── */
+/** Case ouverte dans la fenêtre du héros : « porté » se lit pour cette case (un bouclier peut être dans l'une ou l'autre main) */
+let viewSlot = null;
 function itemInfo(kind, id) {
   const L = lang();
   const t = T();
@@ -192,7 +196,8 @@ function itemInfo(kind, id) {
     const art = GEAR_ART[id];
     const levelOk = ch.level >= g.req.level;
     const classOk = !g.req.cls || ch.cls.chain.includes(g.req.cls);
-    const skin = cosmeticById(g.slot === "outfit" ? look.costume : g.slot === "weapon" ? look.weaponSkin : null);
+    const inOffhand = rpg.gear?.offhand === id;
+    const skin = cosmeticById(g.slot === "outfit" ? look.costume : g.slot === "weapon" ? (inOffhand ? look.offhandSkin : look.weaponSkin) : null);
     return {
       kind, id, slot: g.slot, name: gearName(id, L), type: t.type[g.slot], rarity: g.req.level >= 90 ? rarityByKey("mythic") : rarityOf(g.req.level),
       thumb: art ? { img: thumbUrl(art.outfit ? "outfit" : "weapon", art.outfit || art.weapon) } : { icon: g.art },
@@ -202,7 +207,8 @@ function itemInfo(kind, id) {
         ...(g.req.cls ? [{ text: fill(t.reqClass, { cls: className(g.req.cls, L) }), ok: classOk }] : [])
       ],
       lore: loreText(GEAR_LORE[id], L), note: skin && art ? fill(t.coveredBy, { name: skin[L] }) : "",
-      price: g.price, owned: ownsGear(id), worn: rpg.gear?.[g.slot] === id,
+      price: g.price, owned: ownsGear(id),
+      worn: viewSlot === "offhand" ? inOffhand : viewSlot === "weapon" ? rpg.gear?.weapon === id : rpg.gear?.[g.slot] === id || inOffhand,
       usable: levelOk && classOk, afford: wallet.balance >= g.price,
       reason: !levelOk ? fill(t.tooLow, { n: g.req.level }) : !classOk ? fill(t.wrongClass, { cls: className(g.req.cls, L) }) : ""
     };
@@ -214,7 +220,8 @@ function itemInfo(kind, id) {
       kind, id, slot: item.slot, name: item[L], type: t.type[item.slot], rarity: item.rarity ? rarityByKey(item.rarity) : rarityOfPrice(item.price), wheel: !!item.wheel,
       thumb: { img: thumbUrl(art.outfit ? "outfit" : art.hat ? "hat" : "weapon", art.outfit || art.hat || art.weapon) },
       lore: loreText(LOOK_LORE[id], L), note: t.skinNote, price: item.price, owned: ownsLook(id, item.price),
-      worn: look[item.slot] === id, usable: true, afford: wallet.balance >= item.price, reason: ""
+      worn: viewSlot === "offhandSkin" ? look.offhandSkin === id : viewSlot === "weaponSkin" ? look.weaponSkin === id : look[item.slot] === id || (item.offhand && look.offhandSkin === id),
+      usable: true, afford: wallet.balance >= item.price, reason: ""
     };
   }
   if (kind === "bg") {
@@ -237,17 +244,18 @@ function itemInfo(kind, id) {
   };
 }
 
-/** Ce que porterait le héros avec cet objet (essayage) ; null si l'objet ne se voit pas */
-function tryOn(info) {
+/** Ce que porterait le héros avec cet objet (essayage) ; null si l'objet ne se voit pas.
+    target : l'emplacement visé (la seconde main pour un bouclier ouvert depuis cette case) */
+function tryOn(info, target = info.slot) {
   const look = currentLook();
   const gear = wornGear();
   if (info.kind === "gear") {
     if (!GEAR_ART[info.id]) return null;
     // l'essayage montre l'objet lui-même, même sous une skin
-    const uncover = info.slot === "outfit" ? { costume: null } : { weaponSkin: null };
-    return { look: { ...look, ...uncover }, gear: { ...gear, [info.slot]: info.id } };
+    const uncover = target === "outfit" ? { costume: null } : target === "offhand" ? { offhandSkin: null } : { weaponSkin: null };
+    return { look: { ...look, ...uncover }, gear: { ...gear, [target]: info.id } };
   }
-  if (info.kind === "look") return { look: { ...look, [info.slot]: info.id }, gear };
+  if (info.kind === "look") return { look: { ...look, [target]: info.id }, gear };
   if (info.kind === "bg") return { look: { ...look, bg: info.id }, gear };
   if (info.kind === "dye") {
     const [part, color] = info.id.split(":");
@@ -341,6 +349,8 @@ export function openHero({ tab = "hero", slot = null, onChange } = {}) {
   };
   const resetFx = () => { st.fx = { stamp: false, power: 0, purse: false, panel: false, drawer: false, ribbon: false }; };
   const changed = () => { onChange?.(); syncProfileAvatar(); };
+  /** Emplacement visé par un objet : la seconde main si on l'a ouvert depuis cette case */
+  const slotFor = info => (["offhand", "offhandSkin"].includes(st.drawer?.slot) ? st.drawer.slot : info.slot);
 
   // niveau gagné depuis la dernière visite : bannière, et le niveau est noté comme vu
   {
@@ -424,9 +434,9 @@ export function openHero({ tab = "hero", slot = null, onChange } = {}) {
     const { ch } = rpgState();
     // l'objet regardé dans le sac s'essaie sur le personnage
     const info = st.sel ? itemInfo(st.sel.kind, st.sel.id) : null;
-    const trial = info && !info.worn ? tryOn(info) : null;
+    const trial = info && !info.worn ? tryOn(info, slotFor(info)) : null;
     const look = trial ? trial.look : currentLook();
-    const sides = mode === "gear" ? [["weapon"], ["outfit", "accessory"]] : [["hat", "weaponSkin", "companion"], ["costume", "bg"]];
+    const sides = mode === "gear" ? [["weapon", "offhand"], ["outfit", "accessory"]] : [["hat", "weaponSkin", "companion"], ["costume", "offhandSkin", "bg"]];
     const slotFn = mode === "gear" ? gearSlot : lookSlot;
     return `
       <section class="hx-stage" style="--hx-class:${classColor(ch)}">
@@ -744,11 +754,12 @@ export function openHero({ tab = "hero", slot = null, onChange } = {}) {
     let list;
     if (SLOTS.includes(key)) list = gearFor(key, ch.cls).map(id => itemInfo("gear", id));
     else if (key === "bg") list = COSMETIC_BACKGROUNDS.map(b => itemInfo("bg", b.id));
+    else if (key === "offhandSkin") list = COSMETICS.filter(c => c.offhand).map(c => itemInfo("look", c.id));
     else list = COSMETICS.filter(c => c.slot === key).map(c => itemInfo("look", c.id));
     const mine = list.filter(i => i.owned);
     const others = list.filter(i => !i.owned);
     const grid = items => `<ul class="hx-grid is-bag">${items.map(info => itemHtml(info, st.sel)).join("")}</ul>`;
-    const canClear = (SLOTS.includes(key) && ch.gear[key]) || (["costume", "weaponSkin", "hat", "companion"].includes(key) && look[key]);
+    const canClear = (SLOTS.includes(key) && ch.gear[key]) || (["costume", "weaponSkin", "offhandSkin", "hat", "companion"].includes(key) && look[key]);
     return `
       <div class="hx-bag-head"><h3 class="hx-h">${esc(t.slot[key])}</h3>${canClear ? `<button type="button" class="hero-other" data-hx-act="clear">${esc(t.unequip)}</button>` : ""}</div>
       ${key === "companion" ? `<p class="hx-hint">${esc(t.companionSoon)}</p>` : ""}
@@ -774,6 +785,7 @@ export function openHero({ tab = "hero", slot = null, onChange } = {}) {
   /* ─── dessin ─── */
   const PANELS = { hero: heroTab, stats: statsTab, look: lookTab, shop: shopTab, path: pathTab };
   const draw = ({ focus = null, scroll = "keep" } = {}) => {
+    viewSlot = st.drawer?.slot || null;
     const top = sheet.scrollTop;
     const bagTop = sheet.querySelector(".hx-drawer-body")?.scrollTop || 0;
     sheet.innerHTML = `
@@ -865,12 +877,21 @@ export function openHero({ tab = "hero", slot = null, onChange } = {}) {
       return;
     }
     if (what === "equip") {
-      if (info.kind === "gear") withPower(() => saveRpg(equip(rpgState().rpg, info.slot, info.id)));
-      else saveLook({ [info.slot]: info.id });
+      const slot = slotFor(info);
+      if (info.kind === "gear") withPower(() => saveRpg(equip(rpgState().rpg, slot, info.id)));
+      else {
+        // un même skin de bouclier ne se porte pas dans les deux mains
+        const look = currentLook();
+        const patch = { [slot]: info.id };
+        if (slot === "offhandSkin" && look.weaponSkin === info.id) patch.weaponSkin = null;
+        if (slot === "weaponSkin" && look.offhandSkin === info.id) patch.offhandSkin = null;
+        saveLook(patch);
+      }
       showToast(fill(t.equipped, { name: info.name }));
     } else if (what === "unequip") {
-      if (info.kind === "gear") withPower(() => saveRpg(equip(rpgState().rpg, info.slot, null)));
-      else saveLook({ [info.slot]: null });
+      const slot = slotFor(info);
+      if (info.kind === "gear") withPower(() => saveRpg(equip(rpgState().rpg, rpgState().rpg.gear?.[slot] === info.id ? slot : rpgState().rpg.gear?.offhand === info.id ? "offhand" : info.slot, null)));
+      else saveLook({ [currentLook()[slot] === info.id ? slot : currentLook().offhandSkin === info.id ? "offhandSkin" : info.slot]: null });
     } else if (what === "use") {
       if (info.kind === "dye") { const [part, color] = info.id.split(":"); saveLook({ [dyeKey(part)]: color }); }
       else saveLook({ bg: info.id });
