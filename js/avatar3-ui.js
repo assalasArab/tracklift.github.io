@@ -3,14 +3,15 @@
    (users/<uid> → rpg.look), publiée dans le profil des Potes.
    La fenêtre (équipement, apparence, boutique) est dans js/hero.js.
    ═══════════════════════════════════════════════════════════ */
-import { figureSvg, normalizeLook, visibleOutfit, visibleHat, visibleWeapon, DEFAULT_LOOK } from "./avatar3.js?v=20261201a";
-import { Social } from "./social.js?v=20261201a";
-import { normalizeAvatar } from "./avatar.js?v=20261201a";
-import { COSMETIC_BACKGROUNDS, COSMETICS, GEAR_ART, DEFAULT_OUTFIT, lookTag, cosmeticById } from "./cosmetics.js?v=20261201a";
-import { rpgState } from "./rpg-ui.js?v=20261201a";
-import { DB } from "./db.js?v=20261201a";
-import { GEAR, gearTag } from "./rpg.js?v=20261201a";
-import { openHero } from "./hero.js?v=20261201a";
+import { figureSvg, normalizeLook, visibleOutfit, visibleHat, visibleWeapon, DEFAULT_LOOK } from "./avatar3.js?v=20261202a";
+import { Social } from "./social.js?v=20261202a";
+import { normalizeAvatar } from "./avatar.js?v=20261202a";
+import { COSMETIC_BACKGROUNDS, COSMETICS, GEAR_ART, DEFAULT_OUTFIT, lookTag, cosmeticById } from "./cosmetics.js?v=20261202a";
+import { rpgState } from "./rpg-ui.js?v=20261202a";
+import { DB } from "./db.js?v=20261202a";
+import { GEAR, gearTag } from "./rpg.js?v=20261202a";
+import { openHero } from "./hero.js?v=20261202a";
+import { wornTitle } from "./trophies.js?v=20261202a";
 
 /* ─── Données : apparence enregistrée avec le personnage (users/<uid> → rpg.look) ─── */
 export function currentLook() { return normalizeLook((DB.getRpg() || {}).look); }
@@ -32,7 +33,7 @@ export function heroSummary() {
   const { ch } = rpgState();
   const look = currentLook();
   const gear = wornGear();
-  return { level: ch.level, cls: ch.cls.id, outfit: visibleOutfit(look, gear), weapon: visibleWeapon(look, gear) || null, hat: visibleHat(look) || null };
+  return { level: ch.level, cls: ch.cls.id, outfit: visibleOutfit(look, gear), weapon: visibleWeapon(look, gear) || null, hat: visibleHat(look) || null, title: wornTitle() };
 }
 
 /** Met à jour le profil public si le personnage a changé (seulement dans la partie Potes) */

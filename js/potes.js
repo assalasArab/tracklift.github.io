@@ -4,19 +4,21 @@
    - rejoint : ton profil public, onglets « Potes » (ajouter, demandes, liste, blocages),
      « Classement » et « Programmes » (programmes en commun, invitations), réglages, quitter.
    ═══════════════════════════════════════════════════════════ */
-import { showToast } from "./utils.js?v=20261201a";
-import { Perfs } from "./perfs.js?v=20261201a";
-import { Social, checkUsername } from "./social.js?v=20261201a";
-import { SharedPrograms, Community } from "./community.js?v=20261201a";
-import { streakAlive, weekKey } from "./social-stats.js?v=20261201a";
-import { avatarSvg } from "./avatar.js?v=20261201a";
-import { openCharacterWindow, profileAvatar } from "./avatar3-ui.js?v=20261201a";
-import { t, tn, esc, cap, openSheet, sheetHead, confirmSheet, personAvatar, nameOf, MASCOT, reducedMotion, shareLink, Bridge } from "./potes-ui.js?v=20261201a";
-import { openFriendPage, openMyProfileAsFriend } from "./potes-friend.js?v=20261201a";
-import { openSettings } from "./potes-settings.js?v=20261201a";
-import { boardHtml, celebrateRank, joinBoard, CRITERIA } from "./potes-board.js?v=20261201a";
-import { groupsPanelHtml, handleGroupsClick } from "./potes-programs.js?v=20261201a";
-import { groupsCardHtml, handleGroupsClick as handleGroupSessionsClick, Groups } from "./group-sessions.js?v=20261201a";
+import { showToast } from "./utils.js?v=20261202a";
+import { Perfs } from "./perfs.js?v=20261202a";
+import { Social, checkUsername } from "./social.js?v=20261202a";
+import { SharedPrograms, Community } from "./community.js?v=20261202a";
+import { streakAlive, weekKey } from "./social-stats.js?v=20261202a";
+import { avatarSvg } from "./avatar.js?v=20261202a";
+import { openCharacterWindow, profileAvatar } from "./avatar3-ui.js?v=20261202a";
+import { t, tn, esc, cap, openSheet, sheetHead, confirmSheet, personAvatar, nameOf, MASCOT, reducedMotion, shareLink, Bridge } from "./potes-ui.js?v=20261202a";
+import { openFriendPage, openMyProfileAsFriend } from "./potes-friend.js?v=20261202a";
+import { openSettings } from "./potes-settings.js?v=20261202a";
+import { boardHtml, celebrateRank, joinBoard, CRITERIA } from "./potes-board.js?v=20261202a";
+import { groupsPanelHtml, handleGroupsClick } from "./potes-programs.js?v=20261202a";
+import { groupsCardHtml, handleGroupsClick as handleGroupSessionsClick, Groups } from "./group-sessions.js?v=20261202a";
+import { Plans, planCardHtml } from "./planning.js?v=20261202a";
+import { Duels, duelCardHtml, handleDuelClick } from "./duel.js?v=20261202a";
 
 const TABS = ["friends", "board", "programs"];
 
@@ -30,7 +32,9 @@ export function mountPotes(container) {
   unsubscribe?.();
   const offSocial = Social.onChange(render);
   const offGroups = Groups.onChange(render);
-  unsubscribe = () => { offSocial(); offGroups(); };
+  const offPlans = Plans.onChange(render);
+  const offDuels = Duels.onChange(render);
+  unsubscribe = () => { offSocial(); offGroups(); offPlans(); offDuels(); };
   if (!Social.loaded && !Social.loading && Social.uid) Social.load(Social.uid);
   lastHtml = "";
   render();
@@ -166,6 +170,7 @@ function tabsHtml() {
 function friendLine(friend) {
   const items = friend.items || {};
   const bits = [];
+  if (items.live && Date.now() < Number(items.live.until)) bits.push(t("ptLineLive", { name: items.live.name || "" }).replace(/ : $|: $/, ""));
   if (items.streak) bits.push(t("ptLineStreak", { count: streakAlive(items.streak) }));
   if (items.sessions) bits.push(tn("ptLineSessions", items.sessions.weekKey === weekKey(Date.now()) ? Number(items.sessions.count) || 0 : 0));
   if (!friend.itemsLoaded) return t("potesLoading");
@@ -216,7 +221,7 @@ function friendsPanelHtml() {
   const list = friends.length ? `
     <ul class="pq-friends">${friends.map(f => `
       <li><button type="button" class="pq-friend" data-pq-open="${esc(f.uid)}" data-k="open-${esc(f.uid)}">
-        ${personAvatar(f.profile, 46)}
+        <span class="pq-av">${personAvatar(f.profile, 46)}${f.items?.live && Date.now() < Number(f.items.live.until) ? `<i class="pq-live" aria-hidden="true"></i>` : ""}</span>
         <span class="pq-friend-text"><b>${esc(nameOf(f.profile))}</b><small>${esc(friendLine(f))}</small></span>
         <svg class="pl-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button></li>`).join("")}</ul>`
@@ -227,7 +232,7 @@ function friendsPanelHtml() {
       <ul class="pq-list">${Social.blocks.map(b => requestRow(b.target, `<button type="button" class="btn btn-surface btn-sm" data-pq-unblock="${esc(b.target)}" data-k="unb-${esc(b.target)}">${esc(t("pqUnblock"))}</button>`)).join("")}</ul>
     </details>` : "";
   return `<div class="pt-panel" role="tabpanel" id="pt-panel" aria-labelledby="pt-tab-friends">
-    ${groupsCardHtml()}${add}${incoming}${outgoing}
+    ${planCardHtml()}${groupsCardHtml()}${duelCardHtml()}${add}${incoming}${outgoing}
     <h2 class="section-title pt-section">${esc(t("potesFriendsTitle"))}${friends.length ? ` <small class="pt-count">${friends.length}</small>` : ""}</h2>
     ${list}${blocked}
   </div>`;
@@ -281,6 +286,8 @@ export function bindPotes(container) {
     const el = selector => event.target.closest(selector);
     if (handleGroupsClick(event)) return;
     if (await handleGroupSessionsClick(event, confirmSheet)) return;
+    if (el("[data-pn-open]")) return Bridge.openPlanning?.();
+    if (await handleDuelClick(event)) return;
     if (el("[data-pt-join]")) return openJoinFlow();
     if (el("[data-pt-avatar]")) return editMyAvatar();
     if (el("[data-pt-rename]")) return openRename();

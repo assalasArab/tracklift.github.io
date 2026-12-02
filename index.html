@@ -19,7 +19,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-  <link rel="stylesheet" href="./styles.css?v=20261201a">
+  <link rel="stylesheet" href="./styles.css?v=20261202a">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -120,6 +120,8 @@
         <button id="drawer-potes-btn" class="drawer-menu-item"><span data-i18n="potesMenu">potes</span><span class="drawer-new" data-i18n="potesNew">nouveau</span></button>
         <button id="drawer-shop-btn" class="drawer-menu-item"><span data-i18n="shopMenu">Boutique</span><span class="drawer-new" data-i18n="potesNew">nouveau</span></button>
         <button id="drawer-perso-btn" class="drawer-menu-item"><span data-i18n="persoMenu">Mon héros</span><span class="drawer-new" data-i18n="potesNew">nouveau</span></button>
+        <button id="drawer-planning-btn" class="drawer-menu-item"><span data-i18n="planningMenu">Planning</span><span class="drawer-new" data-i18n="potesNew">nouveau</span></button>
+        <button id="drawer-trophies-btn" class="drawer-menu-item"><span data-i18n="trophiesMenu">Trophées</span><span class="drawer-new" data-i18n="potesNew">nouveau</span></button>
         <button id="drawer-health-btn" class="drawer-menu-item"><span data-i18n="healthMenu">Santé et applis</span><span class="drawer-new" data-i18n="potesNew">nouveau</span></button>
         <button id="drawer-idea-btn" class="drawer-menu-item"><span data-i18n="ideaMenu">Boîte à idées</span><span class="drawer-new" data-i18n="potesNew">nouveau</span></button>
         <button id="drawer-code-btn" class="drawer-menu-item"><span data-i18n="codeMenu">Code cadeau</span><span class="drawer-new" data-i18n="potesNew">nouveau</span></button>
@@ -197,6 +199,14 @@
         </div>
 
         <div id="streak-card" class="card streak-card mb-12"></div>
+
+        <div id="plan-line" class="card potes-line mb-12 hidden"></div>
+
+        <div id="year-line" class="card potes-line mb-12 hidden"></div>
+
+        <div id="advent-line" class="card potes-line mb-12 hidden"></div>
+
+        <div id="quest-line" class="card potes-line mb-12 hidden"></div>
 
         <div id="perso-line" class="card potes-line perso-line mb-12 hidden"></div>
 
@@ -313,6 +323,8 @@
           </div>
         </div>
 
+        <div id="goals-card" class="card mb-12"></div>
+
         <div class="card mb-12">
           <label class="label" data-i18n="trackExercise">suivre un exercice</label>
           <input id="progress-exercise-search" class="input" type="text" placeholder="rechercher un exercice..." data-i18n-placeholder="searchExercisePlaceholder">
@@ -330,6 +342,7 @@
           <p class="small-meta mb-12" data-i18n="totalVolumeFormula">series × reps × charge</p>
           <canvas id="chart-volume" height="220"></canvas>
         </div>
+        <div id="muscles-card" class="card mb-12"></div>
         <div class="card mb-12">
           <h2 class="section-title mb-12" style="font-size: 20px;" data-i18n="bodyWeight">poids corporel</h2>
           <div class="weight-periods" role="radiogroup" data-i18n-aria="weightPeriodLabel" aria-label="Période">
@@ -340,6 +353,8 @@
           <p id="weight-avg" class="weight-avg" aria-live="polite"></p>
           <canvas id="chart-weight" height="200"></canvas>
         </div>
+        <div id="measures-card" class="card mb-12"></div>
+        <div id="sleep-card" class="card mb-12"></div>
       </section>
 
       <section id="view-workout" class="view">
@@ -375,6 +390,7 @@
               </div>
             </div>
             <p id="guided-last" class="guided-last"></p>
+            <button type="button" id="ex-note" class="ex-note" hidden></button>
             <ol id="guided-sets" class="set-chips" aria-label="séries de cet exercice" data-i18n-aria="setsOfExercise"></ol>
             <button id="add-drop-btn" type="button" class="hero-other add-drop-btn hidden" data-i18n="dropAddAfter">+ série secondaire après celle-ci</button>
             <p id="guided-exercise-tip" class="guided-exercise-tip"></p>
@@ -412,6 +428,8 @@
                 </div>
               </div>
             </div>
+
+            <div id="plates-line" class="plates-line" hidden></div>
 
             <div class="guided-actions secondary-actions">
               <button id="similar-btn" class="btn btn-surface btn-grow" data-i18n="similarExercises">exos similaires</button>
@@ -628,7 +646,7 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=20261201a"></script>
+  <script type="module" src="./js/app.js?v=20261202a"></script>
   <div id="modal-manage-exercises" class="modal hidden">
     <div class="modal-card">
       <div class="modal-head">

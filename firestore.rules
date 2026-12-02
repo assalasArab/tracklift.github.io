@@ -117,6 +117,16 @@ rules_version = '2';
 //   ✔ modifiés et supprimés par leur auteur seulement
 //   ✘ un 11e exercice ; un exercice au nom d'un autre ; un exercice mal formé
 //
+// plans/<id> : séance prévue dans le planning, avec des potes invités
+//   ✔ créée par son auteur avec 1 à 5 de ses potes ; lue par les membres
+//   ✔ chacun répond pour lui (j'y vais, peut-être, non), propose une autre heure, valide SA séance, ou s'en va
+//   ✔ l'auteur change le jour, l'heure, le nom, le lieu (les réponses repartent de zéro) et la supprime
+//   ✘ inviter un inconnu ; répondre ou valider pour un autre ; modifier la séance d'un autre
+//
+// duels/<lundi>_<uidA>_<uidB> : duel de la semaine entre deux potes (un par semaine et par paire)
+//   ✔ lancé à un pote ; il l'accepte ; chacun écrit SON score (un pourcentage) ; l'un ou l'autre le supprime
+//   ✘ un duel avec un inconnu ; écrire le score de l'autre ; le lire sans en faire partie
+//
 // giftCodes/<CODE> : codes cadeaux (Roue des cadeaux), créés à la main dans la console
 //   ✔ un utilisateur connecté vérifie UN code qu'il connaît (pas de liste)
 //   ✘ lister les codes ; créer, changer ou supprimer un code depuis l'appli
@@ -202,7 +212,7 @@ service cloud.firestore {
     function itemOn(s, item) {
       return (item == 'board' && anyBoardOn(s))
         || item == 'programs'
-        || (item in ['hero', 'streak', 'sessions', 'records', 'curves', 'program', 'weight', 'nutrition'] && shareOn(s, item));
+        || (item in ['hero', 'streak', 'sessions', 'records', 'curves', 'program', 'weight', 'nutrition', 'live'] && shareOn(s, item));
     }
 
     function validBoard(b, s) {
@@ -246,12 +256,14 @@ service cloud.firestore {
 
     // ─── Pesée, kcal et pas du jour ───────────────────────
     function validDay(day, d) {
-      return d.keys().hasOnly(['date', 'weight', 'kcal', 'kcalAuto', 'steps', 'weighedAt', 'updatedAt'])
+      return d.keys().hasOnly(['date', 'weight', 'kcal', 'kcalAuto', 'steps', 'sleep', 'sleepAuto', 'weighedAt', 'updatedAt'])
         && d.date == day
         && (!('weight' in d) || d.weight == null || (d.weight is number && d.weight >= 20 && d.weight <= 300))
         && (!('kcal' in d) || d.kcal == null || (d.kcal is int && d.kcal >= 0 && d.kcal <= 20000))
         && (!('kcalAuto' in d) || d.kcalAuto is bool)
         && (!('steps' in d) || d.steps == null || (d.steps is int && d.steps >= 0 && d.steps <= 200000))
+        && (!('sleep' in d) || d.sleep == null || (d.sleep is int && d.sleep >= 0 && d.sleep <= 1440))
+        && (!('sleepAuto' in d) || d.sleepAuto is bool)
         && (!('weighedAt' in d) || d.weighedAt is int)
         && (!('updatedAt' in d) || d.updatedAt is int);
     }
@@ -273,9 +285,10 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['uid', 'createdAt'])
         && request.resource.data.uid == me()
         && request.resource.data.createdAt is int;
-      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pas', 'kcal', 'at'])
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pas', 'kcal', 'sommeil', 'at'])
         && dropText(request.resource.data, 'pas')
         && dropText(request.resource.data, 'kcal')
+        && dropText(request.resource.data, 'sommeil')
         && request.resource.data.at == request.time
         && (!('at' in resource.data) || request.time > resource.data.at + duration.value(10, 's'));
       allow delete: if signedIn() && resource.data.uid == me();
@@ -323,6 +336,85 @@ service cloud.firestore {
           && request.resource.data.members == resource.data.members.removeAll([me()]))
       );
       allow delete: if signedIn() && resource.data.owner == me();
+    }
+
+    // ─── Planning : séances prévues avec des potes ─────────
+    // plans/<id> { owner, title, day, time, place, members (l'auteur en premier, 2 à 6), answers { uid: yes|maybe|no },
+    //              propose { uid: HH:MM }, done { uid: date }, createdAt, updatedAt }
+    function planText(d, key, max) { return !(key in d) || (d[key] is string && d[key].size() <= max); }
+    function validPlanFields(d) {
+      return d.keys().hasOnly(['owner', 'title', 'day', 'time', 'place', 'members', 'answers', 'propose', 'done', 'createdAt', 'updatedAt'])
+        && d.title is string && d.title.size() >= 1 && d.title.size() <= 60
+        && d.day is string && d.day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && d.time is string && d.time.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')
+        && planText(d, 'place', 60)
+        && d.answers is map && d.propose is map && d.done is map
+        && d.createdAt is int && d.updatedAt is int;
+    }
+    function answerOk(v) { return v in ['yes', 'maybe', 'no']; }
+    match /plans/{planId} {
+      allow get, list: if signedIn() && me() in resource.data.members;
+      allow create: if signedIn() && validPlanFields(request.resource.data)
+        && request.resource.data.owner == me()
+        && request.resource.data.members is list && request.resource.data.members.size() >= 2 && request.resource.data.members.size() <= 6
+        && request.resource.data.members[0] == me()
+        && request.resource.data.members.toSet().size() == request.resource.data.members.size()
+        && groupMembersAreFriends(request.resource.data.members)
+        && request.resource.data.answers.keys().hasOnly([me()]) && request.resource.data.answers[me()] == 'yes'
+        && request.resource.data.propose.size() == 0 && request.resource.data.done.size() == 0;
+      allow update: if signedIn() && me() in resource.data.members && (
+        // ma réponse
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answers'])
+          && request.resource.data.answers.diff(resource.data.answers).affectedKeys().hasOnly([me()])
+          && answerOk(request.resource.data.answers[me()]))
+        // une autre heure proposée (ou retirée)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['propose'])
+          && request.resource.data.propose.diff(resource.data.propose).affectedKeys().hasOnly([me()])
+          && (!(me() in request.resource.data.propose) || request.resource.data.propose[me()].matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')))
+        // ma séance faite ce jour-là
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['done'])
+          && request.resource.data.done.diff(resource.data.done).affectedKeys().hasOnly([me()])
+          && request.resource.data.done[me()] is int)
+        // un invité s'en va (il se retire, rien d'autre)
+        || (me() != resource.data.owner
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
+          && request.resource.data.members == resource.data.members.removeAll([me()]))
+        // l'auteur change la séance : les réponses repartent de zéro, les membres ne changent pas
+        || (me() == resource.data.owner && validPlanFields(request.resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'day', 'time', 'place', 'answers', 'propose', 'updatedAt'])
+          && request.resource.data.answers.keys().hasOnly([me()]) && request.resource.data.answers[me()] == 'yes'
+          && request.resource.data.propose.size() == 0)
+      );
+      allow delete: if signedIn() && resource.data.owner == me();
+    }
+
+    // ─── Duel de la semaine entre deux potes ───────────────
+    // duels/<lundi>_<de>_<vers> { from, to, members [de, vers], week, status pending|on, scores { uid: % }, createdAt }
+    match /duels/{duelId} {
+      allow get, list: if signedIn() && me() in resource.data.members;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['from', 'to', 'members', 'week', 'status', 'scores', 'createdAt'])
+        && request.resource.data.from == me()
+        && request.resource.data.to is string && request.resource.data.to != me()
+        && request.resource.data.members == [me(), request.resource.data.to]
+        && request.resource.data.week is string && request.resource.data.week.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && duelId == request.resource.data.week + '_' + pairId(me(), request.resource.data.to)
+        && request.resource.data.status == 'pending'
+        && request.resource.data.scores is map && request.resource.data.scores.size() == 0
+        && request.resource.data.createdAt is int
+        && areFriends(me(), request.resource.data.to);
+      allow update: if signedIn() && me() in resource.data.members && (
+        // le pote invité accepte
+        (me() == resource.data.to && resource.data.status == 'pending'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+          && request.resource.data.status == 'on')
+        // chacun son score
+        || (resource.data.status == 'on'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['scores'])
+          && request.resource.data.scores.diff(resource.data.scores).affectedKeys().hasOnly([me()])
+          && request.resource.data.scores[me()] is number && request.resource.data.scores[me()] >= 0 && request.resource.data.scores[me()] <= 10000)
+      );
+      allow delete: if signedIn() && me() in resource.data.members;
     }
 
     // ─── Boîte à idées : on dépose, on ne lit pas ─────────
@@ -445,7 +537,7 @@ service cloud.firestore {
       allow create, update: if isMe(userId)
         && request.resource.data.keys().hasOnly(['items', 'updatedAt'])
         && request.resource.data.items is list
-        && request.resource.data.items.size() <= 10;
+        && request.resource.data.items.size() <= 12;
       allow delete: if isMe(userId);
 
       match /items/{item} {

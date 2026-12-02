@@ -1,47 +1,59 @@
-import { $, $all, formatDate, formatDuration, showToast, showLoading, openModal, closeModal, loadExerciseImage, applyImageFallback, illustrationHtml, uid } from "./utils.js?v=20261201a";
-import { DB, localDayKey } from "./db.js?v=20261201a";
-import { Auth } from "./auth.js?v=20261201a";
-import { i18n } from "./i18n.js?v=20261201a";
-import { EXERCISE_ALIASES } from "./exercise-aliases.js?v=20261201a";
-import { muscleName } from "./muscles.js?v=20261201a";
-import { openCustomExerciseForm } from "./custom-exercise.js?v=20261201a";
-import { getAllMuscleFocus, getAllMusclePortion, getAllContractionTypes, getExerciseById, getSimilarExercises } from "./exercises.js?v=20261201a";
-import { ExerciseDBAPI } from "./exercisedb-api.js?v=20261201a";
-import { buildWorkoutFromExercises, buildWorkoutFromRecentLog, completeCurrentSet, skipCurrentSet, skipCurrentExercise, replaceCurrentExercise, buildSessionLogFromWorkout, getCurrentBlock, getCurrentSet, isWorkoutComplete, findLatestExerciseLog, goToBlock, reopenBlock, updateSet, addDropSet, addDoneSet, addExercise, toggleSuperset, supersetPartner, sessionChanges, applyChanges } from "./workout.js?v=20261201a";
-import { openWorkoutMap, closeWorkoutMap, refreshWorkoutMap, isWorkoutMapOpen } from "./workout-map.js?v=20261201a";
-import { openLogEditor } from "./log-editor.js?v=20261201a";
-import { openIdeaBox } from "./idea-box.js?v=20261201a";
-import { Health } from "./health.js?v=20261201a";
-import { dailyBackup, openBackups } from "./backups.js?v=20261201a";
-import { maybeShowPatchNotes } from "./patch-notes.js?v=20261201a";
-import { renderWeightChart, weightPeriods } from "./charts.js?v=20261201a";
-import { mountNutrition, unmountNutrition } from "./nutrition.js?v=20261201a";
-import { openProgramWizard } from "./program-wizard.js?v=20261201a";
-import { muscleMapHtml, muscleChipsHtml, primaryMusclesLabel } from "./muscle-map.js?v=20261201a";
-import { bodyMapHtml, exerciseInZone, zoneName, zoneRank } from "./body-map.js?v=20261201a";
-import { openIntro } from "./onboarding.js?v=20261201a";
-import { openNotionImport, captureNotionRedirect } from "./notion-import.js?v=20261201a";
-import { computeStreak, STREAK_MILESTONES } from "./streak.js?v=20261201a";
-import { Social } from "./social.js?v=20261201a";
-import { mountPotes, unmountPotes, resetPotesView, bindPotes, editMyAvatar, setInvite, showPotesTab } from "./potes.js?v=20261201a";
-import { avatarSvg } from "./avatar.js?v=20261201a";
-import { Bridge, openSheet } from "./potes-ui.js?v=20261201a";
-import { mountBell, watchLive, renderHomeLine, bindHomeLine } from "./potes-notifs.js?v=20261201a";
-import { renderBilanLine, openBilan } from "./bilan.js?v=20261201a";
-import { renderPersoLine, announceLevel, currentLevel } from "./rpg-ui.js?v=20261201a";
-import { Groups } from "./group-sessions.js?v=20261201a";
-import { headHtml, syncProfileAvatar, migrateLook, restoreLook, heroSummary } from "./avatar3-ui.js?v=20261201a";
-import { openHero } from "./hero.js?v=20261201a";
-import { openWheel } from "./gift-wheel.js?v=20261201a";
-import { pushAllPerfs, publishMyPerfs } from "./potes-perfs.js?v=20261201a";
-import { openFriendPage, openMyProfileAsFriend } from "./potes-friend.js?v=20261201a";
-import { openSettings } from "./potes-settings.js?v=20261201a";
-import { openProgramShare, openProgramPreview, openProgramCompetition, openCommunity } from "./potes-programs.js?v=20261201a";
-import { SharedPrograms } from "./community.js?v=20261201a";
-import { applyTheme, onThemeChange } from "./theme.js?v=20261201a";
-import { Shop, openShop, formatMult } from "./shop.js?v=20261201a";
-import { nextTier as nextBonusTier } from "./flames.js?v=20261201a";
-import { buildSharedItems, findRecord, weekSessions, recordHistory, monthKey, programStats } from "./social-stats.js?v=20261201a";
+import { $, $all, formatDate, formatDuration, showToast, showLoading, openModal, closeModal, loadExerciseImage, applyImageFallback, illustrationHtml, uid } from "./utils.js?v=20261202a";
+import { DB, localDayKey } from "./db.js?v=20261202a";
+import { Auth } from "./auth.js?v=20261202a";
+import { i18n } from "./i18n.js?v=20261202a";
+import { EXERCISE_ALIASES } from "./exercise-aliases.js?v=20261202a";
+import { muscleName } from "./muscles.js?v=20261202a";
+import { openCustomExerciseForm } from "./custom-exercise.js?v=20261202a";
+import { getAllMuscleFocus, getAllMusclePortion, getAllContractionTypes, getExerciseById, getSimilarExercises } from "./exercises.js?v=20261202a";
+import { ExerciseDBAPI } from "./exercisedb-api.js?v=20261202a";
+import { buildWorkoutFromExercises, buildWorkoutFromRecentLog, completeCurrentSet, skipCurrentSet, skipCurrentExercise, replaceCurrentExercise, buildSessionLogFromWorkout, getCurrentBlock, getCurrentSet, isWorkoutComplete, findLatestExerciseLog, goToBlock, reopenBlock, updateSet, addDropSet, addDoneSet, addExercise, toggleSuperset, supersetPartner, sessionChanges, applyChanges } from "./workout.js?v=20261202a";
+import { openWorkoutMap, closeWorkoutMap, refreshWorkoutMap, isWorkoutMapOpen } from "./workout-map.js?v=20261202a";
+import { openLogEditor } from "./log-editor.js?v=20261202a";
+import { openIdeaBox } from "./idea-box.js?v=20261202a";
+import { Health } from "./health.js?v=20261202a";
+import { dailyBackup, openBackups } from "./backups.js?v=20261202a";
+import { maybeShowPatchNotes } from "./patch-notes.js?v=20261202a";
+import { renderWeightChart, weightPeriods } from "./charts.js?v=20261202a";
+import { mountNutrition, unmountNutrition } from "./nutrition.js?v=20261202a";
+import { openProgramWizard } from "./program-wizard.js?v=20261202a";
+import { muscleMapHtml, muscleChipsHtml, primaryMusclesLabel } from "./muscle-map.js?v=20261202a";
+import { bodyMapHtml, exerciseInZone, zoneName, zoneRank } from "./body-map.js?v=20261202a";
+import { openIntro } from "./onboarding.js?v=20261202a";
+import { openNotionImport, captureNotionRedirect } from "./notion-import.js?v=20261202a";
+import { computeStreak, STREAK_MILESTONES } from "./streak.js?v=20261202a";
+import { Social } from "./social.js?v=20261202a";
+import { mountPotes, unmountPotes, resetPotesView, bindPotes, editMyAvatar, setInvite, showPotesTab } from "./potes.js?v=20261202a";
+import { avatarSvg } from "./avatar.js?v=20261202a";
+import { Bridge, openSheet } from "./potes-ui.js?v=20261202a";
+import { mountBell, watchLive, renderHomeLine, bindHomeLine } from "./potes-notifs.js?v=20261202a";
+import { renderBilanLine, openBilan } from "./bilan.js?v=20261202a";
+import { renderPersoLine, announceLevel, currentLevel } from "./rpg-ui.js?v=20261202a";
+import { Groups } from "./group-sessions.js?v=20261202a";
+import { headHtml, syncProfileAvatar, migrateLook, restoreLook, heroSummary } from "./avatar3-ui.js?v=20261202a";
+import { openHero } from "./hero.js?v=20261202a";
+import { openWheel } from "./gift-wheel.js?v=20261202a";
+import { pushAllPerfs, publishMyPerfs } from "./potes-perfs.js?v=20261202a";
+import { openFriendPage, openMyProfileAsFriend } from "./potes-friend.js?v=20261202a";
+import { openSettings } from "./potes-settings.js?v=20261202a";
+import { openProgramShare, openProgramPreview, openProgramCompetition, openCommunity } from "./potes-programs.js?v=20261202a";
+import { SharedPrograms } from "./community.js?v=20261202a";
+import { applyTheme, onThemeChange } from "./theme.js?v=20261202a";
+import { Shop, openShop, formatMult } from "./shop.js?v=20261202a";
+import { nextTier as nextBonusTier } from "./flames.js?v=20261202a";
+import { buildSharedItems, findRecord, weekSessions, recordHistory, monthKey, programStats } from "./social-stats.js?v=20261202a";
+import { renderPlates, renderNote, Awake } from "./gym.js?v=20261202a";
+import { renderAdventLine, openAdvent } from "./advent.js?v=20261202a";
+import { renderQuestLine, openQuests, setQuestGoal } from "./quests.js?v=20261202a";
+import { openTrophies, announceTrophies } from "./trophies.js?v=20261202a";
+import { renderTracking } from "./tracking.js?v=20261202a";
+import { mealChipsHtml, handleMealClick } from "./meals.js?v=20261202a";
+import { openShareCard } from "./share-card.js?v=20261202a";
+import { renderYearLine, openYear } from "./year.js?v=20261202a";
+import { autoGift } from "./gift-wheel.js?v=20261202a";
+import { Plans, renderPlanLine, openPlanning } from "./planning.js?v=20261202a";
+import { Duels } from "./duel.js?v=20261202a";
+import { parseSleep } from "./health-data.js?v=20261202a";
 
 // Retour de la page d'autorisation Notion (#notion_auth=…) : lu avant tout, puis l'URL est nettoyée
 let notionReturn = captureNotionRedirect();
@@ -258,6 +270,11 @@ $("#email-signin-btn").addEventListener("click", handleEmailSignIn);
   $("#drawer-code-btn").addEventListener("click", () => { closeProfileDrawer(); openWheel({ onChange: () => { renderMyAvatar(); if (state.activeView === "home") renderHome(); } }); });
   $("#drawer-bilan-btn").addEventListener("click", () => { closeProfileDrawer(); openWeeklyBilan(); });
   $("#drawer-perso-btn").addEventListener("click", () => { closeProfileDrawer(); openMyCharacter(); });
+  $("#drawer-planning-btn").addEventListener("click", () => { closeProfileDrawer(); openPlanningSheet(); });
+  Plans.onChange(() => { if (state.activeView === "home") renderHomeExtras(); });
+  Plans.onBonus = () => { if (state.activeView === "home") renderHome(); };
+  $("#drawer-trophies-btn").addEventListener("click", () => { closeProfileDrawer(); openTrophies({ onChange: () => Social.queuePublish() }); });
+  setQuestGoal(() => Social.weeklyGoal || 3);
   // une pièce débloquée : la réserve affichée sur la carte flamme suit
   Shop.onChange(() => renderStreak());
   // le personnage (corps entier) : visage, couleurs, équipement, apparence
@@ -331,10 +348,15 @@ $("#email-signin-btn").addEventListener("click", handleEmailSignIn);
     if (event.target.closest("[data-streak-history]")) openWeightModal();
     if (event.target.closest("[data-open-shop]")) openMyCharacterWindow("shop");
     if (event.target.closest("[data-open-perso]")) openMyCharacter();
+    handleMealClick(event, () => { state.kcalEditing = false; renderStreak(); });
+    if (event.target.closest("[data-sleep-edit]")) { state.sleepEditing = true; renderStreak(); focusField("#sleep-input"); }
+    if (event.target.closest("[data-sleep-cancel]")) { state.sleepEditing = false; renderStreak(); }
+    if (event.target.closest("[data-sleep-save]")) saveSleep();
   });
   $("#streak-card").addEventListener("keydown", event => {
     if (event.key === "Enter" && event.target.id === "streak-input") saveStreakWeight();
     if (event.key === "Enter" && event.target.id === "kcal-input") saveKcal();
+    if (event.key === "Enter" && event.target.id === "sleep-input") saveSleep();
     if (event.key === "Escape" && (state.streakEditing || state.kcalEditing)) { state.streakEditing = state.kcalEditing = false; renderStreak(); }
   });
   $("#save-weight-btn").addEventListener("click", saveWeight);
@@ -458,6 +480,7 @@ $("#email-signin-btn").addEventListener("click", handleEmailSignIn);
     clearTimeout(draftTimer);
     draftTimer = setTimeout(persistWorkout, 400);
   }));
+  $("#guided-weight-input").addEventListener("input", renderWorkoutTools);
   // la page passe en arrière-plan (autre appli, écran verrouillé) : dernière copie sur le téléphone
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") persistWorkout(); else tickRest(); });
   window.addEventListener("focus", tickRest);
@@ -861,13 +884,14 @@ function onRemoteData(kind) {
   }
   if (view === "progress") renderProgress();
   if (kind === "main" || kind === "days") Social.queuePublish();
+  if (kind === "main") Duels.push();
 }
 
 /** Pas ou kcal reçus : la carte suit, sans effacer ce qui est en train d'être tapé */
 function refreshHealth() {
   if (!state.user) return;
   const typing = document.activeElement;
-  if (typing?.matches?.("#streak-input, #kcal-input") && typing.value) return;
+  if (typing?.matches?.("#streak-input, #kcal-input, #sleep-input") && typing.value) return;
   renderStreak();
 }
 
@@ -893,6 +917,7 @@ function setView(view) {
   if (view !== "workout" && isWorkoutMapOpen()) closeWorkoutMap({ silent: true });
   state.activeView = view;
   document.body.classList.toggle("in-workout", view === "workout");
+  Awake.set(view === "workout");
   // chaque onglet s'ouvre en haut de page
   window.scrollTo(0, 0);
 
@@ -1097,6 +1122,15 @@ function setupPotesBridge() {
     addCommunityExercise: ex => { DB.saveCustomExercise(foreignExercise(ex, { communityId: ex.id })); refreshExercises(); },
     refresh: () => { renderPrograms(); renderHome(); },
     getLogs: () => state.sessionLogs,
+    openPlanning: () => openPlanningSheet(),
+    exercise: id => getExerciseById(id, state.exercises),
+    findExercises: query => {
+      const q = normalizeText(query);
+      // ceux déjà faits d'abord
+      const used = new Set(getUsedExerciseIds());
+      return state.exercises.filter(e => normalizeText(getExerciseName(e)).includes(q) || normalizeText(e.name).includes(q))
+        .sort((a, b) => used.has(b.id) - used.has(a.id)).slice(0, 12).map(e => ({ id: e.id, name: getExerciseName(e) }));
+    },
     allExercises: () => state.exercises.map(e => ({ id: e.id, name: getExerciseName(e), bodyweight: !!e.bodyweight }))
   });
   // le résumé partagé : SEULEMENT ce que l'utilisateur a choisi de montrer
@@ -1110,15 +1144,22 @@ function setupPotesBridge() {
     nutrition: DB.getNutrition(),
     sharedPrograms: SharedPrograms.publishedList(state.programs),
     nameOf: id => exerciseNameById(id) || id,
-    hero: Social.share.hero ? heroSummary() : null
+    hero: Social.share.hero ? heroSummary() : null,
+    live: Social.share.live && workoutInProgress() ? { since: state.workout.startedAt || Date.now(), name: state.workout.sessionName } : null
   });
 }
 
 let socialSignature = "";
 function onSocialChange() {
   renderMyAvatar();
+  if (Social.loaded && !Social.error) autoGift().then(result => {
+    if (!result) return;
+    state.weightLog = DB.getWeightLog();
+    renderHome();
+    showToast(t("giftBackToast", { n: computeStreak(state.weightLog).current }));
+  }).catch(() => {});
   // séances de groupe : écoutées dès qu'on est dans la partie Potes (bonus notés même hors de la page)
-  if (Social.loaded && Social.joined) Groups.start(); else if (Social.loaded) Groups.stop();
+  if (Social.loaded && Social.joined) { Groups.start(); Plans.start(); Duels.start(); } else if (Social.loaded) { Groups.stop(); Plans.stop(); Duels.stop(); }
   if (Social.loaded && !Social.error && Social.avatar && !DB.getProfile()?.shopGranted) Shop.grantWorn(Social.avatar);
   $("#community-btn").classList.toggle("hidden", !Social.joined);
   if (state.activeView === "home") renderHomeLine($("#potes-line"));
@@ -1506,7 +1547,7 @@ function openWeeklyBilan() {
 /* Scan morpho : module chargé seulement quand on l'ouvre (il ne ralentit pas le démarrage) */
 async function openMorphoScan() {
   try {
-    const { openMorpho } = await import("./morpho.js?v=20261201a");
+    const { openMorpho } = await import("./morpho.js?v=20261202a");
     openMorpho({
       load: () => DB.getMorpho(),
       save: result => DB.saveMorpho(result),
@@ -1644,6 +1685,7 @@ function renderHome() {
 
   renderHero();
   renderStreak();
+  renderHomeExtras();
   renderHomeLine($("#potes-line"));
   renderPersoLine($("#perso-line"), { onOpen: openMyCharacter });
   renderBilanLine($("#bilan-line"), { logs: state.sessionLogs, profile: state.profile, onOpen: openWeeklyBilan });
@@ -1677,6 +1719,7 @@ function renderHome() {
           </div>
         `).join("")}
         <button type="button" class="btn btn-surface btn-sm session-edit" data-edit-log="${log.id}">${escapeHtml(t("editSession"))}</button>
+        <button type="button" class="btn btn-surface btn-sm session-edit" data-share-log="${log.id}">${escapeHtml(t("shareSession"))}</button>
         <button type="button" class="text-danger-btn session-delete" data-delete-log="${log.id}">${escapeHtml(t("deleteSession"))}</button>
       </div>
     `;
@@ -1698,7 +1741,7 @@ function renderHome() {
 
   $all("[data-toggle-details]").forEach(item => {
     item.addEventListener("click", (e) => {
-      if (e.target.closest("[data-repeat], [data-delete-log], [data-edit-log]")) return;
+      if (e.target.closest("[data-repeat], [data-delete-log], [data-edit-log], [data-share-log]")) return;
       const details = item.querySelector("[data-details-for]");
       if (details) details.classList.toggle("hidden");
     });
@@ -1706,6 +1749,9 @@ function renderHome() {
 
   $all("[data-repeat]").forEach(button => {
     button.addEventListener("click", () => repeatWorkout(button.dataset.repeat));
+  });
+  $all("[data-share-log]").forEach(button => {
+    button.addEventListener("click", () => { const log = state.sessionLogs.find(item => item.id === button.dataset.shareLog); if (log) shareSession(log); });
   });
 
   // séance passée : corriger une série, en ajouter une oubliée
@@ -1759,6 +1805,37 @@ function renderHome() {
   });
 }
 
+/** Lignes de l'accueil : « Ton année », calendrier de l'Avent, quêtes de la semaine */
+function renderHomeExtras() {
+  const again = () => { renderHomeExtras(); renderStreak(); renderPersoLine($("#perso-line"), { onOpen: openMyCharacter }); };
+  renderPlanLine($("#plan-line"), { onOpen: () => openPlanningSheet() });
+  renderYearLine($("#year-line"), { onOpen: () => openYear({ onChange: again }) });
+  renderAdventLine($("#advent-line"), { onOpen: () => openAdvent({ onChange: again }) });
+  renderQuestLine($("#quest-line"), { onOpen: () => openQuests({ onChange: again }) });
+}
+
+/** Le planning ; « Démarrer » lance la séance du programme qui a ce nom (sinon le choix d'une séance) */
+function openPlanningSheet(day = null) {
+  openPlanning({
+    day,
+    onChange: () => { if (state.activeView === "home") renderHomeExtras(); },
+    onStart: title => {
+      const name = String(title || "").trim().toLowerCase();
+      for (const program of state.programs) {
+        const session = (program.sessions || []).find(s => String(s.name || "").trim().toLowerCase() === name && s.exerciseIds?.length);
+        if (session) { state.currentProgramId = program.id; launchSpecificProgSession(session.id); return; }
+      }
+      openLauncher();
+    }
+  });
+}
+
+/** Séance finie ou pesée : trophées, lignes de l'accueil */
+function afterProgress() {
+  announceTrophies();
+  if (state.activeView === "home") renderHomeExtras();
+}
+
 function openWeightModal() {
   const today = computeStreak(state.weightLog).todayEntry;
   $("#weight-input").value = today ? String(today.weight).replace(".", ",") : "";
@@ -1808,6 +1885,7 @@ function logWeight(weight, { silent = false } = {}) {
   if (!before.doneToday && STREAK_MILESTONES.includes(after.current)) Social.postEvent("streak", { days: after.current });
   Social.queuePublish();
   setTimeout(() => announceLevel(levelBefore), 2600);
+  setTimeout(afterProgress, 4800);
   if (silent) return;
 
   if (before.doneToday) {
@@ -1853,6 +1931,18 @@ function saveKcal() {
   showToast(t(kcal === null ? "kcalCleared" : "kcalSaved"));
 }
 
+/** Nuit tapée à la main (vide = effacer) */
+function saveSleep() {
+  const input = $("#sleep-input");
+  const raw = String(input?.value || "").trim();
+  const minutes = raw === "" ? null : parseSleep(raw);
+  if (raw !== "" && minutes == null) { showToast(t("sleepInvalid")); input?.focus(); return; }
+  DB.setDaySleep(minutes);
+  state.sleepEditing = false;
+  renderStreak();
+  showToast(t(minutes === null ? "sleepCleared" : "sleepSaved"));
+}
+
 function focusStreakCard() {
   if (state.activeView !== "home") setView("home");
   $("#streak-card")?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -1860,6 +1950,7 @@ function focusStreakCard() {
 }
 
 const FLAME_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ps-icon"/></svg>`;
+const JOKER_SVG = `<svg class="joker-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 3v5.2c0 4.400-3 7.600-7 8.800-4-1.200-7-4.400-7-8.800V6.500z"/><path d="M8.800 12.200l2.200 2.200 4.300-4.600"/></svg>`;
 
 /* ─── Nouveau jour ───────────────────────────────────────
    Sur iPhone, l'appli reste en mémoire d'un jour à l'autre : sans ça, la carte affichait
@@ -1875,8 +1966,8 @@ function refreshDay() {
   if (!state.user || !shownDay || shownDay === localDayKey() || document.visibilityState === "hidden") return;
   // on n'efface pas ce qui est en train d'être tapé
   const typing = document.activeElement;
-  if (typing?.matches?.("#streak-input, #kcal-input") && typing.value) return;
-  state.streakEditing = state.kcalEditing = false;
+  if (typing?.matches?.("#streak-input, #kcal-input, #sleep-input") && typing.value) return;
+  state.streakEditing = state.kcalEditing = state.sleepEditing = false;
   onRemoteData("days");
   const streak = computeStreak(state.weightLog);
   if (streak.atRisk) showToast(t("streakRisk", { count: streak.current }));
@@ -1912,12 +2003,14 @@ function renderStreak() {
   $("#streak-pill-count").textContent = Shop.wallet().balance;
 
   const week = s.week.map(day => `
-    <div class="streak-day${day.done ? " done" : ""}${day.isToday ? " today" : ""}">
-      ${FLAME_SVG}
+    <div class="streak-day${day.done ? " done" : ""}${day.joker ? " joker" : ""}${day.isToday ? " today" : ""}">
+      ${day.joker ? JOKER_SVG : FLAME_SVG}
       <span>${day.date.toLocaleDateString(i18n.getLocale(), { weekday: "narrow" })}</span>
     </div>`).join("");
 
+  const jokerHtml = `<p class="streak-jokers">${JOKER_SVG}<span>${escapeHtml(s.jokers ? t(s.jokers > 1 ? "streakJokers" : "streakJoker", { n: s.jokers }) : t("streakJokerNone"))}</span></p>`;
   const message = lit ? t("streakLoggedToday")
+    : s.savedYesterday ? t("streakJokerSaved")
     : s.atRisk ? t("streakPromptKeep", { count: s.current })
     : t("streakPromptStart");
 
@@ -1963,6 +2056,24 @@ function renderStreak() {
       ${state.kcalEditing ? `<button type="button" class="hero-other streak-cancel" data-kcal-cancel>${t("streakCancel")}</button>` : ""}
     </div>`;
 
+  // la nuit (tapée, ou reçue de Santé) : rangée le jour du réveil
+  const sleep = today?.sleep ?? null;
+  const hm = minutes => `${Math.floor(minutes / 60)}<small> h </small>${String(minutes % 60).padStart(2, "0")}`;
+  const sleepHtml = sleep !== null && !state.sleepEditing ? `
+    <div class="streak-kcal">
+      <span class="streak-kcal-label">${t("sleepLabel")}${today.sleepAuto ? `<small>${t("healthAuto")}</small>` : ""}</span>
+      <b class="streak-kcal-value">${hm(sleep)}</b>
+      <button class="btn btn-ghost btn-sm" data-sleep-edit>${t("streakEdit")}</button>
+    </div>` : state.sleepEditing ? `
+    <div class="streak-kcal">
+      <label class="streak-kcal-label" for="sleep-input">${t("sleepLabel")}</label>
+      <div class="streak-form streak-form-kcal">
+        <input id="sleep-input" class="streak-input" type="text" inputmode="decimal" value="${sleep !== null ? `${Math.floor(sleep / 60)}h${String(sleep % 60).padStart(2, "0")}` : ""}" placeholder="${t("sleepPlaceholder")}">
+        <button class="btn btn-ghost btn-sm" data-sleep-save>${t("kcalSave")}</button>
+      </div>
+      <button type="button" class="hero-other streak-cancel" data-sleep-cancel>${t("streakCancel")}</button>
+    </div>` : Health.sleepAuto() ? "" : `<button type="button" class="hero-other streak-sleep-add" data-sleep-edit>${t("sleepAdd")}</button>`;
+
   // pas du jour (reçus de Santé ou Health Connect), ou l'invitation à se connecter
   const steps = today?.steps ?? null;
   const stepsHtml = steps !== null ? `
@@ -1995,7 +2106,7 @@ function renderStreak() {
 
   // des pas ou des kcal peuvent arriver pendant la saisie : on la garde
   const field = document.activeElement;
-  const typed = field?.matches?.("#streak-input, #kcal-input") && card.contains(field) && field.value
+  const typed = field?.matches?.("#streak-input, #kcal-input, #sleep-input") && card.contains(field) && field.value
     ? { id: field.id, value: field.value, from: field.selectionStart, to: field.selectionEnd } : null;
   card.classList.toggle("lit", lit);
   card.classList.toggle("risk", s.atRisk);
@@ -2011,8 +2122,11 @@ function renderStreak() {
     <div class="streak-msg">${message}</div>
     ${action}
     ${kcalHtml}
+    ${state.kcalEditing ? "" : mealChipsHtml(today)}
+    ${sleepHtml}
     ${stepsHtml}
     <div class="streak-week">${week}</div>
+    ${jokerHtml}
     ${nextHtml}
     ${walletHtml}
     <button type="button" class="hero-other streak-history" data-streak-history>${t("weightHistory")}</button>`;
@@ -2924,6 +3038,7 @@ function renderWeightProgress() {
 
 function renderProgress() {
   renderWeightProgress();
+  renderTracking({ goals: $("#goals-card"), measures: $("#measures-card"), muscles: $("#muscles-card"), sleep: $("#sleep-card") });
 
   const usedIds = getUsedExerciseIds();
 
@@ -3315,8 +3430,18 @@ function renderWorkout() {
   $("#rest-time-value").textContent = `${block.restSeconds} s`;
   $("#guided-reps-input").value = currentSet?.targetReps ?? currentSet?.reps ?? 0;
   $("#guided-weight-input").value = currentSet?.weight ?? 0;
+  renderWorkoutTools();
+  if (Social.share.live) Social.queuePublish();
   persistWorkout();
   refreshWorkoutMap();
+}
+
+/** Sous l'exercice : sa note ; sous le poids : les disques à mettre */
+function renderWorkoutTools() {
+  const block = state.workout && getCurrentBlock(state.workout);
+  const exercise = block && getExerciseById(block.exerciseId, state.exercises);
+  renderNote($("#ex-note"), { exerciseId: exercise?.id, name: exercise ? getExerciseName(exercise) : "", onChange: renderWorkoutTools });
+  renderPlates($("#plates-line"), { exercise: isTimed(exercise) ? null : exercise, weight: $("#guided-weight-input")?.value, onChange: renderWorkoutTools });
 }
 
 /** gainage, positions tenues : on compte des secondes, pas des répétitions */
@@ -3748,6 +3873,7 @@ function updateUILanguage() {
 function stopWorkout() {
   clearSavedWorkout();
   state.workout = null;
+  Social.queuePublish();
   stopRest();
   closeModal("modal-stop");
   setView("home");
@@ -3767,14 +3893,16 @@ function finishWorkout({ endedAt } = {}) {
   state.sessionLogs = DB.getSessionLogs();
   // vraie séance (3 séries ou plus) : les séances de groupe de ce jour sont validées
   const doneSets = (log.exercises || []).reduce((n, ex) => n + (ex.sets || []).filter(set => set.status === "done").length, 0);
-  if (doneSets >= 3) Groups.markDone(localDayKey(log.date));
+  if (doneSets >= 3) { Groups.markDone(localDayKey(log.date)); Plans.markDone(localDayKey(log.date)); }
+  Duels.push();
   shareSessionWithPotes(recap);
   state.workout = null;
   stopRest();
   renderHome();
   setView("home");
-  openRecap(recap);
+  openRecap({ ...recap, log });
   setTimeout(() => announceLevel(levelBefore), 1200);
+  setTimeout(afterProgress, 3600);
 }
 
 /* ─── Séance en cours : jamais perdue ───
@@ -3986,6 +4114,28 @@ function compareWithLastTime(ex, done, previousLogs, log = null) {
   };
 }
 
+/** Image d'une séance : durée, séries, kilos et records (comparés aux séances d'avant) */
+function shareSession(log) {
+  const before = state.sessionLogs.filter(item => item.id !== log.id && item.date < log.date);
+  const recap = buildRecap(log, before);
+  const kg = value => Number(value).toLocaleString(i18n.getLocale(), { maximumFractionDigits: 1 });
+  const min = Math.max(1, Math.round((recap.duration || 0) / 60000));
+  const date = new Date(log.date).toLocaleDateString(i18n.getLocale(), { weekday: "long", day: "numeric", month: "long" });
+  const list = recap.records.length
+    ? recap.records.map(r => ({ left: r.name, right: `${kg(r.weight)} kg` }))
+    : recap.compare.filter(c => c.delta > 0).map(c => ({ left: c.name, right: `+${kg(c.delta)} ${c.unit}` }));
+  openShareCard({
+    name: recap.name || t("session"), sub: t("shareSessionSub", { date }),
+    stats: [
+      { value: min >= 60 ? `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")}` : String(min), unit: min >= 60 ? "" : "min", label: t("recapDuration") },
+      { value: String(recap.sets), label: t("recapSets") },
+      recap.volume > 0 ? { value: kg(recap.volume), unit: "kg", label: t("recapVolume") } : { value: String(recap.reps), label: t("recapReps") }
+    ],
+    listTitle: recap.records.length ? t("recapRecords", { plural: recap.records.length > 1 ? "s" : "" }) : t("recapVsLast"),
+    list
+  });
+}
+
 function recapDuration(ms) {
   const min = Math.max(1, Math.round((ms || 0) / 60000));
   if (min < 60) return `${min}<small> min</small>`;
@@ -4035,6 +4185,7 @@ function openRecap(recap) {
         </div>` : recap.records.length ? "" : `<p class="recap-none">${escapeHtml(t("recapNoRecord"))}</p>`}
       <div class="recap-actions">
         <button type="button" class="btn btn-primary btn-block recap-done">${escapeHtml(t("recapDone"))}</button>
+        ${recap.log ? `<button type="button" class="btn btn-surface btn-block recap-share">${escapeHtml(t("recapShare"))}</button>` : ""}
         <button type="button" class="recap-link">${escapeHtml(t("seeProgress"))}</button>
       </div>
     </div>`;
@@ -4050,6 +4201,7 @@ function openRecap(recap) {
   document.addEventListener("keydown", onKey);
   el.querySelector(".recap-done").addEventListener("click", () => close(false));
   el.querySelector(".recap-link").addEventListener("click", () => close(true));
+  el.querySelector(".recap-share")?.addEventListener("click", () => { close(false); shareSession(recap.log); });
   el.querySelector(".recap-done").focus();
 }
 

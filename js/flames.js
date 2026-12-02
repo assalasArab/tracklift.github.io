@@ -10,6 +10,8 @@
      moins ce qui a été dépensé : aucun compteur ne peut dériver.
    - Le total gagné (sans retirer les dépenses) donne le niveau (js/rpg.js).
    ═══════════════════════════════════════════════════════════ */
+import { walkStreak, streakNow, localKey } from "./streak.js?v=20261202a";
+
 export const FLAME_BASE = 10;
 export const SESSION_GAIN = 15;
 export const PERFECT_BONUS = 5;
@@ -30,24 +32,10 @@ export const bonusFor = run => BONUS_TIERS.filter(tier => run >= tier.from).pop(
 export const nextTier = run => BONUS_TIERS.find(tier => tier.from > run) || null;
 export const gainFor = run => Math.round(FLAME_BASE * bonusFor(Math.max(1, run)));
 
-function localKey(date) {
-  const d = new Date(date);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-const dayNumber = key => { const [y, m, d] = key.split("-").map(Number); return Math.round(Date.UTC(y, m - 1, d) / 86400000); };
-
-/** Chaque jour pesé, dans l'ordre : son rang dans la série, son bonus, ses flammes */
-export function flameDays(weightLog) {
-  const keys = [...new Set((weightLog || []).filter(item => Number(item?.weight)).map(item => localKey(item.date)))].sort();
-  let run = 0;
-  let previous = null;
-  return keys.map(key => {
-    const n = dayNumber(key);
-    run = previous !== null && n - previous === 1 ? run + 1 : 1;
-    previous = n;
-    return { key, run, mult: bonusFor(run), gain: gainFor(run) };
-  });
-}
+const walkOf = weightLog => walkStreak([...new Set((weightLog || []).filter(item => Number(item?.weight)).map(item => localKey(item.date)))].sort());
+const gains = walk => walk.days.map(({ key, run }) => ({ key, run, mult: bonusFor(run), gain: gainFor(run) }));
+/** Chaque jour pesé, dans l'ordre : son rang dans la série (jokers compris), son bonus, ses flammes */
+export function flameDays(weightLog) { return gains(walkOf(weightLog)); }
 
 /** Jours (heure locale) avec une séance qui compte : au moins 3 séries faites */
 export function sessionDays(sessionLogs) {
@@ -75,7 +63,8 @@ export const DUP_REFUND = 70;
  *   sans compter comme gagné (pas d'expérience). Les anciens doublons sont recomptés pareil.
  */
 export function flameWallet(weightLog, purchases = [], now = new Date(), sessionLogs = []) {
-  const days = flameDays(weightLog);
+  const walk = walkOf(weightLog);
+  const days = gains(walk);
   const weighEarned = days.reduce((sum, day) => sum + day.gain, 0);
   const trained = sessionDays(sessionLogs);
   const weighed = new Set(days.map(day => day.key));
@@ -115,13 +104,10 @@ export function flameWallet(weightLog, purchases = [], now = new Date(), session
   const debt = Math.max(0, spent0 - Math.max(0, earned0));
   const spent = list.reduce((sum, item) => sum + (Number(item?.price) || 0), 0) - refunded + adjustSpent - debt;
   const today = localKey(now);
-  const yesterdayDate = new Date(now);
-  yesterdayDate.setDate(yesterdayDate.getDate() - 1);
-  const yesterday = localKey(yesterdayDate);
   const last = days[days.length - 1] || null;
   const doneToday = last?.key === today;
-  const alive = !!last && (doneToday || last.key === yesterday);
-  const run = alive ? last.run : 0;
+  const run = streakNow(walk, now).run;
+  const alive = run > 0;
   // la prochaine pesée : aujourd'hui si pas encore faite, sinon demain
   const nextRun = alive ? run + 1 : 1;
   return {

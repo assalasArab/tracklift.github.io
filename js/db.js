@@ -1,10 +1,10 @@
-import { uid } from "./utils.js?v=20261201a";
-import { EXERCISE_SEED } from "./exercises.js?v=20261201a";
-import { EXTRA_EXERCISES } from "./exercises-extra.js?v=20261201a";
-import { firestore, queueCheck } from "./firebase-config.js?v=20261201a";
-import { autoPatch } from "./health-data.js?v=20261201a";
-import { getCopy, putCopy, deleteCopy, listCopies } from "./copies.js?v=20261201a";
-import { clean, makePatch, isEmptyPatch, applyPatch, mergeRemote, rescue, restore, rolledBack, same, sameDoc } from "./doc-merge.js?v=20261201a";
+import { uid } from "./utils.js?v=20261202a";
+import { EXERCISE_SEED } from "./exercises.js?v=20261202a";
+import { EXTRA_EXERCISES } from "./exercises-extra.js?v=20261202a";
+import { firestore, queueCheck } from "./firebase-config.js?v=20261202a";
+import { autoPatch } from "./health-data.js?v=20261202a";
+import { getCopy, putCopy, deleteCopy, listCopies } from "./copies.js?v=20261202a";
+import { clean, makePatch, isEmptyPatch, applyPatch, mergeRemote, rescue, restore, rolledBack, same, sameDoc } from "./doc-merge.js?v=20261202a";
 
 /* ═══════════════════════════════════════════════════════════
    Données de l'utilisateur.
@@ -372,7 +372,9 @@ export const DB = {
         this._retry = 0;
         if (this.saveError) { this.saveError = null; this.onSaveState?.("ok"); }
       } catch (err) {
-        if (RETRYABLE.has(err?.code)) this._retryLater();
+        // refus : souvent deux appareils qui enregistrent à la même seconde (le numéro « rev » est déjà pris),
+        // on réessaie posé sur la nouvelle version ; un vrai refus finit par s'afficher
+        if (RETRYABLE.has(err?.code) || (err?.code === "permission-denied" && this._retry < 3)) this._retryLater();
         else {
           console.error("Firestore save error:", err);
           this.saveError = err;
@@ -481,6 +483,9 @@ export const DB = {
     }
     return [...byDay.values()].sort((a, b) => a.date - b.date);
   },
+
+  /** Les nuits notées : [{ key, sleep }] du plus ancien au plus récent */
+  getSleepDays() { return [...this._days.entries()].filter(([, d]) => Number(d?.sleep) > 0).map(([key, d]) => ({ key, sleep: Number(d.sleep) })).sort((a, b) => a.key.localeCompare(b.key)); },
 
   /** Données d'un jour : { weight, kcal, kcalAuto, steps } (null si rien) */
   getDay(key = localDayKey()) { return this._days.get(key) || null; },
@@ -612,6 +617,11 @@ export const DB = {
   /** Kcal mangées aujourd'hui, tapées à la main (null pour effacer) */
   setDayKcal(kcal, key = localDayKey()) {
     this.setDay(key, { kcal: kcal == null ? null : Math.round(Number(kcal)), ...(this._days.get(key)?.kcalAuto ? { kcalAuto: false } : {}) });
+  },
+
+  /** Nuit de sommeil (minutes), tapée à la main (null pour effacer) : rangée le jour du réveil */
+  setDaySleep(minutes, key = localDayKey()) {
+    this.setDay(key, { sleep: minutes == null ? null : Math.round(Number(minutes)), ...(this._days.get(key)?.sleepAuto ? { sleepAuto: false } : {}) });
   },
 
   /** Pas et kcal venus de Santé ou d'une autre appli ; vrai si quelque chose a changé */

@@ -5,6 +5,7 @@
 
 export const MAX_STEPS = 200000;
 export const MAX_KCAL = 20000;
+export const MAX_SLEEP = 1440;
 
 /** « 8 123 », « 2 145,6 », « 1,234.5 » → nombre (l'iPhone écrit selon la langue du téléphone) */
 function toNumber(raw, kind) {
@@ -37,12 +38,29 @@ export function parseAmount(text, kind) {
   return found && rounded <= (kind === "steps" ? MAX_STEPS : MAX_KCAL) ? rounded : null;
 }
 
+/** La nuit en minutes : « 7,5 » ou « 7 h 30 » (heures), « 450 » (minutes), « 27000 » (secondes) ; null sinon */
+export function parseSleep(text) {
+  const raw = String(text ?? "").trim();
+  if (!raw) return null;
+  const hm = /(\d{1,2})\s*(?:h|:)\s*(\d{1,2})?/i.exec(raw);
+  let minutes;
+  if (hm) minutes = Number(hm[1]) * 60 + Number(hm[2] || 0);
+  else {
+    const match = /\d[\d\s  '’.,]*/.exec(raw);
+    const value = match ? toNumber(match[0], "sleep") : NaN;
+    if (!Number.isFinite(value)) return null;
+    minutes = value <= 24 ? value * 60 : value <= MAX_SLEEP ? value : value / 60;
+  }
+  minutes = Math.round(minutes);
+  return minutes > 0 && minutes <= MAX_SLEEP ? minutes : null;
+}
+
 /**
  * Ce qui change dans le jour, ou null.
  * - les pas d'un jour ne font que monter (un deuxième téléphone resté sur la table ne les fait pas baisser) ;
  * - des kcal tapées à la main ne sont jamais remplacées.
  */
-export function autoPatch(day, { steps, kcal } = {}) {
+export function autoPatch(day, { steps, kcal, sleep } = {}) {
   const patch = {};
   const s = Math.round(Number(steps));
   if (s > 0 && s <= MAX_STEPS && s > (day?.steps || 0)) patch.steps = s;
@@ -51,6 +69,13 @@ export function autoPatch(day, { steps, kcal } = {}) {
   if (k > 0 && k <= MAX_KCAL && !typed && day?.kcal !== k) {
     patch.kcal = k;
     patch.kcalAuto = true;
+  }
+  // la nuit tapée à la main n'est jamais remplacée
+  const z = Math.round(Number(sleep));
+  const sleepTyped = day?.sleep != null && !day.sleepAuto;
+  if (z > 0 && z <= MAX_SLEEP && !sleepTyped && day?.sleep !== z) {
+    patch.sleep = z;
+    patch.sleepAuto = true;
   }
   return Object.keys(patch).length ? patch : null;
 }

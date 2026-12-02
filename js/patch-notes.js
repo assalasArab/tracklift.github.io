@@ -2,10 +2,47 @@
    Nouveautés : à l'ouverture de l'appli, une fenêtre annonce la mise à jour
    (une seule fois par mise à jour et par téléphone). La plus récente en tête.
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261201a";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261201a";
+import { i18n } from "./i18n.js?v=20261202a";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261202a";
 
 export const PATCHES = [
+  {
+    id: "2026-12-02",
+    fr: {
+      title: "Plein de nouveautés pour décembre",
+      items: [
+        "Planning (menu) : prévois tes séances avec l'heure et le lieu, et invite tes potes. Ils répondent « J'y vais », « Peut-être » ou « Non », ou proposent une autre heure. +15 points spé pour chaque pote qui vient. Il remplace les séances de groupe.",
+        "Duel de la semaine (Potes) : un contre un, chacun comparé à lui-même. Gagner rapporte 30 points spé.",
+        "Sommeil : note ta nuit sur la carte de pesée, ou laisse Santé la remplir. Tes 14 dernières nuits sont dans Progression.",
+        "À la salle maintenant : si tu l'allumes dans tes réglages Potes, un point vert près de ton pseudo pendant ta séance.",
+        "Calendrier de l'Avent : une case par jour jusqu'au 24, à ouvrir après ta pesée ou ta séance. Points spé, tours de roue, et un gros lot le 24.",
+        "Quêtes de la semaine : trois missions, +20 points spé chacune, et +20 si tu fais les trois.",
+        "Trophées (menu) : tes anciennes séances comptent. Ils te donnent des titres à porter sous ton héros.",
+        "Jokers de série : un joker tous les 10 jours d'affilée. Si tu oublies une pesée, il sauve ta série tout seul.",
+        "En séance : les disques à mettre de chaque côté de la barre, une note par exercice, et l'écran reste allumé.",
+        "Progression : tes objectifs avec une date, tes mensurations et tes séries par muscle.",
+        "Repas favoris : « petit-déj, 600 kcal » s'ajoute à ta journée en un appui.",
+        "Partage ta séance en image, pour Insta ou WhatsApp. Et à partir du 20 décembre, découvre ton année 2026."
+      ]
+    },
+    en: {
+      title: "Lots of new things for December",
+      items: [
+        "Planner (menu): plan your workouts with time and place, and invite your friends. They answer “I'm in”, “Maybe” or “No”, or suggest another time. +15 spec points for each friend who comes. It replaces group workouts.",
+        "Weekly duel (Friends): one against one, each compared to themselves. Winning gives 30 spec points.",
+        "Sleep: log your night on the weigh-in card, or let Health fill it in. Your last 14 nights are in Progress.",
+        "At the gym now: switch it on in your Friends settings for a green dot next to your name during your workout.",
+        "Advent calendar: one box a day until the 24th, to open after your weigh-in or workout. Spec points, wheel spins, and a big prize on the 24th.",
+        "Weekly quests: three missions, +20 spec points each, and +20 more if you do all three.",
+        "Trophies (menu): your past workouts count. They give you titles to wear under your hero.",
+        "Streak jokers: one joker every 10 days in a row. If you miss a weigh-in, it saves your streak on its own.",
+        "During a workout: the plates to load on each side of the bar, a note for each exercise, and the screen stays on.",
+        "Progress: your goals with a date, your body measurements and your sets per muscle.",
+        "Favourite meals: “breakfast, 600 kcal” is added to your day in one tap.",
+        "Share your workout as a picture, for Instagram or WhatsApp. And from 20 December, discover your 2026."
+      ]
+    }
+  },
   {
     id: "2026-12-01",
     fr: {

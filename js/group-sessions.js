@@ -5,12 +5,12 @@
    noté dans la liste des achats (group:<id>:<pote>, gift.ps : compté comme gagné).
    Firestore groupSessions/<id> { owner, name, day, members, done { uid: date }, createdAt }
    ═══════════════════════════════════════════════════════════ */
-import { firestore } from "./firebase-config.js?v=20261201a";
-import { Social } from "./social.js?v=20261201a";
-import { DB, localDayKey } from "./db.js?v=20261201a";
-import { i18n } from "./i18n.js?v=20261201a";
-import { showToast } from "./utils.js?v=20261201a";
-import { openSheet, sheetHead, esc, personAvatar, nameOf } from "./potes-ui.js?v=20261201a";
+import { firestore } from "./firebase-config.js?v=20261202a";
+import { Social } from "./social.js?v=20261202a";
+import { DB, localDayKey } from "./db.js?v=20261202a";
+import { i18n } from "./i18n.js?v=20261202a";
+import { showToast } from "./utils.js?v=20261202a";
+import { openSheet, sheetHead, esc, personAvatar, nameOf } from "./potes-ui.js?v=20261202a";
 
 export const GROUP_BONUS = 15;
 export const GROUP_MAX_OTHERS = 3;
@@ -206,10 +206,10 @@ function groupHtml(g) {
 export function groupsCardHtml() {
   const t = T();
   const shown = list.filter(g => g.day >= dayShift(-1));
+  if (!shown.length) return "";
   return `
     <section class="card pt-card gs-card" aria-labelledby="gs-title">
-      <div class="gs-head"><h2 id="gs-title" class="pt-card-title">${esc(t.title)}</h2>
-        <button type="button" class="btn btn-ghost btn-sm" data-gs-new data-k="gs-new">${esc(t.create)}</button></div>
+      <div class="gs-head"><h2 id="gs-title" class="pt-card-title">${esc(t.title)}</h2></div>
       <p class="pt-text">${esc(fill(t.intro, { n: GROUP_BONUS, max: GROUP_BONUS * GROUP_MAX_OTHERS }))}</p>
       ${shown.length ? `<ul class="gs-list">${shown.map(groupHtml).join("")}</ul>` : `<p class="pt-text gs-none">${esc(t.none)}</p>`}
     </section>`;
