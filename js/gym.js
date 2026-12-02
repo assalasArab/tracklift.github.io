@@ -6,9 +6,9 @@
    Tout est rangé dans le profil : profile.gym { bars, plates, awake }
    et profile.exNotes { <exercice>: { text, at } }.
    ═══════════════════════════════════════════════════════════ */
-import { DB } from "./db.js?v=20261202c";
-import { i18n } from "./i18n.js?v=20261202c";
-import { openSheet, sheetHead, esc } from "./potes-ui.js?v=20261202c";
+import { DB } from "./db.js?v=20261202d";
+import { i18n } from "./i18n.js?v=20261202d";
+import { openSheet, sheetHead, esc } from "./potes-ui.js?v=20261202d";
 
 const TEXT = {
   fr: {
@@ -64,22 +64,31 @@ export function platesFor(weight, bar, plates) {
 }
 
 const COLORS = { 25: "#c4402f", 20: "#3f87c0", 15: "#e2a92e", 10: "#6f9a4c", 5: "#f8fcf6", 2.5: "#2b2620", 2: "#95969d", 1.25: "#aebd93", 1: "#f0c987", 0.5: "#dcecd6" };
+/** Une vraie barre vue de face : les mêmes disques de chaque côté, les plus lourds près du centre */
 function barSvg(list) {
-  let x = 30;
-  const rects = list.map(p => {
-    const h = Math.min(34, 14 + Math.sqrt(p) * 4.2);
-    const w = p >= 5 ? 9 : 7;
-    const r = `<rect x="${x}" y="${(20 - h / 2).toFixed(1)}" width="${w}" height="${h.toFixed(1)}" rx="2.5" fill="${COLORS[p]}" stroke="#2b2620" stroke-width="1.6"/>`;
-    x += w + 1.6;
-    return r;
-  }).join("");
-  const end = Math.max(62, x + 14);
-  return `<svg class="pd-bar" viewBox="0 0 ${end} 40" width="${end}" height="40" aria-hidden="true" focusable="false">
-    <rect x="0" y="17" width="${end - 2}" height="6" rx="3" fill="#c9ccc4" stroke="#2b2620" stroke-width="1.6"/>
-    <rect x="22" y="13" width="7" height="14" rx="2.5" fill="#95969d" stroke="#2b2620" stroke-width="1.6"/>${rects}</svg>`;
+  const W = 300, H = 50, mid = H / 2;
+  const sizes = list.map(p => ({ p, h: Math.min(46, 18 + Math.sqrt(p) * 5.4), w: p >= 10 ? 9 : p >= 2.5 ? 7 : 5.5 }));
+  const room = 92;   // place pour les disques de chaque côté
+  const need = sizes.reduce((n, x) => n + x.w + 1.5, 0);
+  const k = need > room ? room / need : 1;
+  const plates = side => {
+    let x = side < 0 ? 104 : W - 104;
+    return sizes.map(({ p, h, w }) => {
+      const width = w * k;
+      const left = side < 0 ? x - width : x;
+      x += side * (width + 1.5 * k);
+      return `<rect x="${left.toFixed(1)}" y="${(mid - h / 2).toFixed(1)}" width="${width.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${COLORS[p]}" stroke="#2b2620" stroke-width="1.5"/>`;
+    }).join("");
+  };
+  return `<svg class="pd-bar" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" focusable="false">
+    <rect x="4" y="${mid - 3}" width="${W - 8}" height="6" rx="3" fill="#c9ccc4" stroke="#2b2620" stroke-width="1.5"/>
+    <rect x="104" y="${mid - 5}" width="${W - 208}" height="10" rx="3" fill="#95969d" stroke="#2b2620" stroke-width="1.5"/>
+    <rect x="100" y="${mid - 9}" width="6" height="18" rx="2" fill="#95969d" stroke="#2b2620" stroke-width="1.5"/>
+    <rect x="${W - 106}" y="${mid - 9}" width="6" height="18" rx="2" fill="#95969d" stroke="#2b2620" stroke-width="1.5"/>
+    ${plates(-1)}${plates(1)}</svg>`;
 }
 
-/** La ligne sous le poids (vide si l'exercice n'utilise pas de barre) */
+/** La charge sous le poids (vide si l'exercice n'utilise pas de barre) */
 export function renderPlates(el, { exercise, weight, onChange } = {}) {
   if (!el) return;
   const kind = exercise?.equipment;
@@ -89,10 +98,11 @@ export function renderPlates(el, { exercise, weight, onChange } = {}) {
   const groups = [];
   for (const p of list) { const last = groups[groups.length - 1]; if (last?.p === p) last.n += 1; else groups.push({ p, n: 1 }); }
   const text = under ? fill(t.under, { kg: num(bar) })
-    : !list.length && !rest ? fill(t.barOnly, { kg: num(bar) })
     : [list.length ? fill(t.each, { list: groups.map(g => (g.n > 1 ? `${g.n} × ${num(g.p)}` : num(g.p))).join(" + ") }) : fill(t.barOnly, { kg: num(bar) }), rest ? fill(t.missing, { kg: num(rest) }) : ""].filter(Boolean).join(" · ");
   el.hidden = false;
-  el.innerHTML = `${barSvg(list)}<span class="pd-load">${esc(text)}</span>
+  el.classList.toggle("is-text", under);
+  // poids sous la barre : pas de dessin, seulement le texte (et le réglage de la barre)
+  el.innerHTML = `${under ? "" : barSvg(list)}<p class="pd-load">${esc(text)}</p>
     <button type="button" class="pd-set" aria-label="${esc(t.change)}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></button>`;
   el.querySelector(".pd-set").addEventListener("click", () => openGymSettings({ kind, onChange }));
 }

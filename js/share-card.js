@@ -3,13 +3,13 @@
    Dessinée dans le téléphone, rien n'est envoyé : c'est la personne qui choisit où la partager.
    Ni e-mail ni nom Google : seulement le pseudo, le niveau et le titre.
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261202c";
-import { Social } from "./social.js?v=20261202c";
-import { figureSvg } from "./avatar3.js?v=20261202c";
-import { currentLook, wornGear, heroSummary } from "./avatar3-ui.js?v=20261202c";
-import { className } from "./rpg.js?v=20261202c";
-import { titleText } from "./trophies.js?v=20261202c";
-import { openSheet, sheetHead, esc } from "./potes-ui.js?v=20261202c";
+import { i18n } from "./i18n.js?v=20261202d";
+import { Social } from "./social.js?v=20261202d";
+import { figureSvg } from "./avatar3.js?v=20261202d";
+import { currentLook, wornGear, heroSummary } from "./avatar3-ui.js?v=20261202d";
+import { className } from "./rpg.js?v=20261202d";
+import { titleText } from "./trophies.js?v=20261202d";
+import { openSheet, sheetHead, esc } from "./potes-ui.js?v=20261202d";
 
 const TEXT = {
   fr: { title: "Partager", step: "Une image de ta séance", making: "Je dessine ta carte…", share: "Partager", save: "Enregistrer l'image", hold: "Tu peux aussi garder le doigt sur l'image pour l'enregistrer.", error: "L'image n'a pas pu être faite. Réessaie.", level: "Niveau {n}", alt: "Carte de ta séance", file: "tracklift" },
