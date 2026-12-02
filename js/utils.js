@@ -1,5 +1,5 @@
-import { i18n } from "./i18n.js?v=20261202e";
-import { openLayer } from "./back.js?v=20261202e";
+import { i18n } from "./i18n.js?v=20261202f";
+import { openLayer } from "./back.js?v=20261202f";
 
 export function uid() {
   return Math.random().toString(36).slice(2, 11) + Date.now().toString(36);

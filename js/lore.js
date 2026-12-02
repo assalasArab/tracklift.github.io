@@ -357,6 +357,30 @@ export const LOOK_LORE = {
     fr: "Elle dormait dans un piédestal au fond des bois sacrés, à côté d'un bouclier frappé d'un oiseau rouge. Elle ne se laisse soulever que par ceux qui n'ont jamais sauté le jour des jambes.",
     en: "It slept in a pedestal deep in the sacred woods, next to a shield bearing a red bird. It only lets itself be lifted by those who never skipped leg day."
   },
+  "costume-roi-dechu": {
+    fr: "Le manteau d'un roi qui a tout perdu par amour. Son cœur brisé brille encore : on dit que chaque série validée en recolle un morceau.",
+    en: "The coat of a king who lost everything for love. His broken heart still glows: they say every finished set glues a piece back."
+  },
+  "skin-lame-roi": {
+    fr: "Une lame noire couverte de runes, qui murmure à chaque répétition. Elle prend un peu de force à chaque coup… comme toi à chaque séance.",
+    en: "A black blade covered in runes that whispers on every rep. It takes a little strength with each strike… like you do every session."
+  },
+  "costume-physicien": {
+    fr: "Une combinaison de labo blindée, orange et noire. Son ancien porteur n'a jamais dit un mot, mais il n'a jamais raté une séance non plus.",
+    en: "An armoured lab suit, orange and black. Its former wearer never said a word, but never missed a session either."
+  },
+  "costume-aigle": {
+    fr: "Blanc et rouge, avec des lames cachées dans les manches. Son porteur s'échauffe en grimpant aux murs de la salle.",
+    en: "White and red, with blades hidden up the sleeves. Its wearer warms up by climbing the gym walls."
+  },
+  "capuche-aigle": {
+    fr: "Une capuche blanche à bec d'aigle. Dessous, personne ne voit si tu as bien dormi.",
+    en: "A white hood with an eagle's beak. Underneath, nobody can tell whether you slept well."
+  },
+  "costume-loup-blanc": {
+    fr: "Cuir, mailles et deux épées dans le dos : une pour les monstres, une pour les jours sans motivation. Va très bien avec des cheveux blancs.",
+    en: "Leather, chainmail and two swords on the back: one for monsters, one for unmotivated days. Goes great with white hair."
+  },
   "bonnet-heros": {
     fr: "Long, vert, pointu : impossible de le perdre de vue. Celui qui le porte a toujours l'air prêt à partir à l'aventure, même pour aller aux toilettes de la salle.",
     en: "Long, green, pointy: impossible to lose sight of. Whoever wears it always looks ready for an adventure, even on the way to the gym toilets."
@@ -433,8 +457,8 @@ export const MERCHANT = {
     { fr: "Pas encore pour toi, aventurier. Chaque niveau te rapproche de lui.", en: "Not for you yet, adventurer. Every level brings you closer." }
   ],
   wheel: [
-    { fr: "Celui-là ne se vend pas… il se gagne à la Roue des cadeaux. Tu as un code ?", en: "That one isn't for sale… it's won on the Gift wheel. Got a code?" },
-    { fr: "Même avec tout l'or de la Cité, je ne te le vendrais pas. Tente plutôt la roue !", en: "Not even for all the gold in the City. Try the wheel instead!" }
+    { fr: "Celui-là ne se vend pas… il se trouve dans le Coffre des cadeaux. Tu as un code ?", en: "That one isn't for sale… it's found in the Gift chest. Got a code?" },
+    { fr: "Même avec tout l'or de la Cité, je ne te le vendrais pas. Ouvre plutôt un coffre !", en: "Not even for all the gold in the City. Open a chest instead!" }
   ],
   legendary: [
     { fr: "Ah… tu as l'œil. Celui-là, je ne le sors pas pour n'importe qui.", en: "Ah… you have an eye for it. I don't bring that one out for just anyone." },

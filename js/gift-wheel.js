@@ -1,5 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
-   Roue des cadeaux : un code cadeau donne des tours de roue.
+   Coffre des cadeaux (ex-roue) : un code cadeau donne des coffres à ouvrir.
+   Le gain est tiré d'abord (spinOnce), puis une bande de cartes défile et s'arrête dessus.
    - Les codes se créent à la main dans la console Firebase :
      giftCodes/<CODE> { active: true, spins: 1 } ; l'appli peut lire un code
      qu'on connaît, jamais la liste des codes (firestore.rules).
@@ -12,25 +13,26 @@
      wheel:<id>   { gift }    un tour joué et son gain (gift.ps compte dans js/flames.js)
      un achat payé avec un bon porte coupon: <id du tour>
    ═══════════════════════════════════════════════════════════ */
-import { firestore } from "./firebase-config.js?v=20261202e";
-import { DB } from "./db.js?v=20261202e";
-import { Shop } from "./shop.js?v=20261202e";
-import { Social } from "./social.js?v=20261202e";
-import { i18n } from "./i18n.js?v=20261202e";
-import { COSMETICS, cosmeticById, lookTag } from "./cosmetics.js?v=20261202e";
-import { HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261202e";
-import { figureSvg, pieceUrl, thumbUrl } from "./avatar3.js?v=20261202e";
-import { rarityByKey } from "./rpg-art.js?v=20261202e";
-import { xpForLevel, MAX_LEVEL, STATS, findClass, pathTo } from "./rpg.js?v=20261202e";
-import { ownsLook, currentLook, wornGear, syncProfileAvatar } from "./avatar3-ui.js?v=20261202e";
-import { openHero } from "./hero.js?v=20261202e";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261202e";
+import { firestore } from "./firebase-config.js?v=20261202f";
+import { DB } from "./db.js?v=20261202f";
+import { Shop } from "./shop.js?v=20261202f";
+import { Social } from "./social.js?v=20261202f";
+import { i18n } from "./i18n.js?v=20261202f";
+import { cosmeticById, lookTag } from "./cosmetics.js?v=20261202f";
+import { HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261202f";
+import { figureSvg, pieceUrl, thumbUrl } from "./avatar3.js?v=20261202f";
+import { rarityByKey } from "./rpg-art.js?v=20261202f";
+import { xpForLevel, MAX_LEVEL, STATS, findClass, pathTo } from "./rpg.js?v=20261202f";
+import { ownsLook, currentLook, wornGear, syncProfileAvatar } from "./avatar3-ui.js?v=20261202f";
+import { openHero } from "./hero.js?v=20261202f";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261202f";
 
 /* ─── Les saisons : chacune a sa roue (100 parts en tout, la taille d'une case = sa chance) ───
    Dates en heure du téléphone. Une saison terminée : ses costumes ne se gagnent plus,
    ceux déjà gagnés restent ; les tours non joués servent à la saison suivante. */
 // un lot déjà à soi (costume, teinture) rend seulement le prix d'un tour (js/flames.js DUP_REFUND)
 const S2_START = new Date(2026, 10, 22, 0, 0, 0).getTime();
+const S3_START = new Date(2026, 11, 2, 0, 0, 0).getTime();
 export const SEASONS = [
   {
     id: 1, ends: S2_START,
@@ -48,7 +50,7 @@ export const SEASONS = [
     ]
   },
   {
-    id: 2, starts: S2_START,
+    id: 2, starts: S2_START, ends: S3_START,
     wheel: [
       { key: "ps50", kind: "ps", ps: 50, weight: 16, color: "#bee7b8" },
       { key: "bonnet", kind: "costume", item: "bonnet-heros", weight: 6 },
@@ -61,6 +63,29 @@ export const SEASONS = [
       { key: "coupon40", kind: "coupon", pct: 40, weight: 8, color: "#ffd5b0" },
       { key: "confrerie", kind: "costume", item: "costume-confrerie", weight: 4 },
       { key: "ps250", kind: "ps", ps: 250, weight: 5, color: "#cde4ee" }
+    ]
+  },
+  {
+    // le Coffre de l'hiver : les skins de la saison 2 restent, les 6 nouveaux arrivent
+    id: 3, starts: S3_START,
+    wheel: [
+      { key: "ps50", kind: "ps", ps: 50, weight: 16, color: "#bee7b8" },
+      { key: "coupon20", kind: "coupon", pct: 20, weight: 12, color: "#fbe39a" },
+      { key: "ps100", kind: "ps", ps: 100, weight: 9, color: "#d3dcbc" },
+      { key: "dye", kind: "dye", weight: 9, color: "#f8d0d6" },
+      { key: "coupon40", kind: "coupon", pct: 40, weight: 6, color: "#ffd5b0" },
+      { key: "ps250", kind: "ps", ps: 250, weight: 4, color: "#cde4ee" },
+      { key: "bonnet", kind: "costume", item: "bonnet-heros", weight: 5 },
+      { key: "bois", kind: "costume", item: "costume-heros-bois", weight: 6 },
+      { key: "capuche", kind: "costume", item: "capuche-aigle", weight: 6 },
+      { key: "physicien", kind: "costume", item: "costume-physicien", weight: 6 },
+      { key: "temps", kind: "costume", item: "costume-heros-temps", weight: 4 },
+      { key: "lame", kind: "costume", item: "skin-lame-legende", weight: 3 },
+      { key: "aigle", kind: "costume", item: "costume-aigle", weight: 4 },
+      { key: "lameroi", kind: "costume", item: "skin-lame-roi", weight: 3 },
+      { key: "confrerie", kind: "costume", item: "costume-confrerie", weight: 2 },
+      { key: "loup", kind: "costume", item: "costume-loup-blanc", weight: 3 },
+      { key: "roi", kind: "costume", item: "costume-roi-dechu", weight: 2 }
     ]
   }
 ];
@@ -80,11 +105,11 @@ export const SPIN_PRICE = 70;
 
 const TEXT = {
   fr: {
-    kicker: "Comptoir de la Fonte", title: "Roue des cadeaux", close: "Fermer",
-    closedTitle: "La roue est partie", closedText: "Cette collection est terminée : une nouvelle arrive bientôt au Comptoir. Tes costumes et tes bons restent à toi.",
-    kept: "Tes {n} tours sont gardés pour la prochaine collection.", keptOne: "Ton tour est gardé pour la prochaine collection.",
+    kicker: "Comptoir de la Fonte", title: "Coffre des cadeaux", close: "Fermer",
+    closedTitle: "Le coffre est vide", closedText: "Cette collection est terminée : une nouvelle arrive bientôt au Comptoir. Tes costumes et tes bons restent à toi.",
+    kept: "Tes {n} coffres sont gardés pour la prochaine collection.", keptOne: "Ton coffre est gardé pour la prochaine collection.",
     codeLabel: "Code cadeau", codeHolder: "Ex. : FONTE-2026", validate: "Valider", checking: "Vérification…",
-    ok: "Code accepté : +{n} tours de roue !", okOne: "Code accepté : +1 tour de roue !",
+    ok: "Code accepté : +{n} coffres !", okOne: "Code accepté : +1 coffre !",
     okAdjust: "Compte réglé : niveau {level}, {n} points spé.", okAdjustPs: "Compte réglé : {n} points spé.",
     dupFreeName: "Déjà à toi",
     days: "Ta flamme est réparée : {n} jours de pesée remis.", daysOne: "Ta flamme est réparée : 1 jour de pesée remis.", okHero: "Ton héros est de retour : stats et classe remises.",
@@ -98,27 +123,27 @@ const TEXT = {
       closed: "Les codes cadeaux ne sont pas encore ouverts.",
       save: "Impossible d'enregistrer pour l'instant, réessaie."
     },
-    spins: "{n} tours à jouer", spinsOne: "1 tour à jouer", spinsNone: "Aucun tour : entre un code ou achète un tour.", buySpin: "Acheter un tour", buyShort: "Il te manque {n} points spé pour un tour.",
-    spin: "Tourner la roue", spinning: "La roue tourne…", again: "Tourner encore",
-    win: "Tu gagnes", odds: "Chances de gain",
+    spins: "{n} coffres à ouvrir", spinsOne: "1 coffre à ouvrir", spinsNone: "Aucun coffre : entre un code ou achète un coffre.", buySpin: "Acheter un coffre", buyShort: "Il te manque {n} points spé pour un coffre.",
+    spin: "Ouvrir le coffre", spinning: "Le coffre s'ouvre…", again: "Ouvrir encore",
+    win: "Tu gagnes", odds: "Dans ce coffre", card: { ps: "Points spé", coupon: "Bon de réduction" }, oddsSum: "Chance d'avoir un skin : {n} %",
     seg: { ps: "+{n} points spé", coupon: "Bon de réduction −{n} %", dye: "Teinture offerte" },
     detail: {
       costume: "Nouveau costume ! Il t'attend dans Mon héros › Apparence.",
-      costumeDup: "Déjà à toi : le marchand te rend le prix du tour ({n} points spé).", costumeDupFree: "Déjà à toi : pas de doublon, ce tour était offert.", dyeDupFree: "Tu as déjà toutes les teintures : ce tour offert ne donne rien de plus.",
+      costumeDup: "Déjà à toi : le marchand te rend le prix du coffre ({n} points spé).", costumeDupFree: "Déjà à toi : pas de doublon, ce coffre était offert.", dyeDupFree: "Tu as déjà toutes les teintures : ce coffre offert ne donne rien de plus.",
       ps: "Ajoutés à ta réserve, et ils comptent pour ton niveau.",
       coupon: "À utiliser au moment d'acheter à la Boutique.",
       dye: "À toi dans Mon héros › Apparence › Teintures.",
-      dyeDup: "Tu as déjà toutes les teintures : le prix du tour t'est rendu ({n} points spé)."
+      dyeDup: "Tu as déjà toutes les teintures : le prix du coffre t'est rendu ({n} points spé)."
     },
     see: { costume: "Essayer mon costume", dye: "Voir ma teinture", coupon: "Aller à la Boutique", ps: "Voir mon héros" },
     costumeShare: "Costumes"
   },
   en: {
-    kicker: "The Iron Counter", title: "Gift wheel", close: "Close",
-    closedTitle: "The wheel is gone", closedText: "This collection is over: a new one is coming soon to the Counter. Your costumes and coupons stay yours.",
-    kept: "Your {n} spins are kept for the next collection.", keptOne: "Your spin is kept for the next collection.",
+    kicker: "The Iron Counter", title: "Gift chest", close: "Close",
+    closedTitle: "The chest is empty", closedText: "This collection is over: a new one is coming soon to the Counter. Your costumes and coupons stay yours.",
+    kept: "Your {n} chests are kept for the next collection.", keptOne: "Your chest is kept for the next collection.",
     codeLabel: "Gift code", codeHolder: "E.g. IRON-2026", validate: "Confirm", checking: "Checking…",
-    ok: "Code accepted: +{n} wheel spins!", okOne: "Code accepted: +1 wheel spin!",
+    ok: "Code accepted: +{n} chests!", okOne: "Code accepted: +1 chest!",
     okAdjust: "Account set: level {level}, {n} spec points.", okAdjustPs: "Account set: {n} spec points.",
     dupFreeName: "Already yours",
     days: "Your streak is repaired: {n} weigh-in days restored.", daysOne: "Your streak is repaired: 1 weigh-in day restored.", okHero: "Your hero is back: stats and class restored.",
@@ -132,17 +157,17 @@ const TEXT = {
       closed: "Gift codes are not open yet.",
       save: "Can't save right now, try again."
     },
-    spins: "{n} spins to play", spinsOne: "1 spin to play", spinsNone: "No spins: enter a code or buy a spin.", buySpin: "Buy a spin", buyShort: "You need {n} more spec points for a spin.",
-    spin: "Spin the wheel", spinning: "The wheel is spinning…", again: "Spin again",
-    win: "You win", odds: "Odds",
+    spins: "{n} chests to open", spinsOne: "1 chest to open", spinsNone: "No chest: enter a code or buy a chest.", buySpin: "Buy a chest", buyShort: "You need {n} more spec points for a chest.",
+    spin: "Open the chest", spinning: "The chest is opening…", again: "Open another",
+    win: "You win", odds: "In this chest", card: { ps: "Spec points", coupon: "Voucher" }, oddsSum: "Chance of a skin: {n} %",
     seg: { ps: "+{n} spec points", coupon: "−{n} % voucher", dye: "Free dye" },
     detail: {
       costume: "New costume! It's waiting in My hero › Look.",
-      costumeDup: "Already yours: the merchant gives back the spin price ({n} spec points).", costumeDupFree: "Already yours: no duplicate, this spin was free.", dyeDupFree: "You already have every dye: this free spin gives nothing more.",
+      costumeDup: "Already yours: the merchant gives back the chest price ({n} spec points).", costumeDupFree: "Already yours: no duplicate, this chest was free.", dyeDupFree: "You already have every dye: this free chest gives nothing more.",
       ps: "Added to your reserve, and they count for your level.",
       coupon: "Use it when buying at the Shop.",
       dye: "Yours in My hero › Look › Dyes.",
-      dyeDup: "You already have every dye: the spin price is given back ({n} spec points)."
+      dyeDup: "You already have every dye: the chest price is given back ({n} spec points)."
     },
     see: { costume: "Try my costume", dye: "See my dye", coupon: "Go to the Shop", ps: "See my hero" },
     costumeShare: "Costumes"
@@ -184,7 +209,8 @@ const BUILT_IN = {
   // et tous les skins sauf le Bonnet du Héros et l'Épée de légende ; donné tout seul à l'ouverture (autoGift)
   "HEROS-YAIKI": {
     active: true, builtIn: true, who: "yaikiteiru", level: 19, until: new Date(2027, 0, 1).getTime(),
-    looks: COSMETICS.filter(c => (c.price > 0 || c.wheel) && !["bonnet-heros", "skin-lame-legende"].includes(c.id)).map(c => c.id)
+    looks: ["tenue-armure", "tenue-robe", "skin-baton", "skin-epee", "skin-grimoire", "skin-sceptre", "skin-cle", "skin-dague", "skin-bouclier", "skin-faux",
+      "costume-infini", "costume-nuages", "costume-aura", "costume-heros-bois", "costume-heros-temps", "costume-confrerie"]
   }
 };
 let fails = [];
@@ -298,53 +324,40 @@ export function spinOnce({ paid = false } = {}) {
   return { seg, gift };
 }
 
-/* ─── Dessin de la roue ──────────────────────────────── */
-const R = 100;
-const pt = (deg, r) => [+(r * Math.sin((deg * Math.PI) / 180)).toFixed(2), +(-r * Math.cos((deg * Math.PI) / 180)).toFixed(2)];
+/* ─── Le coffre : des cartes qui défilent et s'arrêtent sur le gain ──────── */
 const STAR = `<path d="M0-9c.7 4.4 3.6 7.3 8 8-4.4.7-7.3 3.6-8 8-.7-4.4-3.6-7.3-8-8 4.4-.7 7.3-3.6 8-8z"/>`;
 const POTION = `<path d="M-3-9h6v5c3.7 1.4 6 4.6 6 8.1a9 9 0 0 1-18 0c0-3.5 2.3-6.7 6-8.1z"/>`;
-const costumeRarity = seg => rarityByKey(cosmeticById(seg.item)?.rarity);
-const segColor = seg => (seg.kind === "costume" ? costumeRarity(seg).color : seg.color);
+// rareté des lots sans dessin (points, bons, teinture) : la couleur de leur carte
+const LOT_RARITY = { ps50: "common", coupon20: "common", ps100: "uncommon", dye: "uncommon", coupon40: "rare", ps250: "rare" };
+const segRarity = seg => rarityByKey(seg.kind === "costume" ? cosmeticById(seg.item)?.rarity : LOT_RARITY[seg.key] || "common");
+const RARITY_ORDER = ["mythic", "legendary", "epic", "rare", "uncommon", "common"];
 
-/** Angle de départ et de fin de chaque case (en degrés, depuis le haut, sens des aiguilles) */
-const ARCS = () => {
-  let a = 0;
-  const total = TOTAL();
-  return WHEEL().map(seg => { const from = a; a += (seg.weight / total) * 360; return { seg, from, to: a, mid: (from + a) / 2 }; });
-};
-
-function wheelSvg() {
-  const t = T();
-  const parts = ARCS().map(({ seg, from, to, mid }) => {
-    const [x0, y0] = pt(from, R);
-    const [x1, y1] = pt(to, R);
-    const large = to - from > 180 ? 1 : 0;
-    const span = to - from;
-    const k = Math.min(1, span / 34);  // contenu plus petit dans les cases étroites
-    let inner;
-    if (seg.kind === "ps") inner = `<text class="gw-num" y="-4" style="font-size:${(15 * k + 4).toFixed(1)}px">+${seg.ps}</text><g class="gw-star" transform="translate(0 12) scale(${(0.8 * k + 0.2).toFixed(2)})">${STAR}</g>`;
-    else if (seg.kind === "coupon") inner = `<text class="gw-num" y="-2" style="font-size:${(14 * k + 4).toFixed(1)}px">−${seg.pct}%</text><text class="gw-small" y="12">${lang() === "en" ? "voucher" : "bon"}</text>`;
-    else if (seg.kind === "dye") inner = `<g class="gw-potion" transform="scale(${(1.1 * k + 0.3).toFixed(2)})">${POTION}</g>`;
-    else {
-      const w = (36 * k + 10).toFixed(1);
-      const h = (w * 1.75).toFixed(1);
-      const art = cosmeticById(seg.item).art;
-      inner = `<image href="${art.outfit ? pieceUrl("outfit", art.outfit) : art.hat ? pieceUrl("hat", art.hat) : thumbUrl("weapon", art.weapon)}" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/>`;
-    }
-    return `<g class="gw-slice gw-${seg.kind}">
-      <path class="gw-seg" d="M0 0L${x0} ${y0}A${R} ${R} 0 ${large} 1 ${x1} ${y1}Z" fill="${segColor(seg)}"/>
-      <g transform="rotate(${mid.toFixed(2)}) translate(0 -64)">${inner}</g>
-    </g>`;
-  }).join("");
-  const bulbs = Array.from({ length: 24 }, (_, i) => { const [x, y] = pt(i * 15, R + 7); return `<circle class="gw-bulb" cx="${x}" cy="${y}" r="3.2"/>`; }).join("");
-  const label = WHEEL().map(seg => segLabel(seg)).join(", ");
-  return `<svg class="gw-wheel" viewBox="-118 -118 236 236" role="img" aria-label="${esc(`${t.title} : ${label}`)}" focusable="false">
-    <circle class="gw-back" r="${R + 14}"/>
-    <g class="gw-bulbs">${bulbs}</g>
-    <g class="gw-rot">${parts}<circle class="gw-rim" r="${R}"/></g>
-    <circle class="gw-hub" r="17"/><g class="gw-hub-star" transform="scale(1.25)">${STAR}</g>
-  </svg>`;
+function cardArt(seg) {
+  if (seg.kind === "ps") return `<svg class="gc-icon gc-star" viewBox="-11 -11 22 22" aria-hidden="true" focusable="false">${STAR}</svg><b class="gc-amount">+${seg.ps}</b>`;
+  if (seg.kind === "coupon") return `<span class="gw-ticket gc-ticket" aria-hidden="true">−${seg.pct}%</span>`;
+  if (seg.kind === "dye") return `<svg class="gc-icon gc-potion" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false">${POTION}</svg>`;
+  const art = cosmeticById(seg.item).art;
+  const src = art.outfit ? pieceUrl("outfit", art.outfit) : art.hat ? pieceUrl("hat", art.hat) : thumbUrl("weapon", art.weapon);
+  return `<img class="gc-img" src="${src}" alt="" decoding="async">`;
 }
+const card = (seg, attrs = "") => {
+  const r = segRarity(seg);
+  // points et bons : le montant est déjà dessiné, la carte dit seulement ce que c'est
+  const label = seg.kind === "ps" ? T().card.ps : seg.kind === "coupon" ? T().card.coupon : segLabel(seg);
+  return `<div class="gc-card r-${r.key}" style="--rc:${r.color}"${attrs}><div class="gc-art">${cardArt(seg)}</div><span class="gc-name">${esc(label)}</span></div>`;
+};
+/** Un lot au hasard, avec les mêmes chances que le tirage (pour remplir la bande) */
+const pickLook = () => {
+  let r = Math.random() * TOTAL();
+  for (const seg of WHEEL()) { r -= seg.weight; if (r < 0) return seg; }
+  return WHEEL()[0];
+};
+const CARD_W = 104;
+const STEP = 112;          // carte + espace
+const REEL_LEN = 54;
+const WIN_AT = 47;         // la carte gagnante, vers la fin de la bande
+const START_AT = 2;        // carte au centre avant l'ouverture
+const reelCards = win => Array.from({ length: REEL_LEN }, (_, i) => card(win && i === WIN_AT ? win : pickLook(), i === WIN_AT ? " data-gc-win" : "")).join("");
 
 function segLabel(seg) {
   const t = T();
@@ -358,16 +371,20 @@ function segLabel(seg) {
 export function openWheel({ onChange, onClose } = {}) {
   const { sheet } = openSheet({ onClose });
   sheet.classList.add("hx", "gw");
-  const st = { rotation: 0, spinning: false, result: null, msg: null };
+  const st = { spinning: false, result: null, msg: null };
   const changed = () => { onChange?.(); syncProfileAvatar(); };
 
-  const odds = () => {
+  /** Contenu du coffre : chaque lot avec sa chance, du plus rare au plus courant */
+  const contents = () => {
     const t = T();
     const share = WHEEL().filter(s => s.kind === "costume").reduce((n, s) => n + s.weight, 0);
-    return `<details class="gw-odds"><summary>${esc(t.odds)}</summary><ul>
-      ${WHEEL().map(seg => `<li><i style="background:${segColor(seg)}"></i><span>${esc(segLabel(seg))}${seg.kind === "costume" ? ` · ${esc(costumeRarity(seg)[lang()])}` : ""}</span><b>${num((seg.weight / TOTAL()) * 100)} %</b></li>`).join("")}
-      <li class="gw-odds-sum"><span>${esc(t.costumeShare)}</span><b>${num((share / TOTAL()) * 100)} %</b></li>
-    </ul></details>`;
+    const list = [...WHEEL()].sort((x, y) => RARITY_ORDER.indexOf(segRarity(x).key) - RARITY_ORDER.indexOf(segRarity(y).key) || x.weight - y.weight);
+    return `<section class="gc-contents" aria-labelledby="gc-contents-title">
+      <h3 id="gc-contents-title" class="gc-h">${esc(t.odds)}</h3>
+      <ul class="gc-legend">${RARITY_ORDER.filter(k => list.some(seg => segRarity(seg).key === k)).map(k => `<li><i style="background:${rarityByKey(k).color}"></i>${esc(rarityByKey(k)[lang()])}</li>`).join("")}</ul>
+      <div class="gc-grid">${list.map(seg => `<div class="gc-cell">${card(seg)}<span class="gc-odds">${num((seg.weight / TOTAL()) * 100)} %</span></div>`).join("")}</div>
+      <p class="gc-sum">${esc(fill(t.oddsSum, { n: num((share / TOTAL()) * 100) }))}</p>
+    </section>`;
   };
 
   sheet.innerHTML = `
@@ -385,21 +402,23 @@ export function openWheel({ onChange, onClose } = {}) {
         <p class="gw-msg" role="status" aria-live="polite"></p>
       </form>
       ${wheelOpen() ? "" : `<div class="hx-frame gw-closed"><p class="gw-closed-title">${esc(T().closedTitle)}</p><p class="hx-text">${esc(T().closedText)}</p></div>`}
-      <div class="gw-stage"${wheelOpen() ? "" : " hidden"}>
-        <div class="gw-wheel-wrap">
-          <svg class="gw-pointer" viewBox="0 0 40 50" aria-hidden="true" focusable="false"><path d="M20 47L5 15a15 15 0 1 1 30 0z"/><circle cx="20" cy="15" r="5.5"/></svg>
-          ${wheelSvg()}
-        </div>
+      <div class="gc-reel"${wheelOpen() ? "" : " hidden"} aria-hidden="true">
+        <div class="gc-strip">${reelCards(null)}</div>
+        <span class="gc-marker"></span>
       </div>
       <p class="gw-spins" aria-live="polite"></p>
       <div class="gw-result" aria-live="polite"></div>
       <div class="gw-actions"></div>
-      ${wheelOpen() ? odds() : ""}
+      ${wheelOpen() ? contents() : ""}
     </div>`;
 
   const $ = s => sheet.querySelector(s);
-  const rot = $(".gw-rot");
-  const wrap = $(".gw-wheel-wrap");
+  const reel = $(".gc-reel");
+  const strip = $(".gc-strip");
+  /** décalage de la bande pour que la carte i (plus un petit écart) soit sous le repère */
+  const offsetFor = (i, jitter = 0) => reel.clientWidth / 2 - (i * STEP + CARD_W / 2 + jitter);
+  const place = x => { strip.style.transition = "none"; strip.style.transform = `translateX(${x}px)`; };
+  requestAnimationFrame(() => place(offsetFor(START_AT)));
 
   const renderBar = () => {
     const t = T();
@@ -473,7 +492,9 @@ export function openWheel({ onChange, onClose } = {}) {
 
   const showResult = () => {
     st.spinning = false;
-    wrap.classList.remove("is-spinning");
+    reel.classList.remove("is-rolling");
+    reel.classList.add("is-done");
+    $("[data-gc-win]")?.classList.add("is-win");
     $(".gw-result").innerHTML = st.result ? prizeHtml(st.result) : "";
     renderBar();
     $(".gw-prize-name")?.focus({ preventScroll: true });
@@ -489,27 +510,32 @@ export function openWheel({ onChange, onClose } = {}) {
     st.spinning = true;
     changed();
     $(".gw-result").innerHTML = "";
-    const arc = ARCS().find(a => a.seg === res.seg);
-    const jitter = (Math.random() - 0.5) * (arc.to - arc.from) * 0.7;
-    const target = -(arc.mid + jitter);
-    const current = ((st.rotation % 360) + 360) % 360;
-    const delta = (((target - current) % 360) + 360) % 360;
-    st.rotation += 360 * 5 + delta;
+    reel.classList.remove("is-done");
+    // une nouvelle bande : le gain (déjà tiré) est la carte WIN_AT, le reste au hasard
+    strip.innerHTML = reelCards(res.seg);
+    place(offsetFor(START_AT));
     renderBar();
-    if (reducedMotion()) {
-      rot.style.transition = "none";
-      rot.style.transform = `rotate(${st.rotation}deg)`;
-      showResult();
-      return;
-    }
-    wrap.classList.add("is-spinning");
-    rot.style.transition = "";
-    rot.style.transform = `rotate(${st.rotation}deg)`;
-    // fin de l'animation (et filet de sécurité si l'écran ne dessine plus d'images)
+    const target = offsetFor(WIN_AT, (Math.random() - 0.5) * (CARD_W - 28));
+    if (reducedMotion()) { place(target); showResult(); return; }
+    strip.getBoundingClientRect();   // la position de départ est prise avant l'animation
+    reel.classList.add("is-rolling");
+    strip.style.transition = "transform 6.2s cubic-bezier(0.1, 0.72, 0.12, 1)";
+    strip.style.transform = `translateX(${target}px)`;
+    // petit « clic » à chaque carte qui passe sous le repère (téléphones qui vibrent), seulement quand ça ralentit
+    let last = 0, lastCard = START_AT, raf = 0;
+    const tick = now => {
+      if (!st.spinning) return;
+      let x = 0;
+      try { x = new DOMMatrixReadOnly(getComputedStyle(strip).transform).m41; } catch { /* position inconnue */ }
+      const under = Math.floor((reel.clientWidth / 2 - x) / STEP);
+      if (under !== lastCard) { lastCard = under; if (now - last > 70) { last = now; try { navigator.vibrate?.(6); } catch { /* sans vibreur */ } } }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
     let done = false;
-    const finish = () => { if (done) return; done = true; showResult(); };
-    rot.addEventListener("transitionend", finish, { once: true });
-    setTimeout(finish, 5600);
+    const finish = () => { if (done) return; done = true; cancelAnimationFrame(raf); showResult(); };
+    strip.addEventListener("transitionend", finish, { once: true });
+    setTimeout(finish, 6800);
   };
 
   $(".gw-code").addEventListener("submit", async event => {

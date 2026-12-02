@@ -55,7 +55,14 @@ export const COSMETICS = [
   { id: "costume-heros-temps", slot: "costume", fr: "Tunique du Héros du Temps", en: "Hero of Time tunic", price: 0, wheel: true, rarity: "legendary", art: { outfit: "heros-temps" } },
   { id: "skin-lame-legende", slot: "weaponSkin", fr: "Épée de légende et Bouclier du Royaume", en: "Legend sword and Kingdom shield", price: 0, wheel: true, rarity: "legendary", art: { weapon: "lame-legende" } },
   { id: "bonnet-heros", slot: "hat", fr: "Bonnet du Héros", en: "Hero's cap", price: 0, wheel: true, rarity: "epic", art: { hat: "bonnet-heros" } },
-  { id: "costume-confrerie", slot: "costume", fr: "Tenue de la Confrérie", en: "Brotherhood attire", price: 0, wheel: true, rarity: "mythic", art: { outfit: "confrerie" } }
+  { id: "costume-confrerie", slot: "costume", fr: "Tenue de la Confrérie", en: "Brotherhood attire", price: 0, wheel: true, rarity: "mythic", art: { outfit: "confrerie" } },
+  // décembre 2026, Coffre de l'hiver (dossier « new skin » : une skin avec coupe ou capuche est séparée en deux pièces)
+  { id: "costume-roi-dechu", slot: "costume", fr: "Manteau du Roi déchu", en: "Fallen King's coat", price: 0, wheel: true, rarity: "mythic", art: { outfit: "roi-dechu" } },
+  { id: "skin-lame-roi", slot: "weaponSkin", fr: "Lame du Roi déchu", en: "Fallen King's blade", price: 0, wheel: true, rarity: "legendary", art: { weapon: "lame-roi" } },
+  { id: "costume-physicien", slot: "costume", fr: "Combinaison du physicien", en: "Physicist's suit", price: 0, wheel: true, rarity: "epic", art: { outfit: "physicien" } },
+  { id: "costume-aigle", slot: "costume", fr: "Tenue de l'Aigle blanc", en: "White Eagle attire", price: 0, wheel: true, rarity: "legendary", art: { outfit: "aigle" } },
+  { id: "capuche-aigle", slot: "hat", fr: "Capuche de l'Aigle blanc", en: "White Eagle hood", price: 0, wheel: true, rarity: "epic", art: { hat: "capuche-aigle" } },
+  { id: "costume-loup-blanc", slot: "costume", fr: "Armure du Loup blanc", en: "White Wolf armour", price: 0, wheel: true, rarity: "mythic", art: { outfit: "loup-blanc" } }
 ];
 
 /** Dessin de chaque équipement (en attendant un dessin par objet, plusieurs partagent le même) */

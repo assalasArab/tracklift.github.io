@@ -2,10 +2,29 @@
    Nouveautés : à l'ouverture de l'appli, une fenêtre annonce la mise à jour
    (une seule fois par mise à jour et par téléphone). La plus récente en tête.
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261202e";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261202e";
+import { i18n } from "./i18n.js?v=20261202f";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261202f";
 
 export const PATCHES = [
+  {
+    id: "2026-12-02d",
+    fr: {
+      title: "Le Coffre des cadeaux",
+      items: [
+        "La roue devient un coffre : ouvre-le, les lots défilent et s'arrêtent sur ton gain. Les tours que tu avais deviennent des coffres.",
+        "6 nouveaux skins dans le coffre : Manteau du Roi déchu, Lame du Roi déchu, Combinaison du physicien, Tenue de l'Aigle blanc, Capuche de l'Aigle blanc et Armure du Loup blanc. Les skins de la roue y sont toujours.",
+        "Une nouvelle coupe aux cheveux longs attachés, dans Mon héros, onglet Apparence : elle va avec l'Armure du Loup blanc, dans la couleur de ton choix."
+      ]
+    },
+    en: {
+      title: "The Gift chest",
+      items: [
+        "The wheel becomes a chest: open it, the prizes scroll by and stop on your win. Your spins become chests.",
+        "6 new skins in the chest: Fallen King's coat, Fallen King's blade, Physicist's suit, White Eagle attire, White Eagle hood and White Wolf armour. The wheel's skins are still in it.",
+        "A new long tied-back haircut in My hero, Look tab: it goes with the White Wolf armour, in the colour of your choice."
+      ]
+    }
+  },
   {
     id: "2026-12-02c",
     fr: {

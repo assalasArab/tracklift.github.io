@@ -3,8 +3,8 @@
    charges, ajouter une série oubliée, retirer une série en trop.
    Rien n'est enregistré avant « Enregistrer ».
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261202e";
-import { openSheet, esc } from "./potes-ui.js?v=20261202e";
+import { i18n } from "./i18n.js?v=20261202f";
+import { openSheet, esc } from "./potes-ui.js?v=20261202f";
 
 const TEXT = {
   fr: {

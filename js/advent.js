@@ -4,14 +4,14 @@
    les cases ratées restent ouvrables jusqu'au 31 décembre.
    Chaque case ouverte est notée dans la liste des achats (fusionnée entre appareils) :
      avent:2026:<jour>       { gift: { kind: "avent", ps } } (compté dans js/flames.js)
-     spin:avent-2026-<jour>  { spins: 1 }                    (un tour de la Roue des cadeaux)
+     spin:avent-2026-<jour>  { spins: 1 }                    (un coffre du Coffre des cadeaux)
    ═══════════════════════════════════════════════════════════ */
-import { DB } from "./db.js?v=20261202e";
-import { i18n } from "./i18n.js?v=20261202e";
-import { localKey } from "./streak.js?v=20261202e";
-import { sessionDays } from "./flames.js?v=20261202e";
-import { openSheet, sheetHead, esc } from "./potes-ui.js?v=20261202e";
-import { showToast } from "./utils.js?v=20261202e";
+import { DB } from "./db.js?v=20261202f";
+import { i18n } from "./i18n.js?v=20261202f";
+import { localKey } from "./streak.js?v=20261202f";
+import { sessionDays } from "./flames.js?v=20261202f";
+import { openSheet, sheetHead, esc } from "./potes-ui.js?v=20261202f";
+import { showToast } from "./utils.js?v=20261202f";
 
 const YEAR = 2026;
 const FIRST = new Date(YEAR, 11, 1).getTime();
@@ -35,7 +35,7 @@ const TEXT = {
     need: "Pèse-toi ou fais une séance aujourd'hui (3 séries ou plus), puis reviens ouvrir ta case.",
     ready: "C'est bon pour aujourd'hui : ouvre tes cases !", count: "Cases ouvertes : {n} sur 24",
     box: "Case {n}", open: "Ouvrir la case {n}", later: "Case {n}, pas encore", opened: "Case {n} : {gift}",
-    ps: "{n} points spé", spin: "un tour de roue", won: "Case {n} : {gift} !", and: " et ", wait: "La case {n} s'ouvre le {n} décembre.", notSaved: "Pas enregistré : réessaie."
+    ps: "{n} points spé", spin: "un coffre à ouvrir", won: "Case {n} : {gift} !", and: " et ", wait: "La case {n} s'ouvre le {n} décembre.", notSaved: "Pas enregistré : réessaie."
   },
   en: {
     title: "Advent calendar", step: "Until 24 December",
@@ -44,7 +44,7 @@ const TEXT = {
     need: "Weigh in or do a workout today (3 sets or more), then come back to open your box.",
     ready: "You are good for today: open your boxes!", count: "Boxes opened: {n} of 24",
     box: "Box {n}", open: "Open box {n}", later: "Box {n}, not yet", opened: "Box {n}: {gift}",
-    ps: "{n} spec points", spin: "a wheel spin", won: "Box {n}: {gift}!", and: " and ", wait: "Box {n} opens on {n} December.", notSaved: "Not saved: try again."
+    ps: "{n} spec points", spin: "a chest to open", won: "Box {n}: {gift}!", and: " and ", wait: "Box {n} opens on {n} December.", notSaved: "Not saved: try again."
   }
 };
 const T = () => TEXT[i18n.getLanguage() === "en" ? "en" : "fr"];
@@ -52,7 +52,7 @@ const fill = (s, vars = {}) => String(s).replace(/\{(\w+)\}/g, (_, k) => vars[k]
 const tag = day => `avent:${YEAR}:${two(day)}`;
 const spinTag = day => `spin:avent-${YEAR}-${two(day)}`;
 const PS = `<svg class="av-ps" viewBox="0 0 24 24" aria-hidden="true"><use href="#ps-icon"/></svg>`;
-const WHEEL = `<svg class="av-wheel" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg>`;
+const WHEEL = `<svg class="av-wheel" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11V8.5A4.5 4.5 0 0 1 7.5 4h9A4.5 4.5 0 0 1 21 8.5V11z"/><rect x="3" y="11" width="18" height="9" rx="1.6"/><rect x="10.3" y="9.2" width="3.4" height="4.4" rx="1"/></svg>`;
 const BOX = `<svg class="av-gift" viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><rect x="6" y="16" width="28" height="19" rx="4" fill="#bee7b8" stroke="#2b2620" stroke-width="2"/><rect x="4" y="11" width="32" height="8" rx="3" fill="#ff7a00" stroke="#2b2620" stroke-width="2"/><path d="M20 11v24" stroke="#2b2620" stroke-width="2"/><path d="M20 11c-3-6-10-6-9-1.500C11.500 11 16 11 20 11zm0 0c3-6 10-6 9-1.500C28.500 11 24 11 20 11z" fill="#fbf3e4" stroke="#2b2620" stroke-width="2" stroke-linejoin="round"/></svg>`;
 
 export const adventOpen = (now = Date.now()) => now >= FIRST && now < END;

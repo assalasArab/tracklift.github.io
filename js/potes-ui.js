@@ -2,10 +2,10 @@
    Partie Potes : outils d'écran partagés (feuilles plein écran,
    confirmation, dates relatives) et pont vers les données de l'appli.
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261202e";
-import { escapeHtml } from "./utils.js?v=20261202e";
-import { avatarSvg } from "./avatar.js?v=20261202e";
-import { openLayer } from "./back.js?v=20261202e";
+import { i18n } from "./i18n.js?v=20261202f";
+import { escapeHtml } from "./utils.js?v=20261202f";
+import { avatarSvg } from "./avatar.js?v=20261202f";
+import { openLayer } from "./back.js?v=20261202f";
 
 export const t = (key, vars) => i18n.t(key, vars);
 /** singulier / pluriel : clé « …One » pour 1 (et 0 en français) */

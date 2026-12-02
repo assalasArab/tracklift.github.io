@@ -331,6 +331,14 @@ export const ART3 = {
         314,
         228
       ]
+    },
+    "h15": {
+      "box": [
+        309,
+        48,
+        415,
+        299
+      ]
     }
   },
   "outfit": {
@@ -501,6 +509,38 @@ export const ART3 = {
         324,
         536
       ]
+    },
+    "roi-dechu": {
+      "box": [
+        346,
+        472,
+        293,
+        537
+      ]
+    },
+    "physicien": {
+      "box": [
+        347,
+        477,
+        291,
+        543
+      ]
+    },
+    "loup-blanc": {
+      "box": [
+        318,
+        401,
+        321,
+        598
+      ]
+    },
+    "aigle": {
+      "box": [
+        316,
+        478,
+        371,
+        522
+      ]
     }
   },
   "weapon": {
@@ -646,6 +686,15 @@ export const ART3 = {
         423
       ],
       "thumb": true
+    },
+    "lame-roi": {
+      "box": [
+        305,
+        404,
+        415,
+        437
+      ],
+      "thumb": true
     }
   },
   "hat": {
@@ -657,6 +706,15 @@ export const ART3 = {
         559
       ],
       "hairMask": true
+    },
+    "capuche-aigle": {
+      "box": [
+        274,
+        35,
+        435,
+        484
+      ],
+      "hideHair": true
     }
   }
 };

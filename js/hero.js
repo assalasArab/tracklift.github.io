@@ -8,21 +8,21 @@
    Un objet choisi s'essaie sur le personnage avant de l'acheter.
    Règles du jeu : js/rpg.js ; légendes : js/lore.js.
    ═══════════════════════════════════════════════════════════ */
-import { character, CLASSES, GEAR, SLOTS, STATS, STAT_INFO, ATTR_INFO, GATES, upcoming, allocate, resetClass, equip, gearTag, className, gearName, CLASS_CHANGE_PRICE } from "./rpg.js?v=20261202e";
-import { emblemSvg, statIcon, gearIcon, BRANCH_COLORS, rarityOf, rarityOfPrice, rarityByKey } from "./rpg-art.js?v=20261202e";
-import { openWheel, wheelState, discounted, wheelOpen, seasonUntil, inSeason } from "./gift-wheel.js?v=20261202e";
-import { figureSvg, FACE_OPTIONS, thumbUrl } from "./avatar3.js?v=20261202e";
-import { COSMETIC_BACKGROUNDS, COSMETICS, cosmeticById, lookTag, GEAR_ART } from "./cosmetics.js?v=20261202e";
-import { SKINS, HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261202e";
-import { currentLook, saveLook, ownsLook, wornGear, syncProfileAvatar } from "./avatar3-ui.js?v=20261202e";
-import { rpgState, saveRpg, openClassChoice } from "./rpg-ui.js?v=20261202e";
-import { GEAR_LORE, LOOK_LORE, DYE_LORE, BRANCH_LORE, MERCHANT, loreText, pickLine } from "./lore.js?v=20261202e";
-import { i18n } from "./i18n.js?v=20261202e";
-import { showToast } from "./utils.js?v=20261202e";
-import { DB } from "./db.js?v=20261202e";
-import { Shop } from "./shop.js?v=20261202e";
-import { Social } from "./social.js?v=20261202e";
-import { openSheet, esc, cap, confirmSheet, reducedMotion, MASCOT } from "./potes-ui.js?v=20261202e";
+import { character, CLASSES, GEAR, SLOTS, STATS, STAT_INFO, ATTR_INFO, GATES, upcoming, allocate, resetClass, equip, gearTag, className, gearName, CLASS_CHANGE_PRICE } from "./rpg.js?v=20261202f";
+import { emblemSvg, statIcon, gearIcon, BRANCH_COLORS, rarityOf, rarityOfPrice, rarityByKey } from "./rpg-art.js?v=20261202f";
+import { openWheel, wheelState, discounted, wheelOpen, seasonUntil, inSeason } from "./gift-wheel.js?v=20261202f";
+import { figureSvg, FACE_OPTIONS, thumbUrl } from "./avatar3.js?v=20261202f";
+import { COSMETIC_BACKGROUNDS, COSMETICS, cosmeticById, lookTag, GEAR_ART } from "./cosmetics.js?v=20261202f";
+import { SKINS, HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261202f";
+import { currentLook, saveLook, ownsLook, wornGear, syncProfileAvatar } from "./avatar3-ui.js?v=20261202f";
+import { rpgState, saveRpg, openClassChoice } from "./rpg-ui.js?v=20261202f";
+import { GEAR_LORE, LOOK_LORE, DYE_LORE, BRANCH_LORE, MERCHANT, loreText, pickLine } from "./lore.js?v=20261202f";
+import { i18n } from "./i18n.js?v=20261202f";
+import { showToast } from "./utils.js?v=20261202f";
+import { DB } from "./db.js?v=20261202f";
+import { Shop } from "./shop.js?v=20261202f";
+import { Social } from "./social.js?v=20261202f";
+import { openSheet, esc, cap, confirmSheet, reducedMotion, MASCOT } from "./potes-ui.js?v=20261202f";
 
 const PS = `<svg class="hx-ps" viewBox="0 0 24 24" aria-hidden="true"><use href="#ps-icon"/></svg>`;
 const ICON = {
@@ -76,7 +76,7 @@ const TEXT = {
     buy: "Acheter", missing: "Il te manque {n} points spé", tooLow: "Niveau {n} requis", wrongClass: "Réservé : {cls}",
     obtained: "Obtenu !", bought: "{name} est dans ton sac.", equipped: "Équipé : {name}",
     preview: "Aperçu", tryOn: "Essayage",
-    shopPick: "Touche un objet pour l'essayer sur toi.", details: "Voir la fiche", wheelWin: "À gagner à la roue",
+    shopPick: "Touche un objet pour l'essayer sur toi.", details: "Voir la fiche", wheelWin: "À gagner dans le coffre",
     attrs: "Attributs", buildLabel: "Ton build : {list}",
     noPoints: "Chaque niveau te donne 5 points à placer.", blocked: "Choisis d'abord ta voie pour placer tes points.",
     over: "{n} points en trop (des séances ont été supprimées) : redistribue-les.",
@@ -91,8 +91,8 @@ const TEXT = {
     shopName: "Comptoir de la Fonte", merchant: "Le marchand",
     cats: { weapon: "Armes", outfit: "Tenues", accessory: "Accessoires", skins: "Skins", bg: "Fonds", dyes: "Teintures" },
     owned: "Possédé", worn: "Équipé",
-    wheelTag: "Roue", wheelOnly: "Ne s'achète pas : à gagner à la Roue des cadeaux.", openWheel: "Ouvrir la roue",
-    wheelTitle: "Roue des cadeaux", wheelSpins: "{n} tours à jouer", wheelSpinsOne: "1 tour à jouer", wheelNoSpin: "Un code cadeau ? Tente ta chance",
+    wheelTag: "Coffre", wheelOnly: "Ne s'achète pas : à gagner dans le Coffre des cadeaux.", openWheel: "Ouvrir le coffre",
+    wheelTitle: "Coffre des cadeaux", wheelSpins: "{n} coffres à ouvrir", wheelSpinsOne: "1 coffre à ouvrir", wheelNoSpin: "Un code cadeau ? Tente ta chance",
     wheelGone: "Partie : nouvelle collection bientôt", wheelOver: "Saison terminée : il ne se gagne plus pour l'instant.",
     coupons: "Tes bons", couponsList: "Tes bons de réduction : {list}", couponNone: "Sans bon",
     pathNow: "Ta voie", rank: "Rang {n}", strengthens: "Renforce : {list}", style: "Style : {ref}",
@@ -122,7 +122,7 @@ const TEXT = {
     buy: "Buy", missing: "You need {n} more spec points", tooLow: "Level {n} required", wrongClass: "Reserved: {cls}",
     obtained: "Got it!", bought: "{name} is in your bag.", equipped: "Equipped: {name}",
     preview: "Preview", tryOn: "Try-on",
-    shopPick: "Tap an item to try it on.", details: "See details", wheelWin: "Win it on the wheel",
+    shopPick: "Tap an item to try it on.", details: "See details", wheelWin: "Win it in the chest",
     attrs: "Stats", buildLabel: "Your build: {list}",
     noPoints: "Each level gives you 5 points to assign.", blocked: "Choose your path first to assign your points.",
     over: "{n} points too many (workouts were deleted): reassign them.",
@@ -137,8 +137,8 @@ const TEXT = {
     shopName: "The Iron Counter", merchant: "The merchant",
     cats: { weapon: "Weapons", outfit: "Outfits", accessory: "Accessories", skins: "Skins", bg: "Backgrounds", dyes: "Dyes" },
     owned: "Owned", worn: "Equipped",
-    wheelTag: "Wheel", wheelOnly: "Not for sale: win it on the Gift wheel.", openWheel: "Open the wheel",
-    wheelTitle: "Gift wheel", wheelSpins: "{n} spins to play", wheelSpinsOne: "1 spin to play", wheelNoSpin: "Got a gift code? Try your luck",
+    wheelTag: "Chest", wheelOnly: "Not for sale: win it in the Gift chest.", openWheel: "Open the chest",
+    wheelTitle: "Gift chest", wheelSpins: "{n} chests to open", wheelSpinsOne: "1 chest to open", wheelNoSpin: "Got a gift code? Try your luck",
     wheelGone: "Gone: new collection soon", wheelOver: "Season over: it can't be won for now.",
     coupons: "Your vouchers", couponsList: "Your vouchers: {list}", couponNone: "No voucher",
     pathNow: "Your path", rank: "Rank {n}", strengthens: "Strengthens: {list}", style: "Style: {ref}",
@@ -573,14 +573,14 @@ export function openHero({ tab = "hero", slot = null, onChange } = {}) {
     if (cat === "bg") return COSMETIC_BACKGROUNDS.map(b => itemInfo("bg", b.id));
     return [...HAIR_COLORS.map(c => itemInfo("dye", `hair:${c.id}`)), ...EYE_COLORS.map(c => itemInfo("dye", `eyes:${c.id}`))].filter(i => i.price);
   };
-  /** Bannière de la Roue des cadeaux (et bons de réduction en cours) */
+  /** Bannière du Coffre des cadeaux (et bons de réduction en cours) */
   const wheelBanner = () => {
     const t = T();
     const { spins, coupons } = wheelState();
     const list = [...new Set(coupons.map(c => c.pct))].map(p => `−${p} %`).join(", ");
     return `
       <button type="button" class="gw-banner${spins && wheelOpen() ? " is-lit" : ""}" data-hx-wheel>
-        <svg class="gw-banner-wheel" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><circle r="10.5"/><path d="M0-10.5V10.5M-10.5 0H10.5M-7.4-7.4L7.4 7.4M7.4-7.4L-7.4 7.4"/><circle r="2.6" class="gw-banner-hub"/></svg>
+        <svg class="gw-banner-chest" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="gc-lid" d="M3 11V8.5A4.5 4.5 0 0 1 7.5 4h9A4.5 4.5 0 0 1 21 8.5V11z"/><rect class="gc-box" x="3" y="11" width="18" height="9" rx="1.6"/><path class="gc-band" d="M7.5 4v16M16.5 4v16"/><rect class="gc-lock" x="10.3" y="9.2" width="3.4" height="4.4" rx="1"/></svg>
         <span><b>${esc(t.wheelTitle)}</b><small>${esc(!wheelOpen() ? t.wheelGone : `${spins === 1 ? t.wheelSpinsOne : spins ? fill(t.wheelSpins, { n: spins }) : t.wheelNoSpin}${seasonUntil(true) ? ` · ${seasonUntil(true)}` : ""}`)}</small></span>
         ${spins && wheelOpen() ? `<i class="gw-banner-count" aria-hidden="true">${spins}</i>` : ""}
       </button>
