@@ -227,6 +227,8 @@ export const GEAR = Object.fromEntries([
   O("debardeur", 5, 150, { fce: 5, vit: 4 }, "shirt", 1, "Débardeur du lève-tôt", "Early-riser tank top"),
   O("kimono", 20, 450, { agi: 15, vol: 8 }, "robe", 1, "Kimono de combat", "Fighting gi"),
   O("plates", 50, 1200, { vit: 40, fce: 20 }, "armor", 3, "Armure de plates", "Plate armour"),
+  // armure d'azur : réservée à la voie du Chasseur (dessin du 2 décembre)
+  ["armureAzur", { slot: "outfit", req: { level: 55, cls: "chasseur" }, price: 1400, bonus: { agi: 45, fce: 20, vit: 10 }, art: "armor", rarity: 3, fr: "Armure d'azur", en: "Azure armour" }],
   O("manteauRodeur", 50, 1200, { agi: 40, int: 20 }, "cloak", 3, "Manteau du rôdeur", "Prowler's coat"),
   O("armureTitan", 85, 3000, { vit: 70, fce: 40, vol: 20 }, "armor", 3, "Armure du titan", "Titan armour"),
   O("togeEtoiles", 85, 3000, { int: 70, vol: 50 }, "robe", 3, "Toge des étoiles", "Star toga"),

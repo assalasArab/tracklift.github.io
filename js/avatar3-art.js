@@ -552,10 +552,10 @@ export const ART3 = {
     },
     "porte-cle": {
       "box": [
-        311,
-        477,
-        361,
-        545
+        324,
+        472,
+        339,
+        540
       ]
     },
     "spartan": {
@@ -564,6 +564,38 @@ export const ART3 = {
         468,
         299,
         551
+      ]
+    },
+    "abysse": {
+      "box": [
+        348,
+        460,
+        289,
+        546
+      ]
+    },
+    "azur": {
+      "box": [
+        344,
+        463,
+        296,
+        536
+      ]
+    },
+    "rage": {
+      "box": [
+        305,
+        416,
+        374,
+        587
+      ]
+    },
+    "paladin-sacre": {
+      "box": [
+        321,
+        439,
+        347,
+        561
       ]
     }
   },
@@ -737,6 +769,15 @@ export const ART3 = {
         451
       ],
       "thumb": true
+    },
+    "lame-abysse": {
+      "box": [
+        304,
+        405,
+        444,
+        465
+      ],
+      "thumb": true
     }
   },
   "hat": {
@@ -760,10 +801,10 @@ export const ART3 = {
     },
     "casque-spartan": {
       "box": [
-        291,
-        27,
-        401,
-        427
+        299,
+        59,
+        391,
+        413
       ],
       "hideHair": true
     }

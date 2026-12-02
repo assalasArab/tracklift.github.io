@@ -2,10 +2,29 @@
    Nouveautés : à l'ouverture de l'appli, une fenêtre annonce la mise à jour
    (une seule fois par mise à jour et par téléphone). La plus récente en tête.
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261202j";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261202j";
+import { i18n } from "./i18n.js?v=20261202k";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261202k";
 
 export const PATCHES = [
+  {
+    id: "2026-12-02h",
+    fr: {
+      title: "Encore des skins",
+      items: [
+        "Dans le coffre : Armure de l'Abîme, Grande épée de l'Abîme, Armure du Paladin sacré et Armure de la Rage (mythique).",
+        "Nouvel équipement pour la voie du Chasseur : l'Armure d'azur, dès le niveau 55.",
+        "La Tenue du Porteur de Clé et le Casque du Spartan ont un dessin plus propre."
+      ]
+    },
+    en: {
+      title: "More skins",
+      items: [
+        "In the chest: Abyss armour, Abyss greatsword, Holy paladin armour and Armour of Rage (mythic).",
+        "New gear for the Hunter path: the Azure armour, from level 55.",
+        "The Keybearer outfit and the Spartan helmet have a cleaner drawing."
+      ]
+    }
+  },
   {
     id: "2026-12-02g",
     fr: {

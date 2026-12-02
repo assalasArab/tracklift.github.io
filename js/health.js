@@ -6,11 +6,11 @@
      l'appli les prend et les range dans le jour. Le code permet de déposer, jamais de lire.
    Les chiffres finissent dans users/<uid>/days/<jour> : personne d'autre ne les voit.
    ═══════════════════════════════════════════════════════════ */
-import { firestore } from "./firebase-config.js?v=20261202j";
-import { DB, localDayKey } from "./db.js?v=20261202j";
-import { i18n } from "./i18n.js?v=20261202j";
-import { openSheet, sheetHead, confirmSheet, timeAgo, esc } from "./potes-ui.js?v=20261202j";
-import { parseAmount, parseSleep } from "./health-data.js?v=20261202j";
+import { firestore } from "./firebase-config.js?v=20261202k";
+import { DB, localDayKey } from "./db.js?v=20261202k";
+import { i18n } from "./i18n.js?v=20261202k";
+import { openSheet, sheetHead, confirmSheet, timeAgo, esc } from "./potes-ui.js?v=20261202k";
+import { parseAmount, parseSleep } from "./health-data.js?v=20261202k";
 
 /** Lien iCloud du Raccourci tout prêt (vide : on montre comment le créer) */
 const SHORTCUT_LINK = "";

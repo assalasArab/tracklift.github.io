@@ -3,14 +3,14 @@
    La réserve vient des pesées (js/flames.js) ; les prix sont dans
    js/avatar-parts.js (SHOP_PRICES). D'autres objets viendront ensuite.
    ═══════════════════════════════════════════════════════════ */
-import { showToast } from "./utils.js?v=20261202j";
-import { i18n } from "./i18n.js?v=20261202j";
-import { DB } from "./db.js?v=20261202j";
-import { flameWallet, BONUS_TIERS, FLAME_BASE } from "./flames.js?v=20261202j";
-import { SHOP_PRICES, priceOf, AVATAR_CATEGORIES } from "./avatar-parts.js?v=20261202j";
-import { avatarSvg, AvatarLocks, normalizeAvatar } from "./avatar.js?v=20261202j";
-import { Social } from "./social.js?v=20261202j";
-import { t, esc, cap, openSheet, sheetHead } from "./potes-ui.js?v=20261202j";
+import { showToast } from "./utils.js?v=20261202k";
+import { i18n } from "./i18n.js?v=20261202k";
+import { DB } from "./db.js?v=20261202k";
+import { flameWallet, BONUS_TIERS, FLAME_BASE } from "./flames.js?v=20261202k";
+import { SHOP_PRICES, priceOf, AVATAR_CATEGORIES } from "./avatar-parts.js?v=20261202k";
+import { avatarSvg, AvatarLocks, normalizeAvatar } from "./avatar.js?v=20261202k";
+import { Social } from "./social.js?v=20261202k";
+import { t, esc, cap, openSheet, sheetHead } from "./potes-ui.js?v=20261202k";
 
 const tagOf = (key, id) => `${key}:${id}`;
 const OLD_PIECE = /^(hair|eyes|nose|mouth|beard|body|accessory|bg):/;

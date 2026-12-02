@@ -61,6 +61,10 @@ export const COSMETICS = [
   { id: "casque-spartan", slot: "hat", fr: "Casque du Spartan", en: "Spartan helmet", price: 0, wheel: true, rarity: "epic", art: { hat: "casque-spartan" } },
   { id: "skin-cle-lumiere", slot: "weaponSkin", fr: "Clé de lumière", en: "Key of light", price: 0, wheel: true, rarity: "legendary", art: { weapon: "cle-lumiere" } },
   { id: "costume-porte-cle", slot: "costume", fr: "Tenue du Porteur de Clé", en: "Keybearer outfit", price: 0, wheel: true, rarity: "legendary", art: { outfit: "porte-cle" } },
+  { id: "costume-abysse", slot: "costume", fr: "Armure de l'Abîme", en: "Abyss armour", price: 0, wheel: true, rarity: "legendary", art: { outfit: "abysse" } },
+  { id: "skin-lame-abysse", slot: "weaponSkin", fr: "Grande épée de l'Abîme", en: "Abyss greatsword", price: 0, wheel: true, rarity: "legendary", art: { weapon: "lame-abysse" } },
+  { id: "costume-paladin-sacre", slot: "costume", fr: "Armure du Paladin sacré", en: "Holy paladin armour", price: 0, wheel: true, rarity: "legendary", art: { outfit: "paladin-sacre" } },
+  { id: "costume-rage", slot: "costume", fr: "Armure de la Rage", en: "Armour of Rage", price: 0, wheel: true, rarity: "mythic", art: { outfit: "rage" } },
   { id: "costume-loup-blanc", slot: "costume", fr: "Armure du Loup blanc", en: "White Wolf armour", price: 0, wheel: true, rarity: "mythic", art: { outfit: "loup-blanc" } }
 ];
 
@@ -79,7 +83,7 @@ export const GEAR_ART = {
   cle: { weapon: "wrench" }, tourelle: { weapon: "wrench" }, canon: { weapon: "wrench" },
   // objets ajoutés en novembre 2026 (dessins existants)
   debardeur: { outfit: "casual" }, kimono: { outfit: "kimono" }, togeEtoiles: { outfit: "robe" },
-  plates: { outfit: "plates" }, manteauRodeur: { outfit: "rodeur" }, armureTitan: { outfit: "titan" }, armureLegende: { outfit: "legende" },
+  plates: { outfit: "plates" }, armureAzur: { outfit: "azur" }, manteauRodeur: { outfit: "rodeur" }, armureTitan: { outfit: "titan" }, armureLegende: { outfit: "legende" },
   rempart: { weapon: "shield" }, crocsNuit: { weapon: "dagger" }, murmure: { weapon: "dagger" },
   batonNova: { weapon: "staff" }, batonMonde: { weapon: "staff" }, fauxEclipse: { weapon: "scythe" },
   marteauAube: { weapon: "scepter" }, sceptreSoleil: { weapon: "scepter" }, codexInfini: { weapon: "grimoire" },

@@ -7,8 +7,8 @@
    Rien n'est partagé tant que l'utilisateur ne l'a pas choisi.
    La sécurité est assurée par firestore.rules.
    ═══════════════════════════════════════════════════════════ */
-import { firestore } from "./firebase-config.js?v=20261202j";
-import { Social } from "./social.js?v=20261202j";
+import { firestore } from "./firebase-config.js?v=20261202k";
+import { Social } from "./social.js?v=20261202k";
 
 const ref = path => firestore.doc(path);
 const col = path => firestore.collection(path);

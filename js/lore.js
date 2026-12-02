@@ -237,6 +237,10 @@ export const GEAR_LORE = {
     fr: "Ceinture nouée, souffle posé. Les plis du tissu gardent la mémoire de chaque chute… et de chaque relevé.",
     en: "Belt tied, breath steady. The folds of the cloth remember every fall… and every rise."
   },
+  armureAzur: {
+    fr: "Bleu nuit et or, taillée pour courir plus vite que les flèches. Les chasseurs qui la portent jurent qu'elle les rend plus légers à chaque série de fentes.",
+    en: "Midnight blue and gold, cut to outrun arrows. Hunters who wear it swear it makes them lighter with every set of lunges."
+  },
   plates: {
     fr: "Chaque plaque a été martelée après une séance de jambes. C'est pour ça qu'elle tient debout toute seule.",
     en: "Each plate was hammered after a leg day. That's why it can stand up on its own."
@@ -352,6 +356,22 @@ export const LOOK_LORE = {
   "costume-loup-blanc": {
     fr: "Cuir, mailles et deux épées dans le dos : une pour les monstres, une pour les jours sans motivation. Va très bien avec des cheveux blancs.",
     en: "Leather, chainmail and two swords on the back: one for monsters, one for unmotivated days. Goes great with white hair."
+  },
+  "costume-abysse": {
+    fr: "L'armure d'un chevalier qui a marché dans les ténèbres, une écharpe bleue en lambeaux autour du cou. Elle a vu le fond de l'abîme… et le fond de ta dernière série.",
+    en: "The armour of a knight who walked into the dark, a tattered blue scarf around his neck. It has seen the bottom of the abyss… and the bottom of your last set."
+  },
+  "skin-lame-abysse": {
+    fr: "Une épée immense, gravée et usée par mille combats. Il faut deux mains pour la porter, et des épaules solides pour la garder dans le dos.",
+    en: "A huge sword, engraved and worn by a thousand fights. It takes two hands to wield, and solid shoulders to carry on your back."
+  },
+  "costume-paladin-sacre": {
+    fr: "Blanc, or et vert, avec de petites ailes aux épaules. Le paladin qui la porte protège ses potes… surtout quand c'est leur tour de ranger les poids.",
+    en: "White, gold and green, with little wings on the shoulders. The paladin who wears it protects his friends… especially when it's their turn to put the weights away."
+  },
+  "costume-rage": {
+    fr: "Noire, rouge et hérissée de cornes dorées. On dit qu'elle chauffe un peu plus à chaque record battu.",
+    en: "Black, red and bristling with golden horns. They say it gets a little hotter with every record broken."
   },
   "costume-spartan": {
     fr: "Une armure verte de soldat d'élite, numéro 117 gravé quelque part. Elle ne quitte jamais son porteur : il paraît qu'il dort avec, et qu'il fait ses squats avec aussi.",

@@ -10,7 +10,7 @@
      moins ce qui a été dépensé : aucun compteur ne peut dériver.
    - Le total gagné (sans retirer les dépenses) donne le niveau (js/rpg.js).
    ═══════════════════════════════════════════════════════════ */
-import { walkStreak, streakNow, localKey } from "./streak.js?v=20261202j";
+import { walkStreak, streakNow, localKey } from "./streak.js?v=20261202k";
 
 export const FLAME_BASE = 10;
 export const SESSION_GAIN = 15;
