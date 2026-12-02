@@ -4,8 +4,8 @@
    Les correspondances programme local ↔ programme partagé sont gardées
    dans social/<uid> (privé) : users/<uid> garde sa structure.
    ═══════════════════════════════════════════════════════════ */
-import { firestore } from "./firebase-config.js?v=20261202d";
-import { Social } from "./social.js?v=20261202d";
+import { firestore } from "./firebase-config.js?v=20261202e";
+import { Social } from "./social.js?v=20261202e";
 
 export const COMMUNITY_LIMIT = 10;
 const ref = path => firestore.doc(path);

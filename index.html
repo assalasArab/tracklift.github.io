@@ -19,7 +19,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-  <link rel="stylesheet" href="./styles.css?v=20261202d">
+  <link rel="stylesheet" href="./styles.css?v=20261202e">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -104,95 +104,109 @@
     <div id="drawer-overlay" class="drawer-overlay hidden"></div>
     <aside id="profile-drawer" class="profile-drawer" inert aria-hidden="true">
       <div class="drawer-header">
-        <h2 data-i18n="profile">profil</h2>
+        <button id="drawer-back-btn" class="icon-btn drawer-back hidden" type="button" aria-label="Retour au menu" data-i18n-aria="drawerBack"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <h2 id="drawer-title" data-i18n="profile">profil</h2>
         <button id="drawer-close-btn" class="icon-btn" aria-label="fermer">✕</button>
       </div>
-      <div class="drawer-profile-info">
-        <button id="drawer-avatar" class="drawer-avatar" type="button" tabindex="-1" aria-hidden="true">t</button>
-        <button id="drawer-avatar-link" class="hero-other drawer-avatar-link" type="button">créer mon avatar</button>
-        <div id="drawer-name" class="drawer-name"></div>
-        <div id="drawer-pseudo" class="drawer-pseudo hidden"></div>
-        <div id="drawer-email" class="drawer-email"></div>
-        <div id="drawer-since" class="drawer-since"></div>
-      </div>
-      <h3 class="drawer-group-title" data-i18n="drawerMe">Moi</h3>
-      <nav class="drawer-menu" aria-label="Moi">
-        <button id="drawer-perso-btn" class="drawer-menu-item"><span data-i18n="persoMenu">Mon héros</span></button>
-        <button id="drawer-trophies-btn" class="drawer-menu-item" data-new="trophies"><span data-i18n="trophiesMenu">Trophées</span><span class="drawer-new" data-i18n="potesNew">nouveau</span></button>
-        <button id="drawer-quests-btn" class="drawer-menu-item" data-new="quests"><span data-i18n="questsMenu">Quêtes de la semaine</span><span class="drawer-new" data-i18n="potesNew">nouveau</span></button>
-        <button id="drawer-advent-btn" class="drawer-menu-item" data-new="advent"><span data-i18n="adventMenu">Calendrier de l'Avent</span><span class="drawer-new" data-i18n="potesNew">nouveau</span></button>
-        <button id="drawer-shop-btn" class="drawer-menu-item"><span data-i18n="shopMenu">Boutique</span></button>
-        <button id="drawer-code-btn" class="drawer-menu-item"><span data-i18n="codeMenu">Code cadeau</span></button>
-      </nav>
-      <h3 class="drawer-group-title" data-i18n="drawerTrack">Suivi</h3>
-      <nav class="drawer-menu" aria-label="Suivi">
-        <button id="drawer-planning-btn" class="drawer-menu-item" data-new="planning"><span data-i18n="planningMenu">Planning</span><span class="drawer-new" data-i18n="potesNew">nouveau</span></button>
-        <button id="drawer-bilan-btn" class="drawer-menu-item"><span data-i18n="bilanMenu">Bilan de la semaine</span></button>
-        <button id="drawer-health-btn" class="drawer-menu-item"><span data-i18n="healthMenu">Santé et applis</span></button>
-        <button id="drawer-morpho-btn" class="drawer-menu-item"><span data-i18n="morphoMenu">Scan morpho</span></button>
-      </nav>
-      <h3 class="drawer-group-title" data-i18n="drawerPrograms">Programmes</h3>
-      <nav class="drawer-menu" aria-label="Programmes">
-        <button id="drawer-wizard-btn" class="drawer-menu-item" data-i18n="wizardMenu">créer mon programme</button>
-        <button id="drawer-notion-btn" class="drawer-menu-item" data-i18n="notionMenu">importer depuis Notion</button>
-        <label id="import-label" class="drawer-menu-item drawer-menu-file">
-          <span data-i18n="importMenu">importer un fichier Excel</span>
-          <input id="import-file-input" type="file" accept=".xlsx,.xls" hidden>
-        </label>
-      </nav>
-      <h3 class="drawer-group-title" data-i18n="drawerData">Mes données</h3>
-      <nav class="drawer-menu" aria-label="Mes données">
-        <button id="drawer-backups-btn" class="drawer-menu-item"><span data-i18n="backupsMenu">Mes sauvegardes</span></button>
-        <button id="open-export-btn" class="drawer-menu-item" data-i18n="exportMenu">exporter mes données</button>
-      </nav>
-      <h3 class="drawer-group-title" data-i18n="drawerSettings">Réglages</h3>
-      <nav class="drawer-menu" aria-label="Réglages">
-        <button id="drawer-language-btn" class="drawer-menu-item" data-i18n="language">langue</button>
-        <div class="drawer-menu-item drawer-theme" role="group" aria-labelledby="theme-label">
-          <span id="theme-label" data-i18n="themeLabel">Mode nuit</span>
-          <span class="theme-seg">
-            <button type="button" data-theme-set="auto" data-i18n="themeAuto">Auto</button>
-            <button type="button" data-theme-set="light" data-i18n="themeLight">Clair</button>
-            <button type="button" data-theme-set="dark" data-i18n="themeDark">Sombre</button>
-          </span>
+      <div class="drawer-page" data-drawer-page="home">
+        <div class="drawer-profile-info">
+          <button id="drawer-avatar" class="drawer-avatar" type="button" tabindex="-1" aria-hidden="true">t</button>
+          <button id="drawer-avatar-link" class="hero-other drawer-avatar-link" type="button">créer mon avatar</button>
+          <div id="drawer-name" class="drawer-name"></div>
+          <div id="drawer-pseudo" class="drawer-pseudo hidden"></div>
+          <div id="drawer-email" class="drawer-email"></div>
+          <div id="drawer-since" class="drawer-since"></div>
         </div>
-        <button id="drawer-intro-btn" class="drawer-menu-item" data-i18n="introMenu">revoir la présentation</button>
-        <button id="drawer-idea-btn" class="drawer-menu-item"><span data-i18n="ideaMenu">Boîte à idées</span></button>
-        <button id="drawer-about-btn" class="drawer-menu-item" data-i18n="about">a propos</button>
-        <button id="drawer-exercisedb-btn" class="drawer-menu-item hidden" data-i18n="exercisedbTitle">ExerciseDB (GIFs)</button>
-        <button id="drawer-logout-btn" class="drawer-menu-item drawer-menu-danger" data-i18n="disconnect">deconnexion</button>
-      </nav>
+        <nav class="drawer-menu drawer-cats" aria-label="Menu">
+          <button class="drawer-menu-item drawer-cat" type="button" data-drawer-go="me" data-title="drawerMe"><span class="drawer-cat-name"><span data-i18n="drawerMe">Moi</span><span class="drawer-new hidden" data-i18n="potesNew">nouveau</span></span><span class="drawer-cat-sub" data-i18n="drawerMeSub">Héros, trophées, quêtes, code cadeau</span></button>
+          <button class="drawer-menu-item drawer-cat" type="button" data-drawer-go="track" data-title="drawerTrack"><span class="drawer-cat-name"><span data-i18n="drawerTrack">Suivi</span><span class="drawer-new hidden" data-i18n="potesNew">nouveau</span></span><span class="drawer-cat-sub" data-i18n="drawerTrackSub">Planning, bilan, santé, scan morpho</span></button>
+          <button class="drawer-menu-item drawer-cat" type="button" data-drawer-go="programs" data-title="drawerPrograms"><span class="drawer-cat-name"><span data-i18n="drawerPrograms">Programmes</span></span><span class="drawer-cat-sub" data-i18n="drawerProgramsSub">Créer, importer depuis Notion ou Excel</span></button>
+          <button class="drawer-menu-item drawer-cat" type="button" data-drawer-go="data" data-title="drawerData"><span class="drawer-cat-name"><span data-i18n="drawerData">Mes données</span></span><span class="drawer-cat-sub" data-i18n="drawerDataSub">Sauvegardes, export</span></button>
+          <button class="drawer-menu-item drawer-cat" type="button" data-drawer-go="settings" data-title="drawerSettings"><span class="drawer-cat-name"><span data-i18n="drawerSettings">Réglages</span></span><span class="drawer-cat-sub" data-i18n="drawerSettingsSub">Langue, mode nuit, idées, à propos, déconnexion</span></button>
+        </nav>
+      </div>
+      <div class="drawer-page hidden" data-drawer-page="me">
+        <nav class="drawer-menu" aria-label="Moi">
+          <button id="drawer-perso-btn" class="drawer-menu-item"><span data-i18n="persoMenu">Mon héros</span></button>
+          <button id="drawer-trophies-btn" class="drawer-menu-item" data-new="trophies"><span data-i18n="trophiesMenu">Trophées</span><span class="drawer-new" data-i18n="potesNew">nouveau</span></button>
+          <button id="drawer-quests-btn" class="drawer-menu-item" data-new="quests"><span data-i18n="questsMenu">Quêtes de la semaine</span><span class="drawer-new" data-i18n="potesNew">nouveau</span></button>
+          <button id="drawer-advent-btn" class="drawer-menu-item" data-new="advent"><span data-i18n="adventMenu">Calendrier de l'Avent</span><span class="drawer-new" data-i18n="potesNew">nouveau</span></button>
+          <button id="drawer-code-btn" class="drawer-menu-item"><span data-i18n="codeMenu">Code cadeau</span></button>
+        </nav>
+      </div>
+      <div class="drawer-page hidden" data-drawer-page="track">
+        <nav class="drawer-menu" aria-label="Suivi">
+          <button id="drawer-planning-btn" class="drawer-menu-item" data-new="planning"><span data-i18n="planningMenu">Planning</span><span class="drawer-new" data-i18n="potesNew">nouveau</span></button>
+          <button id="drawer-bilan-btn" class="drawer-menu-item"><span data-i18n="bilanMenu">Bilan de la semaine</span></button>
+          <button id="drawer-health-btn" class="drawer-menu-item"><span data-i18n="healthMenu">Santé et applis</span></button>
+          <button id="drawer-morpho-btn" class="drawer-menu-item"><span data-i18n="morphoMenu">Scan morpho</span></button>
+        </nav>
+      </div>
+      <div class="drawer-page hidden" data-drawer-page="programs">
+        <nav class="drawer-menu" aria-label="Programmes">
+          <button id="drawer-wizard-btn" class="drawer-menu-item" data-i18n="wizardMenu">créer mon programme</button>
+          <button id="drawer-notion-btn" class="drawer-menu-item" data-i18n="notionMenu">importer depuis Notion</button>
+          <label id="import-label" class="drawer-menu-item drawer-menu-file">
+            <span data-i18n="importMenu">importer un fichier Excel</span>
+            <input id="import-file-input" type="file" accept=".xlsx,.xls" hidden>
+          </label>
+        </nav>
+      </div>
+      <div class="drawer-page hidden" data-drawer-page="data">
+        <nav class="drawer-menu" aria-label="Mes données">
+          <button id="drawer-backups-btn" class="drawer-menu-item"><span data-i18n="backupsMenu">Mes sauvegardes</span></button>
+          <button id="open-export-btn" class="drawer-menu-item" data-i18n="exportMenu">exporter mes données</button>
+        </nav>
+      </div>
+      <div class="drawer-page hidden" data-drawer-page="settings">
+        <nav class="drawer-menu" aria-label="Réglages">
+          <button id="drawer-language-btn" class="drawer-menu-item" data-i18n="language">langue</button>
+          <div class="drawer-menu-item drawer-theme" role="group" aria-labelledby="theme-label">
+            <span id="theme-label" data-i18n="themeLabel">Mode nuit</span>
+            <span class="theme-seg">
+              <button type="button" data-theme-set="auto" data-i18n="themeAuto">Auto</button>
+              <button type="button" data-theme-set="light" data-i18n="themeLight">Clair</button>
+              <button type="button" data-theme-set="dark" data-i18n="themeDark">Sombre</button>
+            </span>
+          </div>
+          <button id="drawer-intro-btn" class="drawer-menu-item" data-i18n="introMenu">revoir la présentation</button>
+          <button id="drawer-idea-btn" class="drawer-menu-item"><span data-i18n="ideaMenu">Boîte à idées</span></button>
+          <button id="drawer-about-btn" class="drawer-menu-item" data-i18n="about">a propos</button>
+          <button id="drawer-exercisedb-btn" class="drawer-menu-item hidden" data-i18n="exercisedbTitle">ExerciseDB (GIFs)</button>
+          <button id="drawer-logout-btn" class="drawer-menu-item drawer-menu-danger" data-i18n="disconnect">deconnexion</button>
+        </nav>
+        <div id="drawer-exercisedb-section" class="drawer-exercisedb-section hidden">
+          <div class="exercisedb-config">
+            <label class="meta-label" for="exercisedb-api-key" data-i18n="exercisedbApiKeyLabel">RapidAPI Key</label>
+            <input id="exercisedb-api-key" type="password" class="input-field" placeholder="xxxxxxxxxxxxxxxx" autocomplete="off">
+            <p class="exercisedb-help" data-i18n="exercisedbHelp">Obtenez une cle gratuite sur rapidapi.com/justin-WFnsXH_t6/api/exercisedb</p>
+            <div id="exercisedb-status" class="exercisedb-status" data-i18n="exercisedbNotSynced">non synchronise</div>
+            <div class="exercisedb-actions">
+              <button id="exercisedb-sync-btn" class="btn btn-primary btn-sm" data-i18n="exercisedbSync">Synchroniser</button>
+              <button id="exercisedb-clear-btn" class="btn btn-ghost btn-sm" data-i18n="exercisedbClear">Vider le cache</button>
+            </div>
+          </div>
+        </div>
+        <div id="drawer-about-section" class="drawer-about-section hidden">
+          <div class="drawer-about-tabs">
+            <button class="drawer-tab active" data-about-tab="current" data-i18n="currentStats">stats actuelles</button>
+            <button class="drawer-tab" data-about-tab="radar" data-i18n="muscleRadar">radar musculaire</button>
+          </div>
+          <div id="about-tab-current" class="about-panel">
+            <div id="about-current-stats" class="grid stats-grid mb-12"></div>
+            <div id="about-top-exercises"></div>
+          </div>
+          <div id="about-tab-radar" class="about-panel hidden">
+            <div class="radar-card">
+              <canvas id="radar-chart" width="300" height="300"></canvas>
+            </div>
+            <div id="radar-legend" class="radar-legend"></div>
+            <div id="radar-overall" class="radar-overall"></div>
+          </div>
+        </div>
+      </div>
       <button id="drawer-progress-btn" class="hidden" type="button" tabindex="-1" aria-hidden="true"></button>
       <button id="drawer-potes-btn" class="hidden" type="button" tabindex="-1" aria-hidden="true"></button>
-      <div id="drawer-exercisedb-section" class="drawer-exercisedb-section hidden">
-        <div class="exercisedb-config">
-          <label class="meta-label" for="exercisedb-api-key" data-i18n="exercisedbApiKeyLabel">RapidAPI Key</label>
-          <input id="exercisedb-api-key" type="password" class="input-field" placeholder="xxxxxxxxxxxxxxxx" autocomplete="off">
-          <p class="exercisedb-help" data-i18n="exercisedbHelp">Obtenez une cle gratuite sur rapidapi.com/justin-WFnsXH_t6/api/exercisedb</p>
-          <div id="exercisedb-status" class="exercisedb-status" data-i18n="exercisedbNotSynced">non synchronise</div>
-          <div class="exercisedb-actions">
-            <button id="exercisedb-sync-btn" class="btn btn-primary btn-sm" data-i18n="exercisedbSync">Synchroniser</button>
-            <button id="exercisedb-clear-btn" class="btn btn-ghost btn-sm" data-i18n="exercisedbClear">Vider le cache</button>
-          </div>
-        </div>
-      </div>
-      <div id="drawer-about-section" class="drawer-about-section hidden">
-        <div class="drawer-about-tabs">
-          <button class="drawer-tab active" data-about-tab="current" data-i18n="currentStats">stats actuelles</button>
-          <button class="drawer-tab" data-about-tab="radar" data-i18n="muscleRadar">radar musculaire</button>
-        </div>
-        <div id="about-tab-current" class="about-panel">
-          <div id="about-current-stats" class="grid stats-grid mb-12"></div>
-          <div id="about-top-exercises"></div>
-        </div>
-        <div id="about-tab-radar" class="about-panel hidden">
-          <div class="radar-card">
-            <canvas id="radar-chart" width="300" height="300"></canvas>
-          </div>
-          <div id="radar-legend" class="radar-legend"></div>
-          <div id="radar-overall" class="radar-overall"></div>
-        </div>
-      </div>
     </aside>
 
     <main class="main">
@@ -227,28 +241,29 @@
           <div id="potes-line" class="potes-line todo-row hidden"></div>
         </section>
 
+        <button id="open-weight-btn" class="hidden" type="button" tabindex="-1" aria-hidden="true"></button>
+      </section>
+
+      <section id="view-programs" class="view">
+        <div class="page-head plan-head">
+          <div class="plan-head-text">
+            <h1 class="page-title" data-i18n="planTitle">mon plan</h1>
+            <p class="page-subtitle" data-i18n="planSubtitle">tes programmes, tes exercices et ta nutrition</p>
+          </div>
+          <button type="button" class="btn btn-primary plan-create-btn" data-plan-create><span aria-hidden="true">+</span> <span data-i18n="planCreate">créer</span></button>
+        </div>
+        <div class="seg-tabs seg-tabs-3" role="tablist" aria-label="Mon plan" data-i18n-aria="planTitle">
+          <button type="button" role="tab" class="seg-tab active" aria-selected="true" data-view="programs" data-i18n="programs">programmes</button>
+          <button type="button" role="tab" class="seg-tab" aria-selected="false" data-view="exercises" data-i18n="exercises">exercices</button>
+          <button type="button" role="tab" class="seg-tab" aria-selected="false" data-view="nutrition" data-i18n="nutrition">nutrition</button>
+        </div>
+        <div id="programs-list"></div>
+
         <div class="section-row">
           <h2 class="section-title" data-i18n="previousSessions">séances précédentes</h2>
         </div>
         <div id="recent-sessions-list"></div>
         <button id="recent-more-btn" class="btn btn-surface btn-block hidden" data-i18n="seeAll">voir tout</button>
-        <button id="open-weight-btn" class="hidden" type="button" tabindex="-1" aria-hidden="true"></button>
-      </section>
-
-      <section id="view-programs" class="view">
-        <div class="page-head">
-          <h1 class="page-title" data-i18n="programs">programmes</h1>
-          <p class="page-subtitle" data-i18n="organizeWorkouts">organise tes entrainements</p>
-        </div>
-        <div class="seg-tabs" role="tablist" aria-label="Séances">
-          <button type="button" role="tab" class="seg-tab active" aria-selected="true" data-view="programs" data-i18n="programs">programmes</button>
-          <button type="button" role="tab" class="seg-tab" aria-selected="false" data-view="exercises" data-i18n="exercises">exercices</button>
-        </div>
-        <div class="section-actions mb-12">
-          <button id="guided-program-btn" class="btn btn-primary btn-sm" data-i18n="wizardMenu">créer mon programme</button>
-          <button id="create-program-btn" class="btn btn-ghost btn-sm" data-i18n="newProgram">nouveau programme</button>
-        </div>
-        <div id="programs-list"></div>
       </section>
 
       <section id="view-program-detail" class="view">
@@ -265,17 +280,17 @@
       </section>
 
       <section id="view-exercises" class="view">
-        <div class="page-head">
-          <h1 class="page-title" data-i18n="exercises">exercices</h1>
-          <p class="page-subtitle" data-i18n="exerciseDatabaseSubtitle">base classee par type et muscle focus</p>
+        <div class="page-head plan-head">
+          <div class="plan-head-text">
+            <h1 class="page-title" data-i18n="planTitle">mon plan</h1>
+            <p class="page-subtitle" data-i18n="planSubtitle">tes programmes, tes exercices et ta nutrition</p>
+          </div>
+          <button type="button" class="btn btn-primary plan-create-btn" data-plan-create><span aria-hidden="true">+</span> <span data-i18n="planCreate">créer</span></button>
         </div>
-        <div class="seg-tabs" role="tablist" aria-label="Séances">
+        <div class="seg-tabs seg-tabs-3" role="tablist" aria-label="Mon plan" data-i18n-aria="planTitle">
           <button type="button" role="tab" class="seg-tab" aria-selected="false" data-view="programs" data-i18n="programs">programmes</button>
           <button type="button" role="tab" class="seg-tab active" aria-selected="true" data-view="exercises" data-i18n="exercises">exercices</button>
-        </div>
-        <div class="section-actions mb-12">
-          <button id="create-exercise-btn" class="btn btn-primary btn-sm" type="button">+ <span data-i18n="customCreate">créer un exercice</span></button>
-          <button id="community-btn" class="btn btn-surface btn-sm hidden" type="button" data-i18n="cmButton">communauté</button>
+          <button type="button" role="tab" class="seg-tab" aria-selected="false" data-view="nutrition" data-i18n="nutrition">nutrition</button>
         </div>
 
         <div id="body-map-card" class="card body-map-card mb-12">
@@ -471,7 +486,21 @@
         </div>
       </section>
 
-      <section id="view-nutrition" class="view" aria-label="nutrition"></section>
+      <section id="view-nutrition" class="view">
+        <div class="page-head plan-head">
+          <div class="plan-head-text">
+            <h1 class="page-title" data-i18n="planTitle">mon plan</h1>
+            <p class="page-subtitle" data-i18n="planSubtitle">tes programmes, tes exercices et ta nutrition</p>
+          </div>
+          <button type="button" class="btn btn-primary plan-create-btn" data-plan-create><span aria-hidden="true">+</span> <span data-i18n="planCreate">créer</span></button>
+        </div>
+        <div class="seg-tabs seg-tabs-3" role="tablist" aria-label="Mon plan" data-i18n-aria="planTitle">
+          <button type="button" role="tab" class="seg-tab" aria-selected="false" data-view="programs" data-i18n="programs">programmes</button>
+          <button type="button" role="tab" class="seg-tab" aria-selected="false" data-view="exercises" data-i18n="exercises">exercices</button>
+          <button type="button" role="tab" class="seg-tab active" aria-selected="true" data-view="nutrition" data-i18n="nutrition">nutrition</button>
+        </div>
+        <div id="nutrition-root"></div>
+      </section>
 
       <section id="view-potes" class="view"></section>
     </main>
@@ -485,7 +514,7 @@
       </button>
       <button class="nav-btn" data-view="programs">
         <img class="nav-icon" src="./assets/nav/programmes.webp" alt="" width="32" height="32" decoding="async">
-        <span data-i18n="navSessions">séances</span>
+        <span data-i18n="navPlan">plan</span>
       </button>
       <button class="nav-btn" data-view="progress">
         <img class="nav-icon" src="./assets/nav/exercices.webp" alt="" width="32" height="32" decoding="async">
@@ -495,9 +524,9 @@
         <img class="nav-icon" src="./assets/nav/potes.webp" alt="" width="32" height="32" decoding="async">
         <span data-i18n="potesMenu">potes</span>
       </button>
-      <button class="nav-btn" data-view="nutrition">
-        <img class="nav-icon" src="./assets/nav/nutrition.webp" alt="" width="32" height="32" decoding="async">
-        <span data-i18n="nutrition">nutrition</span>
+      <button id="nav-shop-btn" class="nav-btn" type="button">
+        <img class="nav-icon" src="./assets/nav/boutique.webp" alt="" width="32" height="32" decoding="async">
+        <span data-i18n="shopMenu">boutique</span>
       </button>
     </nav>
   </div>
@@ -662,7 +691,7 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=20261202d"></script>
+  <script type="module" src="./js/app.js?v=20261202e"></script>
   <div id="modal-manage-exercises" class="modal hidden">
     <div class="modal-card">
       <div class="modal-head">

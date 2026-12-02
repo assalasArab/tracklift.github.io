@@ -2,10 +2,35 @@
    Nouveautés : à l'ouverture de l'appli, une fenêtre annonce la mise à jour
    (une seule fois par mise à jour et par téléphone). La plus récente en tête.
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261202d";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261202d";
+import { i18n } from "./i18n.js?v=20261202e";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261202e";
 
 export const PATCHES = [
+  {
+    id: "2026-12-02c",
+    fr: {
+      title: "Mon plan et la Boutique",
+      items: [
+        "Dans la barre du bas, « Plan » regroupe tes programmes, tes exercices et ta nutrition, en trois onglets.",
+        "Un seul bouton « Créer » dans Mon plan : programme guidé ou vide, séance, exercice, programme nutrition, ou import depuis Notion et Excel.",
+        "Tes séances précédentes sont maintenant en bas de Mon plan.",
+        "La Boutique prend la place de Nutrition dans la barre du bas.",
+        "6 nouvelles coupes de cheveux dans Mon héros, onglet Apparence.",
+        "Le menu tient en 5 thèmes : Moi, Suivi, Programmes, Mes données et Réglages. Touche un thème pour voir ses options."
+      ]
+    },
+    en: {
+      title: "My plan and the Shop",
+      items: [
+        "In the bottom bar, “Plan” gathers your programs, exercises and nutrition in three tabs.",
+        "One “Create” button in My plan: guided or empty program, workout, exercise, nutrition plan, or import from Notion and Excel.",
+        "Your previous workouts are now at the bottom of My plan.",
+        "The Shop takes the place of Nutrition in the bottom bar.",
+        "6 new haircuts in My hero, Look tab.",
+        "The menu fits in 5 themes: Me, Tracking, Programs, My data and Settings. Tap a theme to see its options."
+      ]
+    }
+  },
   {
     id: "2026-12-02b",
     fr: {

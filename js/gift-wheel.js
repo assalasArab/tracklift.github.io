@@ -12,19 +12,19 @@
      wheel:<id>   { gift }    un tour joué et son gain (gift.ps compte dans js/flames.js)
      un achat payé avec un bon porte coupon: <id du tour>
    ═══════════════════════════════════════════════════════════ */
-import { firestore } from "./firebase-config.js?v=20261202d";
-import { DB } from "./db.js?v=20261202d";
-import { Shop } from "./shop.js?v=20261202d";
-import { Social } from "./social.js?v=20261202d";
-import { i18n } from "./i18n.js?v=20261202d";
-import { cosmeticById, lookTag } from "./cosmetics.js?v=20261202d";
-import { HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261202d";
-import { figureSvg, pieceUrl, thumbUrl } from "./avatar3.js?v=20261202d";
-import { rarityByKey } from "./rpg-art.js?v=20261202d";
-import { xpForLevel, MAX_LEVEL, STATS, findClass, pathTo } from "./rpg.js?v=20261202d";
-import { ownsLook, currentLook, wornGear, syncProfileAvatar } from "./avatar3-ui.js?v=20261202d";
-import { openHero } from "./hero.js?v=20261202d";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261202d";
+import { firestore } from "./firebase-config.js?v=20261202e";
+import { DB } from "./db.js?v=20261202e";
+import { Shop } from "./shop.js?v=20261202e";
+import { Social } from "./social.js?v=20261202e";
+import { i18n } from "./i18n.js?v=20261202e";
+import { COSMETICS, cosmeticById, lookTag } from "./cosmetics.js?v=20261202e";
+import { HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261202e";
+import { figureSvg, pieceUrl, thumbUrl } from "./avatar3.js?v=20261202e";
+import { rarityByKey } from "./rpg-art.js?v=20261202e";
+import { xpForLevel, MAX_LEVEL, STATS, findClass, pathTo } from "./rpg.js?v=20261202e";
+import { ownsLook, currentLook, wornGear, syncProfileAvatar } from "./avatar3-ui.js?v=20261202e";
+import { openHero } from "./hero.js?v=20261202e";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261202e";
 
 /* ─── Les saisons : chacune a sa roue (100 parts en tout, la taille d'une case = sa chance) ───
    Dates en heure du téléphone. Une saison terminée : ses costumes ne se gagnent plus,
@@ -179,7 +179,13 @@ const CODE_RE = /^[A-Z0-9-]{3,32}$/;
 const BUILT_IN = {
   TRACKLIFT10: { active: true, spins: 1 },
   // pesée du 29 novembre perdue à cause d'un bug : remise toute seule sur ce compte (autoGift), jusqu'à fin décembre
-  "FLAMME-STAIN": { active: true, spins: 1, fillFrom: "2026-11-29", fillTo: "2026-11-29", builtIn: true, who: "stain", until: new Date(2027, 0, 1).getTime() }
+  "FLAMME-STAIN": { active: true, spins: 1, fillFrom: "2026-11-29", fillTo: "2026-11-29", builtIn: true, who: "stain", until: new Date(2027, 0, 1).getTime() },
+  // compte effacé par le bug du 30 novembre : niveau 19 (les points de stats sont à placer soi-même, la réserve ne change pas)
+  // et tous les skins sauf le Bonnet du Héros et l'Épée de légende ; donné tout seul à l'ouverture (autoGift)
+  "HEROS-YAIKI": {
+    active: true, builtIn: true, who: "yaikiteiru", level: 19, until: new Date(2027, 0, 1).getTime(),
+    looks: COSMETICS.filter(c => (c.price > 0 || c.wheel) && !["bonnet-heros", "skin-lame-legende"].includes(c.id)).map(c => c.id)
+  }
 };
 let fails = [];
 /** Vérifie un code et donne ses tours ; renvoie { ok, spins } ou { ok: false, reason } */
@@ -207,10 +213,15 @@ export async function redeemCode(raw) {
   if (data.uid && data.uid !== DB.currentUserId) { fails.push(now); return { ok: false, reason: "unknown" }; }
   if (data.who && data.who !== Social.profile?.usernameLower) { fails.push(now); return { ok: false, reason: "unknown" }; }
   if (data.active === false || (data.until && now > data.until)) return { ok: false, reason: "expired" };
-  // réglage d'un compte (réservé à un seul compte : uid) : { level, balance } → niveau et réserve de points spé visés
-  const adjusting = !!data.uid && (data.level != null || data.balance != null);
-  const hero = heroGift(data);
-  const spins = (adjusting || hero) && !Number(data.spins) ? 0 : Math.max(1, Math.min(MAX_SPINS, Math.floor(Number(data.spins) || 1)));
+  // réglage d'un compte (réservé à un seul compte : uid, ou pseudo pour un code intégré) : { level, balance } → niveau et réserve de points spé visés
+  const locked = !!data.uid || (!!data.builtIn && !!data.who);
+  const adjusting = locked && (data.level != null || data.balance != null);
+  const hero = heroGift(data, locked);
+  // skins offertes (looks : identifiants de js/cosmetics.js), seulement celles qu'on n'a pas encore
+  const looks = locked && Array.isArray(data.looks)
+    ? [...new Set(data.looks.map(String))].filter(id => cosmeticById(id) && !DB.getPurchases().some(p => p.id === lookTag(id)))
+    : [];
+  const spins = (adjusting || hero || looks.length) && !Number(data.spins) ? 0 : Math.max(1, Math.min(MAX_SPINS, Math.floor(Number(data.spins) || 1)));
   if (!DB.getData() || DB.loadFailed) return { ok: false, reason: "save" };
   // geste commercial : les jours de pesée perdus sont remis d'abord (ils comptent dans le niveau réglé ensuite)
   const days = (data.uid || data.builtIn) && data.fillFrom && data.fillTo ? DB.fillMissingDays(String(data.fillFrom), String(data.fillTo)) : 0;
@@ -224,9 +235,10 @@ export async function redeemCode(raw) {
     adjust = { earned: earned - w.earned, spent: earned - balance - w.spent };
     target = { level: level || null, balance };
   }
-  if (!DB.addPurchase({ id: codeTag(code), price: 0, at: now, spins, ...(adjust ? { adjust } : {}) })) return { ok: false, reason: DB.getData() ? "used" : "save" };
+  const gifts = looks.map(id => ({ id: lookTag(id), price: 0, at: now, from: "gift" }));
+  if (!DB.addPurchases([...gifts, { id: codeTag(code), price: 0, at: now, spins, ...(adjust ? { adjust } : {}) }])) return { ok: false, reason: DB.getData() ? "used" : "save" };
   if (hero) DB.saveRpg({ ...(DB.getRpg() || {}), ...hero });
-  return { ok: true, spins, days, adjusted: target, hero: !!hero };
+  return { ok: true, spins, days, adjusted: target, hero: !!hero, looks: looks.length };
 }
 
 /** Cadeau réservé à un pseudo : donné tout seul à l'ouverture, une fois (renvoie { days, spins } ou null) */
@@ -243,8 +255,8 @@ export async function autoGift() {
 
 const POINTS_MAX = 5 * MAX_LEVEL;
 /** Héros rendu par un code réservé à un compte : stats (fce, agi, int, vol, vit) et classe (nom ou identifiant) */
-function heroGift(data) {
-  if (!data.uid) return null;
+function heroGift(data, locked = !!data.uid) {
+  if (!locked) return null;
   const out = {};
   if (STATS.some(s => Number(data[s]) >= 0 && data[s] != null)) out.alloc = Object.fromEntries(STATS.map(s => [s, Math.max(0, Math.min(POINTS_MAX, Math.floor(Number(data[s]) || 0)))]));
   const cls = findClass(data.classe);

@@ -1,60 +1,61 @@
-import { $, $all, formatDate, formatDuration, showToast, showLoading, openModal, closeModal, loadExerciseImage, applyImageFallback, illustrationHtml, uid } from "./utils.js?v=20261202d";
-import { DB, localDayKey } from "./db.js?v=20261202d";
-import { Auth } from "./auth.js?v=20261202d";
-import { i18n } from "./i18n.js?v=20261202d";
-import { EXERCISE_ALIASES } from "./exercise-aliases.js?v=20261202d";
-import { muscleName } from "./muscles.js?v=20261202d";
-import { openCustomExerciseForm } from "./custom-exercise.js?v=20261202d";
-import { getAllMuscleFocus, getAllMusclePortion, getAllContractionTypes, getExerciseById, getSimilarExercises } from "./exercises.js?v=20261202d";
-import { ExerciseDBAPI } from "./exercisedb-api.js?v=20261202d";
-import { buildWorkoutFromExercises, buildWorkoutFromRecentLog, completeCurrentSet, skipCurrentSet, skipCurrentExercise, replaceCurrentExercise, buildSessionLogFromWorkout, getCurrentBlock, getCurrentSet, isWorkoutComplete, findLatestExerciseLog, goToBlock, reopenBlock, updateSet, addDropSet, addDoneSet, addExercise, toggleSuperset, supersetPartner, sessionChanges, applyChanges } from "./workout.js?v=20261202d";
-import { openWorkoutMap, closeWorkoutMap, refreshWorkoutMap, isWorkoutMapOpen } from "./workout-map.js?v=20261202d";
-import { openLogEditor } from "./log-editor.js?v=20261202d";
-import { openIdeaBox } from "./idea-box.js?v=20261202d";
-import { Health } from "./health.js?v=20261202d";
-import { dailyBackup, openBackups } from "./backups.js?v=20261202d";
-import { maybeShowPatchNotes } from "./patch-notes.js?v=20261202d";
-import { renderWeightChart, weightPeriods } from "./charts.js?v=20261202d";
-import { mountNutrition, unmountNutrition } from "./nutrition.js?v=20261202d";
-import { openProgramWizard } from "./program-wizard.js?v=20261202d";
-import { muscleMapHtml, muscleChipsHtml, primaryMusclesLabel } from "./muscle-map.js?v=20261202d";
-import { bodyMapHtml, exerciseInZone, zoneName, zoneRank } from "./body-map.js?v=20261202d";
-import { openIntro } from "./onboarding.js?v=20261202d";
-import { openNotionImport, captureNotionRedirect } from "./notion-import.js?v=20261202d";
-import { computeStreak, STREAK_MILESTONES } from "./streak.js?v=20261202d";
-import { Social } from "./social.js?v=20261202d";
-import { mountPotes, unmountPotes, resetPotesView, bindPotes, editMyAvatar, setInvite, showPotesTab } from "./potes.js?v=20261202d";
-import { avatarSvg } from "./avatar.js?v=20261202d";
-import { Bridge, openSheet } from "./potes-ui.js?v=20261202d";
-import { mountBell, watchLive, renderHomeLine, bindHomeLine } from "./potes-notifs.js?v=20261202d";
-import { renderBilanLine, openBilan } from "./bilan.js?v=20261202d";
-import { renderPersoLine, announceLevel, currentLevel } from "./rpg-ui.js?v=20261202d";
-import { Groups } from "./group-sessions.js?v=20261202d";
-import { headHtml, syncProfileAvatar, migrateLook, restoreLook, heroSummary } from "./avatar3-ui.js?v=20261202d";
-import { openHero } from "./hero.js?v=20261202d";
-import { openWheel } from "./gift-wheel.js?v=20261202d";
-import { pushAllPerfs, publishMyPerfs } from "./potes-perfs.js?v=20261202d";
-import { openFriendPage, openMyProfileAsFriend } from "./potes-friend.js?v=20261202d";
-import { openSettings } from "./potes-settings.js?v=20261202d";
-import { openProgramShare, openProgramPreview, openProgramCompetition, openCommunity } from "./potes-programs.js?v=20261202d";
-import { SharedPrograms } from "./community.js?v=20261202d";
-import { applyTheme, onThemeChange } from "./theme.js?v=20261202d";
-import { Shop, openShop, formatMult } from "./shop.js?v=20261202d";
-import { nextTier as nextBonusTier } from "./flames.js?v=20261202d";
-import { buildSharedItems, findRecord, weekSessions, recordHistory, monthKey, programStats } from "./social-stats.js?v=20261202d";
-import { renderPlates, renderNote, Awake } from "./gym.js?v=20261202d";
-import { openLayer } from "./back.js?v=20261202d";
-import { renderAdventLine, openAdvent, adventOpen } from "./advent.js?v=20261202d";
-import { renderQuestLine, openQuests, setQuestGoal } from "./quests.js?v=20261202d";
-import { openTrophies, announceTrophies } from "./trophies.js?v=20261202d";
-import { renderTracking } from "./tracking.js?v=20261202d";
-import { mealChipsHtml, handleMealClick, mealList } from "./meals.js?v=20261202d";
-import { openShareCard } from "./share-card.js?v=20261202d";
-import { renderYearLine, openYear } from "./year.js?v=20261202d";
-import { autoGift } from "./gift-wheel.js?v=20261202d";
-import { Plans, renderPlanLine, openPlanning, nextItem, whoOf } from "./planning.js?v=20261202d";
-import { Duels } from "./duel.js?v=20261202d";
-import { parseSleep } from "./health-data.js?v=20261202d";
+import { $, $all, formatDate, formatDuration, showToast, showLoading, openModal, closeModal, loadExerciseImage, applyImageFallback, illustrationHtml, uid } from "./utils.js?v=20261202e";
+import { DB, localDayKey } from "./db.js?v=20261202e";
+import { Auth } from "./auth.js?v=20261202e";
+import { i18n } from "./i18n.js?v=20261202e";
+import { EXERCISE_ALIASES } from "./exercise-aliases.js?v=20261202e";
+import { muscleName } from "./muscles.js?v=20261202e";
+import { openCustomExerciseForm } from "./custom-exercise.js?v=20261202e";
+import { getAllMuscleFocus, getAllMusclePortion, getAllContractionTypes, getExerciseById, getSimilarExercises } from "./exercises.js?v=20261202e";
+import { ExerciseDBAPI } from "./exercisedb-api.js?v=20261202e";
+import { buildWorkoutFromExercises, buildWorkoutFromRecentLog, completeCurrentSet, skipCurrentSet, skipCurrentExercise, replaceCurrentExercise, buildSessionLogFromWorkout, getCurrentBlock, getCurrentSet, isWorkoutComplete, findLatestExerciseLog, goToBlock, reopenBlock, updateSet, addDropSet, addDoneSet, addExercise, toggleSuperset, supersetPartner, sessionChanges, applyChanges } from "./workout.js?v=20261202e";
+import { openWorkoutMap, closeWorkoutMap, refreshWorkoutMap, isWorkoutMapOpen } from "./workout-map.js?v=20261202e";
+import { openLogEditor } from "./log-editor.js?v=20261202e";
+import { openIdeaBox } from "./idea-box.js?v=20261202e";
+import { Health } from "./health.js?v=20261202e";
+import { dailyBackup, openBackups } from "./backups.js?v=20261202e";
+import { maybeShowPatchNotes } from "./patch-notes.js?v=20261202e";
+import { renderWeightChart, weightPeriods } from "./charts.js?v=20261202e";
+import { mountNutrition, unmountNutrition } from "./nutrition.js?v=20261202e";
+import { openProgramWizard } from "./program-wizard.js?v=20261202e";
+import { muscleMapHtml, muscleChipsHtml, primaryMusclesLabel } from "./muscle-map.js?v=20261202e";
+import { bodyMapHtml, exerciseInZone, zoneName, zoneRank } from "./body-map.js?v=20261202e";
+import { openIntro } from "./onboarding.js?v=20261202e";
+import { openNotionImport, captureNotionRedirect } from "./notion-import.js?v=20261202e";
+import { computeStreak, STREAK_MILESTONES } from "./streak.js?v=20261202e";
+import { Social } from "./social.js?v=20261202e";
+import { mountPotes, unmountPotes, resetPotesView, bindPotes, editMyAvatar, setInvite, showPotesTab } from "./potes.js?v=20261202e";
+import { avatarSvg } from "./avatar.js?v=20261202e";
+import { Bridge, openSheet } from "./potes-ui.js?v=20261202e";
+import { mountBell, watchLive, renderHomeLine, bindHomeLine } from "./potes-notifs.js?v=20261202e";
+import { renderBilanLine, openBilan } from "./bilan.js?v=20261202e";
+import { renderPersoLine, announceLevel, currentLevel } from "./rpg-ui.js?v=20261202e";
+import { Groups } from "./group-sessions.js?v=20261202e";
+import { headHtml, syncProfileAvatar, migrateLook, restoreLook, heroSummary } from "./avatar3-ui.js?v=20261202e";
+import { openHero } from "./hero.js?v=20261202e";
+import { openWheel } from "./gift-wheel.js?v=20261202e";
+import { pushAllPerfs, publishMyPerfs } from "./potes-perfs.js?v=20261202e";
+import { openFriendPage, openMyProfileAsFriend } from "./potes-friend.js?v=20261202e";
+import { openSettings } from "./potes-settings.js?v=20261202e";
+import { openProgramShare, openProgramPreview, openProgramCompetition, openCommunity } from "./potes-programs.js?v=20261202e";
+import { SharedPrograms } from "./community.js?v=20261202e";
+import { applyTheme, onThemeChange } from "./theme.js?v=20261202e";
+import { Shop, openShop, formatMult } from "./shop.js?v=20261202e";
+import { nextTier as nextBonusTier } from "./flames.js?v=20261202e";
+import { buildSharedItems, findRecord, weekSessions, recordHistory, monthKey, programStats } from "./social-stats.js?v=20261202e";
+import { renderPlates, renderNote, Awake } from "./gym.js?v=20261202e";
+import { openLayer } from "./back.js?v=20261202e";
+import { renderAdventLine, openAdvent, adventOpen } from "./advent.js?v=20261202e";
+import { renderQuestLine, openQuests, setQuestGoal } from "./quests.js?v=20261202e";
+import { openTrophies, announceTrophies } from "./trophies.js?v=20261202e";
+import { renderTracking } from "./tracking.js?v=20261202e";
+import { mealChipsHtml, handleMealClick, mealList } from "./meals.js?v=20261202e";
+import { openShareCard } from "./share-card.js?v=20261202e";
+import { renderYearLine, openYear } from "./year.js?v=20261202e";
+import { autoGift } from "./gift-wheel.js?v=20261202e";
+import { Plans, renderPlanLine, openPlanning, nextItem, whoOf } from "./planning.js?v=20261202e";
+import { Duels } from "./duel.js?v=20261202e";
+import { parseSleep } from "./health-data.js?v=20261202e";
+import { openCreate } from "./plan-create.js?v=20261202e";
 
 // Retour de la page d'autorisation Notion (#notion_auth=…) : lu avant tout, puis l'URL est nettoyée
 let notionReturn = captureNotionRedirect();
@@ -271,13 +272,17 @@ $("#email-signin-btn").addEventListener("click", handleEmailSignIn);
 
   $("#profile-btn").addEventListener("click", openProfileDrawer);
   $("#drawer-close-btn").addEventListener("click", closeProfileDrawer);
+  $("#drawer-back-btn").addEventListener("click", () => showDrawerPage("home"));
+  $all("#profile-drawer [data-drawer-go]").forEach(button => button.addEventListener("click", () => showDrawerPage(button.dataset.drawerGo)));
   $("#drawer-overlay").addEventListener("click", closeProfileDrawer);
   $("#drawer-logout-btn").addEventListener("click", () => { closeProfileDrawer(); handleLogout(); });
   $("#drawer-language-btn").addEventListener("click", () => openModal("modal-language"));
   $("#drawer-progress-btn").addEventListener("click", () => { closeProfileDrawer(); setView("progress"); });
   // partie Potes et avatar
   $("#drawer-potes-btn").addEventListener("click", () => { closeProfileDrawer(); setView("potes"); });
-  $("#drawer-shop-btn").addEventListener("click", () => { closeProfileDrawer(); openMyCharacterWindow("shop"); });
+  // la boutique est dans la barre du bas (elle s'ouvre par-dessus la page)
+  $("#nav-shop-btn").addEventListener("click", () => openMyCharacterWindow("shop"));
+  $all("[data-plan-create]").forEach(button => button.addEventListener("click", openCreateMenu));
   $("#drawer-morpho-btn").addEventListener("click", () => { closeProfileDrawer(); openMorphoScan(); });
   $("#drawer-idea-btn").addEventListener("click", () => { closeProfileDrawer(); if (state.user) openIdeaBox({ uid: state.user.id }); });
   $("#drawer-backups-btn").addEventListener("click", () => { closeProfileDrawer(); if (state.user) openBackups({ onDone: () => showToast(t("backupRestored")) }); });
@@ -311,7 +316,6 @@ $("#email-signin-btn").addEventListener("click", handleEmailSignIn);
   mountBell($("#bell-btn"));
   watchLive();
   bindHomeLine($("#potes-line"));
-  $("#community-btn").addEventListener("click", openCommunity);
   $("#programs-list").addEventListener("click", event => {
     if (event.target.closest("[data-groups-go]")) { event.stopPropagation(); goToGroups(); return; }
     const share = event.target.closest("[data-share-program]");
@@ -345,7 +349,6 @@ $("#email-signin-btn").addEventListener("click", handleEmailSignIn);
   $("#perf-card").addEventListener("click", event => {
     if (event.target.closest("[data-open-wizard]")) openWizard();
   });
-  $("#guided-program-btn").addEventListener("click", openWizard);
   $("#drawer-wizard-btn").addEventListener("click", () => { closeProfileDrawer(); openWizard(); });
   $("#drawer-notion-btn").addEventListener("click", () => { closeProfileDrawer(); openNotion(); });
   $("#drawer-intro-btn").addEventListener("click", () => { closeProfileDrawer(); openIntroFlow({ replay: true }); });
@@ -360,7 +363,7 @@ $("#email-signin-btn").addEventListener("click", handleEmailSignIn);
   $("#open-planning-btn").addEventListener("click", () => openPlanningSheet());
   $("#open-weight-btn").addEventListener("click", openWeightModal);
   $("#hero-start-btn").addEventListener("click", startHeroSession);
-  $("#recent-more-btn").addEventListener("click", () => { state.showAllSessions = !state.showAllSessions; renderHome(); });
+  $("#recent-more-btn").addEventListener("click", () => { state.showAllSessions = !state.showAllSessions; renderRecentSessions(); });
   $("#streak-pill").addEventListener("click", () => openMyCharacter());
   $("#streak-card").addEventListener("click", event => {
     if (event.target.closest("[data-streak-save]")) saveStreakWeight();
@@ -404,7 +407,6 @@ $("#email-signin-btn").addEventListener("click", handleEmailSignIn);
   $("#export-gmail-btn").addEventListener("click", () => { closeModal("modal-export"); exportAndSendGmail(); });
   $("#export-json-btn").addEventListener("click", () => { closeModal("modal-export"); exportData(); });
   $("#import-file-input").addEventListener("change", handleImportFile);
-  $("#create-program-btn").addEventListener("click", () => openModal("modal-create-program"));
   $("#save-program-btn").addEventListener("click", createProgram);
 
   const backProgramsButton = $("#back-programs-btn");
@@ -475,7 +477,6 @@ $("#email-signin-btn").addEventListener("click", handleEmailSignIn);
     const row = event.target.closest("[data-details-id]");
     if (row) showExerciseDetails(row.dataset.detailsId);
   });
-  $("#create-exercise-btn").addEventListener("click", () => openCustomExercise());
   $("#filter-type").addEventListener("change", renderExerciseList);
   $("#filter-muscle").addEventListener("change", () => {
     updatePortionFilter();
@@ -665,12 +666,42 @@ function refreshDrawerBadges() {
     button.querySelector(".drawer-new")?.classList.toggle("hidden", seen);
   });
   $("#drawer-advent-btn")?.classList.toggle("hidden", !adventOpen());
+  // un thème du menu dit « Nouveau » tant qu'une de ses nouveautés n'a pas été ouverte
+  $all("#profile-drawer [data-drawer-go]").forEach(button => {
+    const page = $(`#profile-drawer [data-drawer-page="${button.dataset.drawerGo}"]`);
+    const fresh = [...(page?.querySelectorAll("[data-new]") || [])].some(item => !item.classList.contains("hidden") && !item.querySelector(".drawer-new")?.classList.contains("hidden"));
+    button.querySelector(".drawer-new")?.classList.toggle("hidden", !fresh);
+  });
+}
+
+/* Menu : l'accueil montre les thèmes (Moi, Suivi, Programmes, Mes données, Réglages),
+   chaque thème ouvre sa page ; la flèche ou le geste retour ramène aux thèmes */
+let drawerPage = "home";
+function showDrawerPage(page = "home", { focus = true } = {}) {
+  const from = drawerPage;
+  drawerPage = page;
+  const home = page === "home";
+  $all("#profile-drawer [data-drawer-page]").forEach(node => node.classList.toggle("hidden", node.dataset.drawerPage !== page));
+  const title = $("#drawer-title");
+  title.dataset.i18n = home ? "profile" : $(`#profile-drawer [data-drawer-go="${page}"]`)?.dataset.title || "profile";
+  title.textContent = t(title.dataset.i18n);
+  $("#drawer-back-btn").classList.toggle("hidden", home);
+  $("#profile-drawer").scrollTop = 0;
+  if (!focus) return;
+  const target = home ? $(`#profile-drawer [data-drawer-go="${from}"]`) : $(`#profile-drawer [data-drawer-page="${page}"] .drawer-menu-item:not(.hidden)`);
+  target?.focus({ preventScroll: true });
+}
+function onDrawerBack() {
+  // dans une page : le retour ramène aux thèmes, le menu reste ouvert
+  if (drawerPage !== "home") { showDrawerPage("home"); drawerLayer = openLayer(onDrawerBack); return; }
+  closeProfileDrawer({ fromBack: true });
 }
 
 function openProfileDrawer() {
   refreshDrawerBadges();
+  showDrawerPage("home", { focus: false });
   drawerLayer?.done();
-  drawerLayer = openLayer(() => closeProfileDrawer({ fromBack: true }));
+  drawerLayer = openLayer(onDrawerBack);
   $("#profile-drawer").inert = false;
   $("#profile-drawer").removeAttribute("aria-hidden");
   $("#drawer-overlay").classList.remove("hidden");
@@ -952,7 +983,7 @@ function onRemoteData(kind) {
   const view = state.activeView;
   if (view === "home") renderHome();
   else renderStreak();
-  if (view === "programs") renderPrograms();
+  if (view === "programs") { renderPrograms(); renderRecentSessions(); }
   if (view === "program-detail") {
     const program = state.programs.find(item => item.id === state.currentProgramId);
     if (program) renderProgSessions(program);
@@ -997,14 +1028,15 @@ function setView(view) {
   window.scrollTo(0, 0);
 
   $all(".view").forEach(node => node.classList.remove("active"));
-  const navView = view === "exercises" || view === "program-detail" ? "programs" : view;
+  // Mon plan : Programmes, Exercices et Nutrition sont trois onglets du même bouton
+  const navView = view === "exercises" || view === "program-detail" || view === "nutrition" ? "programs" : view;
   $all(".nav-btn").forEach(node => node.classList.toggle("active", node.dataset.view === navView));
 
   const activeNode = document.getElementById(`view-${view}`);
   if (activeNode) activeNode.classList.add("active");
 
   if (view === "home") renderHome();
-  if (view === "programs") renderPrograms();
+  if (view === "programs") { renderPrograms(); renderRecentSessions(); }
   if (view === "exercises") renderExerciseList();
   if (view === "progress") renderProgress();
   if (view === "workout") renderWorkout();
@@ -1231,12 +1263,13 @@ function onSocialChange() {
     if (!result) return;
     state.weightLog = DB.getWeightLog();
     renderHome();
-    showToast(t("giftBackToast", { n: computeStreak(state.weightLog).current }));
+    renderMyAvatar();
+    if (result.adjusted?.level) showToast(t("giftHeroToast", { level: result.adjusted.level, n: result.looks || 0 }));
+    else showToast(t("giftBackToast", { n: computeStreak(state.weightLog).current }));
   }).catch(() => {});
   // séances de groupe : écoutées dès qu'on est dans la partie Potes (bonus notés même hors de la page)
   if (Social.loaded && Social.joined) { Groups.start(); Plans.start(); Duels.start(); } else if (Social.loaded) { Groups.stop(); Plans.stop(); Duels.stop(); }
   if (Social.loaded && !Social.error && Social.avatar && !DB.getProfile()?.shopGranted) Shop.grantWorn(Social.avatar);
-  $("#community-btn").classList.toggle("hidden", !Social.joined);
   if (state.activeView === "home") renderHomeLine($("#potes-line"));
   // perfs : si un pote a le droit de les voir, elles sont tenues à jour (rien n'est écrit sinon)
   if (Social.joined && Social.perfViewers.length) publishMyPerfs().catch(() => {});
@@ -1336,7 +1369,7 @@ function renderMyAvatar() {
 }
 
 function renderNutrition() {
-  mountNutrition($("#view-nutrition"), {
+  mountNutrition($("#nutrition-root"), {
     load: () => DB.getNutrition(),
     save: profile => DB.saveNutrition(profile),
     getLatestWeight: () => {
@@ -1595,6 +1628,30 @@ function openIntroFlow({ replay = false } = {}) {
 }
 
 /* Fenêtre du héros ; tab : "hero", "stats", "look" (apparence), "shop" (boutique) ou "path" (voie) */
+/* Mon plan : un seul bouton « Créer », qui mène vers programme, séance, exercice, nutrition, import */
+function openCreateMenu() {
+  openCreate({
+    programs: state.programs,
+    community: Social.joined,
+    act: {
+      wizard: () => openWizard(),
+      empty: () => openModal("modal-create-program"),
+      session: programId => { state.currentProgramId = programId; openModal("modal-add-prog-session"); },
+      exercise: () => openCustomExercise(),
+      community: () => openCommunity(),
+      nutrition: () => setView("nutrition"),
+      notion: () => openNotion(),
+      excel: () => {
+        const input = document.createElement("input");
+        input.type = "file";
+        input.accept = ".xlsx,.xls";
+        input.addEventListener("change", handleImportFile);
+        input.click();
+      }
+    }
+  });
+}
+
 function openMyCharacterWindow(tab = "hero") {
   openHero({ tab, onChange: () => { renderMyAvatar(); if (state.activeView === "home") renderHome(); } });
 }
@@ -1621,7 +1678,7 @@ function openWeeklyBilan() {
 /* Scan morpho : module chargé seulement quand on l'ouvre (il ne ralentit pas le démarrage) */
 async function openMorphoScan() {
   try {
-    const { openMorpho } = await import("./morpho.js?v=20261202d");
+    const { openMorpho } = await import("./morpho.js?v=20261202e");
     openMorpho({
       load: () => DB.getMorpho(),
       save: result => DB.saveMorpho(result),
@@ -1786,7 +1843,11 @@ function renderHome() {
   renderPersoLine($("#perso-line"), { onOpen: openMyCharacter });
   renderBilanLine($("#bilan-line"), { logs: state.sessionLogs, profile: state.profile, onOpen: openWeeklyBilan });
 
-  // 3 dernières séances, le reste derrière « voir tout »
+  renderRecentSessions();
+}
+
+/** Séances précédentes (en bas de Mon plan · Programmes) : 3 dernières, le reste derrière « voir tout » */
+function renderRecentSessions() {
   const recent = state.sessionLogs.slice(0, state.showAllSessions ? 20 : 3);
   const moreBtn = $("#recent-more-btn");
   moreBtn.classList.toggle("hidden", state.sessionLogs.length <= 3);
