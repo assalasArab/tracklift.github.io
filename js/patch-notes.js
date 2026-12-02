@@ -2,10 +2,39 @@
    Nouveautés : à l'ouverture de l'appli, une fenêtre annonce la mise à jour
    (une seule fois par mise à jour et par téléphone). La plus récente en tête.
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261202b";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261202b";
+import { i18n } from "./i18n.js?v=20261202c";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261202c";
 
 export const PATCHES = [
+  {
+    id: "2026-12-02b",
+    fr: {
+      title: "Plus simple à utiliser",
+      items: [
+        "La barre du bas change : Accueil, Séances (programmes et exercices), Progrès, Potes et Nutrition.",
+        "L'accueil est plus court : ta pesée, tes kcal et ta nuit tiennent dans une carte. Touche une case pour la remplir.",
+        "Une seule carte « À faire » regroupe ce qui t'attend : case de l'Avent, quête à récupérer, invitation, nouvelle classe…",
+        "La séance prévue aujourd'hui dans ton planning s'affiche en haut, prête à démarrer.",
+        "En séance : le poids et les disques remontent, « Passer » s'éloigne de « Série validée ». Garde le doigt sur + ou − pour aller plus vite, et le pas suit le matériel (haltères 2 kg, machine 5 kg).",
+        "Fin du repos : le téléphone vibre (sur Android) et « Série validée » s'allume.",
+        "Le geste retour ferme la fenêtre ouverte au lieu de quitter l'appli.",
+        "Le menu est rangé par thèmes, et les textes sont un peu plus grands."
+      ]
+    },
+    en: {
+      title: "Easier to use",
+      items: [
+        "The bottom bar changes: Home, Workouts (programs and exercises), Progress, Friends and Nutrition.",
+        "The home screen is shorter: your weigh-in, calories and night fit in one card. Tap a box to fill it in.",
+        "One “To do” card gathers what is waiting for you: Advent box, quest to collect, invitation, new class…",
+        "The workout planned today in your planner shows at the top, ready to start.",
+        "During a workout: the weight and plates move up, “Skip” moves away from “Set done”. Hold + or − to go faster, and the step follows the equipment (dumbbells 2 kg, machine 5 kg).",
+        "End of rest: the phone vibrates (on Android) and “Set done” lights up.",
+        "The back gesture closes the open window instead of leaving the app.",
+        "The menu is sorted by theme, and the text is a little bigger."
+      ]
+    }
+  },
   {
     id: "2026-12-02",
     fr: {

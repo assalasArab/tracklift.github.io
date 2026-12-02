@@ -4,12 +4,12 @@
    et +20 si les trois sont faites), jusqu'à la fin de la semaine suivante.
    Noté dans la liste des achats : quest:<lundi>:<quête> { gift: { kind: "quest", ps } }.
    ═══════════════════════════════════════════════════════════ */
-import { DB } from "./db.js?v=20261202b";
-import { i18n } from "./i18n.js?v=20261202b";
-import { localKey } from "./streak.js?v=20261202b";
-import { digest, mondayOf, weekKeys, recordsBetween, isSession } from "./history.js?v=20261202b";
-import { openSheet, sheetHead, esc } from "./potes-ui.js?v=20261202b";
-import { showToast } from "./utils.js?v=20261202b";
+import { DB } from "./db.js?v=20261202c";
+import { i18n } from "./i18n.js?v=20261202c";
+import { localKey } from "./streak.js?v=20261202c";
+import { digest, mondayOf, weekKeys, recordsBetween, isSession } from "./history.js?v=20261202c";
+import { openSheet, sheetHead, esc } from "./potes-ui.js?v=20261202c";
+import { showToast } from "./utils.js?v=20261202c";
 
 export const QUEST_PS = 20;
 const FIRST_WEEK = "2026-11-30";
@@ -84,6 +84,8 @@ export function renderQuestLine(el, { onOpen } = {}) {
   // pas encore de séance ni de pesée : rien à montrer
   if (DB.loadFailed || (!DB.getSessionLogs().length && !DB.getWeightLog().length)) { el.innerHTML = ""; el.classList.add("hidden"); return; }
   const t = T(), now = current(), ready = toClaim(now).length + toClaim(previous()).length;
+  // sur l'accueil seulement quand il y a quelque chose à récupérer (sinon : menu › Quêtes)
+  if (!ready) { el.innerHTML = ""; el.classList.add("hidden"); return; }
   const done = now.list[3].value;
   const sub = [done === 3 && !ready ? t.lineAll : fill(t.lineSub, { done }), ready ? fill(t.lineGet, { n: ready }) : ""].filter(Boolean).join(" · ");
   el.classList.remove("hidden");

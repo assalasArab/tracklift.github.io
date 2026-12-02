@@ -5,7 +5,8 @@
    répétitions déjà validés, on valide une série passée par erreur,
    ou on passe directement à cet exercice.
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261202b";
+import { i18n } from "./i18n.js?v=20261202c";
+import { openLayer } from "./back.js?v=20261202c";
 
 const t = (key, vars) => i18n.t(key, vars);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -35,6 +36,8 @@ export function openWorkoutMap(opts) {
   el.setAttribute("aria-labelledby", "wmap-title");
   opts.container.appendChild(el);
   map = { el, opts, open: new Set([workout.currentExerciseIndex]) };
+  // geste retour : ferme la vue d'ensemble
+  map.layer = openLayer(() => closeWorkoutMap({ fromBack: true }));
   document.body.classList.add("workout-map-open");
   bind();
   render();
@@ -51,10 +54,11 @@ export function openWorkoutMap(opts) {
 }
 
 /** silent : on quitte l'écran de séance, on range tout sans animation ni rappel */
-export function closeWorkoutMap({ silent = false } = {}) {
+export function closeWorkoutMap({ silent = false, fromBack = false } = {}) {
   if (!map) return;
-  const { el, opts } = map;
+  const { el, opts, layer } = map;
   map = null;
+  if (!fromBack) layer?.done();
   document.body.classList.remove("workout-map-open");
   const layout = opts.layout;
   if (silent) {

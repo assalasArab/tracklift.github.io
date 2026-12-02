@@ -1,4 +1,5 @@
-import { i18n } from "./i18n.js?v=20261202b";
+import { i18n } from "./i18n.js?v=20261202c";
+import { openLayer } from "./back.js?v=20261202c";
 
 export function uid() {
   return Math.random().toString(36).slice(2, 11) + Date.now().toString(36);
@@ -88,11 +89,15 @@ export function openModal(id) {
     card.setAttribute("aria-modal", "true");
   }
   modal.classList.remove("hidden");
+  if (!modal._layer) modal._layer = openLayer(() => closeModal(modal, { fromBack: true }));
 }
 
-export function closeModal(id) {
+export function closeModal(id, { fromBack = false } = {}) {
   const modal = typeof id === "string" ? document.getElementById(id) : id;
-  if (modal) modal.classList.add("hidden");
+  if (!modal) return;
+  modal.classList.add("hidden");
+  if (!fromBack) modal._layer?.done();
+  modal._layer = null;
 }
 
 // Illustrations RepDB (repdb.co) servies depuis assets/exercises :

@@ -6,12 +6,12 @@
      avent:2026:<jour>       { gift: { kind: "avent", ps } } (compté dans js/flames.js)
      spin:avent-2026-<jour>  { spins: 1 }                    (un tour de la Roue des cadeaux)
    ═══════════════════════════════════════════════════════════ */
-import { DB } from "./db.js?v=20261202b";
-import { i18n } from "./i18n.js?v=20261202b";
-import { localKey } from "./streak.js?v=20261202b";
-import { sessionDays } from "./flames.js?v=20261202b";
-import { openSheet, sheetHead, esc } from "./potes-ui.js?v=20261202b";
-import { showToast } from "./utils.js?v=20261202b";
+import { DB } from "./db.js?v=20261202c";
+import { i18n } from "./i18n.js?v=20261202c";
+import { localKey } from "./streak.js?v=20261202c";
+import { sessionDays } from "./flames.js?v=20261202c";
+import { openSheet, sheetHead, esc } from "./potes-ui.js?v=20261202c";
+import { showToast } from "./utils.js?v=20261202c";
 
 const YEAR = 2026;
 const FIRST = new Date(YEAR, 11, 1).getTime();
@@ -86,7 +86,7 @@ export function renderAdventLine(el, { onOpen } = {}) {
   if (!el) return;
   const s = adventState();
   const done = s.opened.length === 24;
-  if (!adventOpen() || DB.loadFailed || done) { el.innerHTML = ""; el.classList.add("hidden"); return; }
+  if (!adventOpen() || DB.loadFailed || done || !s.waiting.length) { el.innerHTML = ""; el.classList.add("hidden"); return; }
   const t = T(), n = s.waiting.length;
   const sub = !n ? (s.today < 24 ? t.lineTomorrow : fill(t.lineEnd, { n: s.opened.length })) : s.earned ? fill(n === 1 ? t.lineOpen : t.lineOpens, { n }) : t.lineNeed;
   el.classList.remove("hidden");

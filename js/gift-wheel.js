@@ -12,19 +12,19 @@
      wheel:<id>   { gift }    un tour joué et son gain (gift.ps compte dans js/flames.js)
      un achat payé avec un bon porte coupon: <id du tour>
    ═══════════════════════════════════════════════════════════ */
-import { firestore } from "./firebase-config.js?v=20261202b";
-import { DB } from "./db.js?v=20261202b";
-import { Shop } from "./shop.js?v=20261202b";
-import { Social } from "./social.js?v=20261202b";
-import { i18n } from "./i18n.js?v=20261202b";
-import { cosmeticById, lookTag } from "./cosmetics.js?v=20261202b";
-import { HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261202b";
-import { figureSvg, pieceUrl, thumbUrl } from "./avatar3.js?v=20261202b";
-import { rarityByKey } from "./rpg-art.js?v=20261202b";
-import { xpForLevel, MAX_LEVEL, STATS, findClass, pathTo } from "./rpg.js?v=20261202b";
-import { ownsLook, currentLook, wornGear, syncProfileAvatar } from "./avatar3-ui.js?v=20261202b";
-import { openHero } from "./hero.js?v=20261202b";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261202b";
+import { firestore } from "./firebase-config.js?v=20261202c";
+import { DB } from "./db.js?v=20261202c";
+import { Shop } from "./shop.js?v=20261202c";
+import { Social } from "./social.js?v=20261202c";
+import { i18n } from "./i18n.js?v=20261202c";
+import { cosmeticById, lookTag } from "./cosmetics.js?v=20261202c";
+import { HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261202c";
+import { figureSvg, pieceUrl, thumbUrl } from "./avatar3.js?v=20261202c";
+import { rarityByKey } from "./rpg-art.js?v=20261202c";
+import { xpForLevel, MAX_LEVEL, STATS, findClass, pathTo } from "./rpg.js?v=20261202c";
+import { ownsLook, currentLook, wornGear, syncProfileAvatar } from "./avatar3-ui.js?v=20261202c";
+import { openHero } from "./hero.js?v=20261202c";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261202c";
 
 /* ─── Les saisons : chacune a sa roue (100 parts en tout, la taille d'une case = sa chance) ───
    Dates en heure du téléphone. Une saison terminée : ses costumes ne se gagnent plus,

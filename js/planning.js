@@ -9,14 +9,14 @@
    Remplace les séances de groupe (js/group-sessions.js : les anciennes restent visibles jusqu'à leur fin).
    Le calendrier montre aussi les séances faites. « Ajouter à mon agenda » : un fichier .ics, le téléphone fait le rappel.
    ═══════════════════════════════════════════════════════════ */
-import { firestore } from "./firebase-config.js?v=20261202b";
-import { DB, localDayKey } from "./db.js?v=20261202b";
-import { Social } from "./social.js?v=20261202b";
-import { i18n } from "./i18n.js?v=20261202b";
-import { uid as newId, showToast } from "./utils.js?v=20261202b";
-import { Groups } from "./group-sessions.js?v=20261202b";
-import { isSession } from "./history.js?v=20261202b";
-import { openSheet, sheetHead, confirmSheet, esc, personAvatar, nameOf, Bridge } from "./potes-ui.js?v=20261202b";
+import { firestore } from "./firebase-config.js?v=20261202c";
+import { DB, localDayKey } from "./db.js?v=20261202c";
+import { Social } from "./social.js?v=20261202c";
+import { i18n } from "./i18n.js?v=20261202c";
+import { uid as newId, showToast } from "./utils.js?v=20261202c";
+import { Groups } from "./group-sessions.js?v=20261202c";
+import { isSession } from "./history.js?v=20261202c";
+import { openSheet, sheetHead, confirmSheet, esc, personAvatar, nameOf, Bridge } from "./potes-ui.js?v=20261202c";
 
 export const PLAN_BONUS = 15;
 const MAX_OTHERS = 3, MAX_INVITES = 5, KEEP_DAYS = 14;
@@ -216,11 +216,16 @@ function withNames(item) {
   const names = (item.raw.members || []).filter(u => u !== Social.uid && item.raw.answers?.[u] !== "no").map(u => nameOf(profileOf(u))).slice(0, 2);
   return names.length ? fill(T().lineWith, { names: names.join(", ") }) : "";
 }
+/** « avec Said, Inès » pour une séance avec des potes */
+export const whoOf = item => withNames(item);
+
 export function renderPlanLine(el, { onOpen } = {}) {
   if (!el) return;
   if (DB.loadFailed) { el.innerHTML = ""; el.classList.add("hidden"); return; }
-  const t = T(), item = nextItem(), invites = Plans.pending().length;
-  const sub = [item ? fill(t.lineNext, { when: dayName(item.day), time: item.time, title: item.title }) + withNames(item) : t.lineEmpty, invites ? fill(invites > 1 ? t.lineInvitesMany : t.lineInvites, { n: invites }) : ""].filter(Boolean).join(" · ");
+  const t = T(), pending = Plans.pending(), invites = pending.length;
+  if (!invites) { el.innerHTML = ""; el.classList.add("hidden"); return; }
+  const first = pending.sort((a, b) => a.day.localeCompare(b.day) || a.time.localeCompare(b.time))[0];
+  const sub = fill(t.newInvite, { name: nameOf(profileOf(first.owner)), title: first.title, when: dayName(first.day).toLowerCase(), time: first.time }) + (invites > 1 ? ` · ${fill(t.lineInvitesMany, { n: invites })}` : "");
   el.classList.remove("hidden");
   el.innerHTML = `<button type="button" class="pl-main" data-pn-open>${CAL}<span class="pl-text"><b>${esc(t.line)}</b><br><span class="bl-sub">${esc(sub)}</span></span>
     ${invites ? `<span class="line-dot" aria-hidden="true"></span>` : ""}<svg class="pl-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`;

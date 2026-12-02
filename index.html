@@ -19,7 +19,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-  <link rel="stylesheet" href="./styles.css?v=20261202b">
+  <link rel="stylesheet" href="./styles.css?v=20261202c">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -115,28 +115,38 @@
         <div id="drawer-email" class="drawer-email"></div>
         <div id="drawer-since" class="drawer-since"></div>
       </div>
-      <nav class="drawer-menu">
-        <button id="drawer-progress-btn" class="drawer-menu-item" data-i18n="progress">progression</button>
-        <button id="drawer-potes-btn" class="drawer-menu-item"><span data-i18n="potesMenu">potes</span><span class="drawer-new" data-i18n="potesNew">nouveau</span></button>
-        <button id="drawer-shop-btn" class="drawer-menu-item"><span data-i18n="shopMenu">Boutique</span><span class="drawer-new" data-i18n="potesNew">nouveau</span></button>
-        <button id="drawer-perso-btn" class="drawer-menu-item"><span data-i18n="persoMenu">Mon héros</span><span class="drawer-new" data-i18n="potesNew">nouveau</span></button>
-        <button id="drawer-planning-btn" class="drawer-menu-item"><span data-i18n="planningMenu">Planning</span><span class="drawer-new" data-i18n="potesNew">nouveau</span></button>
-        <button id="drawer-trophies-btn" class="drawer-menu-item"><span data-i18n="trophiesMenu">Trophées</span><span class="drawer-new" data-i18n="potesNew">nouveau</span></button>
-        <button id="drawer-health-btn" class="drawer-menu-item"><span data-i18n="healthMenu">Santé et applis</span><span class="drawer-new" data-i18n="potesNew">nouveau</span></button>
-        <button id="drawer-idea-btn" class="drawer-menu-item"><span data-i18n="ideaMenu">Boîte à idées</span><span class="drawer-new" data-i18n="potesNew">nouveau</span></button>
-        <button id="drawer-code-btn" class="drawer-menu-item"><span data-i18n="codeMenu">Code cadeau</span><span class="drawer-new" data-i18n="potesNew">nouveau</span></button>
-        <button id="drawer-bilan-btn" class="drawer-menu-item"><span data-i18n="bilanMenu">Bilan de la semaine</span><span class="drawer-new" data-i18n="potesNew">nouveau</span></button>
-        <button id="drawer-morpho-btn" class="drawer-menu-item"><span data-i18n="morphoMenu">Scan morpho</span><span class="drawer-new" data-i18n="potesNew">nouveau</span></button>
-        <button id="drawer-about-btn" class="drawer-menu-item" data-i18n="about">a propos</button>
+      <h3 class="drawer-group-title" data-i18n="drawerMe">Moi</h3>
+      <nav class="drawer-menu" aria-label="Moi">
+        <button id="drawer-perso-btn" class="drawer-menu-item"><span data-i18n="persoMenu">Mon héros</span></button>
+        <button id="drawer-trophies-btn" class="drawer-menu-item" data-new="trophies"><span data-i18n="trophiesMenu">Trophées</span><span class="drawer-new" data-i18n="potesNew">nouveau</span></button>
+        <button id="drawer-quests-btn" class="drawer-menu-item" data-new="quests"><span data-i18n="questsMenu">Quêtes de la semaine</span><span class="drawer-new" data-i18n="potesNew">nouveau</span></button>
+        <button id="drawer-advent-btn" class="drawer-menu-item" data-new="advent"><span data-i18n="adventMenu">Calendrier de l'Avent</span><span class="drawer-new" data-i18n="potesNew">nouveau</span></button>
+        <button id="drawer-shop-btn" class="drawer-menu-item"><span data-i18n="shopMenu">Boutique</span></button>
+        <button id="drawer-code-btn" class="drawer-menu-item"><span data-i18n="codeMenu">Code cadeau</span></button>
+      </nav>
+      <h3 class="drawer-group-title" data-i18n="drawerTrack">Suivi</h3>
+      <nav class="drawer-menu" aria-label="Suivi">
+        <button id="drawer-planning-btn" class="drawer-menu-item" data-new="planning"><span data-i18n="planningMenu">Planning</span><span class="drawer-new" data-i18n="potesNew">nouveau</span></button>
+        <button id="drawer-bilan-btn" class="drawer-menu-item"><span data-i18n="bilanMenu">Bilan de la semaine</span></button>
+        <button id="drawer-health-btn" class="drawer-menu-item"><span data-i18n="healthMenu">Santé et applis</span></button>
+        <button id="drawer-morpho-btn" class="drawer-menu-item"><span data-i18n="morphoMenu">Scan morpho</span></button>
+      </nav>
+      <h3 class="drawer-group-title" data-i18n="drawerPrograms">Programmes</h3>
+      <nav class="drawer-menu" aria-label="Programmes">
         <button id="drawer-wizard-btn" class="drawer-menu-item" data-i18n="wizardMenu">créer mon programme</button>
         <button id="drawer-notion-btn" class="drawer-menu-item" data-i18n="notionMenu">importer depuis Notion</button>
-        <button id="drawer-intro-btn" class="drawer-menu-item" data-i18n="introMenu">revoir la présentation</button>
-        <button id="drawer-backups-btn" class="drawer-menu-item"><span data-i18n="backupsMenu">Mes sauvegardes</span><span class="drawer-new" data-i18n="potesNew">nouveau</span></button>
-        <button id="open-export-btn" class="drawer-menu-item" data-i18n="exportMenu">exporter mes données</button>
         <label id="import-label" class="drawer-menu-item drawer-menu-file">
           <span data-i18n="importMenu">importer un fichier Excel</span>
           <input id="import-file-input" type="file" accept=".xlsx,.xls" hidden>
         </label>
+      </nav>
+      <h3 class="drawer-group-title" data-i18n="drawerData">Mes données</h3>
+      <nav class="drawer-menu" aria-label="Mes données">
+        <button id="drawer-backups-btn" class="drawer-menu-item"><span data-i18n="backupsMenu">Mes sauvegardes</span></button>
+        <button id="open-export-btn" class="drawer-menu-item" data-i18n="exportMenu">exporter mes données</button>
+      </nav>
+      <h3 class="drawer-group-title" data-i18n="drawerSettings">Réglages</h3>
+      <nav class="drawer-menu" aria-label="Réglages">
         <button id="drawer-language-btn" class="drawer-menu-item" data-i18n="language">langue</button>
         <div class="drawer-menu-item drawer-theme" role="group" aria-labelledby="theme-label">
           <span id="theme-label" data-i18n="themeLabel">Mode nuit</span>
@@ -146,9 +156,14 @@
             <button type="button" data-theme-set="dark" data-i18n="themeDark">Sombre</button>
           </span>
         </div>
+        <button id="drawer-intro-btn" class="drawer-menu-item" data-i18n="introMenu">revoir la présentation</button>
+        <button id="drawer-idea-btn" class="drawer-menu-item"><span data-i18n="ideaMenu">Boîte à idées</span></button>
+        <button id="drawer-about-btn" class="drawer-menu-item" data-i18n="about">a propos</button>
         <button id="drawer-exercisedb-btn" class="drawer-menu-item hidden" data-i18n="exercisedbTitle">ExerciseDB (GIFs)</button>
         <button id="drawer-logout-btn" class="drawer-menu-item drawer-menu-danger" data-i18n="disconnect">deconnexion</button>
       </nav>
+      <button id="drawer-progress-btn" class="hidden" type="button" tabindex="-1" aria-hidden="true"></button>
+      <button id="drawer-potes-btn" class="hidden" type="button" tabindex="-1" aria-hidden="true"></button>
       <div id="drawer-exercisedb-section" class="drawer-exercisedb-section hidden">
         <div class="exercisedb-config">
           <label class="meta-label" for="exercisedb-api-key" data-i18n="exercisedbApiKeyLabel">RapidAPI Key</label>
@@ -194,27 +209,23 @@
           </div>
           <div class="hero-actions">
             <button id="hero-start-btn" class="btn btn-primary" data-i18n="startWorkout">démarrer</button>
-            <button id="open-launcher-btn" class="hero-other" data-i18n="otherSession">autre séance</button>
+            <span class="hero-links"><button id="open-launcher-btn" class="hero-other" data-i18n="otherSession">autre séance</button>
+            <button id="open-planning-btn" class="hero-other" data-i18n="planningMenu">Planning</button></span>
           </div>
         </div>
 
         <div id="streak-card" class="card streak-card mb-12"></div>
 
-        <div id="plan-line" class="card potes-line mb-12 hidden"></div>
-
-        <div id="year-line" class="card potes-line mb-12 hidden"></div>
-
-        <div id="advent-line" class="card potes-line mb-12 hidden"></div>
-
-        <div id="quest-line" class="card potes-line mb-12 hidden"></div>
-
-        <div id="perso-line" class="card potes-line perso-line mb-12 hidden"></div>
-
-        <div id="bilan-line" class="card potes-line bilan-line mb-12 hidden"></div>
-
-        <div id="potes-line" class="card potes-line mb-12 hidden"></div>
-
-        <div id="perf-card" class="card perf-card mb-12"></div>
+        <section id="todo-card" class="card todo-card mb-12 hidden" aria-labelledby="todo-title">
+          <h2 id="todo-title" class="todo-title" data-i18n="todoTitle">À faire</h2>
+          <div id="plan-line" class="potes-line todo-row hidden"></div>
+          <div id="year-line" class="potes-line todo-row hidden"></div>
+          <div id="advent-line" class="potes-line todo-row hidden"></div>
+          <div id="quest-line" class="potes-line todo-row hidden"></div>
+          <div id="perso-line" class="potes-line perso-line todo-row hidden"></div>
+          <div id="bilan-line" class="potes-line bilan-line todo-row hidden"></div>
+          <div id="potes-line" class="potes-line todo-row hidden"></div>
+        </section>
 
         <div class="section-row">
           <h2 class="section-title" data-i18n="previousSessions">séances précédentes</h2>
@@ -228,6 +239,10 @@
         <div class="page-head">
           <h1 class="page-title" data-i18n="programs">programmes</h1>
           <p class="page-subtitle" data-i18n="organizeWorkouts">organise tes entrainements</p>
+        </div>
+        <div class="seg-tabs" role="tablist" aria-label="Séances">
+          <button type="button" role="tab" class="seg-tab active" aria-selected="true" data-view="programs" data-i18n="programs">programmes</button>
+          <button type="button" role="tab" class="seg-tab" aria-selected="false" data-view="exercises" data-i18n="exercises">exercices</button>
         </div>
         <div class="section-actions mb-12">
           <button id="guided-program-btn" class="btn btn-primary btn-sm" data-i18n="wizardMenu">créer mon programme</button>
@@ -253,6 +268,10 @@
         <div class="page-head">
           <h1 class="page-title" data-i18n="exercises">exercices</h1>
           <p class="page-subtitle" data-i18n="exerciseDatabaseSubtitle">base classee par type et muscle focus</p>
+        </div>
+        <div class="seg-tabs" role="tablist" aria-label="Séances">
+          <button type="button" role="tab" class="seg-tab" aria-selected="false" data-view="programs" data-i18n="programs">programmes</button>
+          <button type="button" role="tab" class="seg-tab active" aria-selected="true" data-view="exercises" data-i18n="exercises">exercices</button>
         </div>
         <div class="section-actions mb-12">
           <button id="create-exercise-btn" class="btn btn-primary btn-sm" type="button">+ <span data-i18n="customCreate">créer un exercice</span></button>
@@ -319,9 +338,11 @@
               <h1 class="page-title" data-i18n="progress">progression</h1>
               <p class="page-subtitle" data-i18n="progressionSubtitle">tes courbes d'evolution</p>
             </div>
-            <button id="progress-back-btn" class="btn btn-ghost btn-sm" data-i18n="backButton">← retour</button>
+            <button id="progress-back-btn" class="hidden" type="button" tabindex="-1" aria-hidden="true"></button>
           </div>
         </div>
+
+        <div id="perf-card" class="card perf-card mb-12"></div>
 
         <div id="goals-card" class="card mb-12"></div>
 
@@ -395,20 +416,11 @@
             <button id="add-drop-btn" type="button" class="hero-other add-drop-btn hidden" data-i18n="dropAddAfter">+ série secondaire après celle-ci</button>
             <p id="guided-exercise-tip" class="guided-exercise-tip"></p>
 
-            <div class="guided-meta-row">
-              <div class="meta-box">
-                <div class="meta-label" data-i18n="set">série</div>
-                <div id="guided-set-progress" class="meta-value">1 sur 4</div>
-              </div>
-              <div class="meta-box">
-                <div class="meta-label" data-i18n="rest">repos</div>
-                <div id="rest-time-value" class="meta-value">90s</div>
-              </div>
-              <div class="meta-box">
-                <div id="guided-target-label" class="meta-label" data-i18n="targetReps">objectif reps</div>
-                <div id="guided-target-reps" class="meta-value">10</div>
-              </div>
-            </div>
+            <p class="guided-meta-line">
+              <span><span data-i18n="set">série</span> <b id="guided-set-progress">1 sur 4</b></span>
+              <span><span data-i18n="rest">repos</span> <b id="rest-time-value">90s</b></span>
+              <span><span id="guided-target-label" data-i18n="targetReps">objectif reps</span> <b id="guided-target-reps">10</b></span>
+            </p>
 
             <div class="guided-inputs">
               <div class="stepper-field">
@@ -434,6 +446,7 @@
             <div class="guided-actions secondary-actions">
               <button id="similar-btn" class="btn btn-surface btn-grow" data-i18n="similarExercises">exos similaires</button>
               <button id="details-btn" class="btn btn-surface btn-grow" data-i18n="knowMore">en savoir plus</button>
+              <button id="skip-open-btn" class="btn btn-surface btn-grow" data-i18n="skip">passer</button>
             </div>
           </div>
         </div>
@@ -453,7 +466,6 @@
             <button id="rest-drop-btn" class="btn btn-surface btn-sm rest-drop hidden" data-i18n="dropAdd">+ série secondaire</button>
           </div>
           <div class="guided-actions">
-            <button id="skip-open-btn" class="btn btn-surface" data-i18n="skip">passer</button>
             <button id="next-btn" class="btn btn-primary btn-grow" data-i18n="next">série validée</button>
           </div>
         </div>
@@ -466,18 +478,22 @@
 
     <div id="nx-mobar" class="nx-mobar"><span>Cible</span><b id="nx-moKcal">0</b><span id="nx-moMacros"></span></div>
 
-    <nav class="bottom-nav">
+    <nav class="bottom-nav bottom-nav-5">
       <button class="nav-btn active" data-view="home">
         <img class="nav-icon" src="./assets/nav/home.webp" alt="" width="32" height="32" decoding="async">
         <span data-i18n="home">accueil</span>
       </button>
       <button class="nav-btn" data-view="programs">
         <img class="nav-icon" src="./assets/nav/programmes.webp" alt="" width="32" height="32" decoding="async">
-        <span data-i18n="programs">programmes</span>
+        <span data-i18n="navSessions">séances</span>
       </button>
-      <button class="nav-btn" data-view="exercises">
+      <button class="nav-btn" data-view="progress">
         <img class="nav-icon" src="./assets/nav/exercices.webp" alt="" width="32" height="32" decoding="async">
-        <span data-i18n="exercises">exercices</span>
+        <span data-i18n="navProgress">progrès</span>
+      </button>
+      <button class="nav-btn" data-view="potes">
+        <img class="nav-icon" src="./assets/nav/potes.webp" alt="" width="32" height="32" decoding="async">
+        <span data-i18n="potesMenu">potes</span>
       </button>
       <button class="nav-btn" data-view="nutrition">
         <img class="nav-icon" src="./assets/nav/nutrition.webp" alt="" width="32" height="32" decoding="async">
@@ -646,7 +662,7 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=20261202b"></script>
+  <script type="module" src="./js/app.js?v=20261202c"></script>
   <div id="modal-manage-exercises" class="modal hidden">
     <div class="modal-card">
       <div class="modal-head">

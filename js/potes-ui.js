@@ -2,9 +2,10 @@
    Partie Potes : outils d'écran partagés (feuilles plein écran,
    confirmation, dates relatives) et pont vers les données de l'appli.
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261202b";
-import { escapeHtml } from "./utils.js?v=20261202b";
-import { avatarSvg } from "./avatar.js?v=20261202b";
+import { i18n } from "./i18n.js?v=20261202c";
+import { escapeHtml } from "./utils.js?v=20261202c";
+import { avatarSvg } from "./avatar.js?v=20261202c";
+import { openLayer } from "./back.js?v=20261202c";
 
 export const t = (key, vars) => i18n.t(key, vars);
 /** singulier / pluriel : clé « …One » pour 1 (et 0 en français) */
@@ -25,7 +26,9 @@ export const Bridge = {};
 /** Feuille plein écran (ou petite carte en bas avec small: true). Échap ferme ; le focus revient au bouton d'origine.
     beforeClose() peut renvoyer false pour retenir la fermeture (changements pas enregistrés) ; close(true) force. */
 export function openSheet({ labelledBy = "tl-sheet-title", small = false, onClose, beforeClose } = {}) {
-  document.querySelector(".tl-sheet")?.remove();
+  const previous = document.querySelector(".tl-sheet");
+  const reuse = previous?._layer || null;
+  previous?.remove();
   const opener = document.activeElement;
   const sheet = document.createElement("div");
   sheet.className = `tl-sheet${small ? " tl-sheet-small" : ""}`;
@@ -35,10 +38,17 @@ export function openSheet({ labelledBy = "tl-sheet-title", small = false, onClos
   document.body.appendChild(sheet);
   document.documentElement.classList.add("ob-open");
   const onKey = event => { if (event.key === "Escape") close(); };
-  function close(force = false) {
+  // geste retour : la feuille remplacée laisse sa place dans l'historique à la nouvelle
+  let layer = reuse?.take(() => close(false, true)) || openLayer(() => close(false, true));
+  sheet._layer = layer;
+  function close(force = false, fromBack = false) {
     if (!sheet.isConnected) return;
-    if (!force && beforeClose && beforeClose() === false) return;
+    if (!force && beforeClose && beforeClose() === false) {
+      if (fromBack) { layer = openLayer(() => close(false, true)); sheet._layer = layer; }
+      return;
+    }
     sheet.remove();
+    if (!fromBack) layer.done();
     document.documentElement.classList.remove("ob-open");
     document.removeEventListener("keydown", onKey);
     onClose?.();
