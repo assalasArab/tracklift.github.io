@@ -3,10 +3,10 @@
    profile.meals { <id>: { name, kcal, at, gone } }. Aucun conseil : c'est toi qui tapes les chiffres.
    Cachés quand les kcal du jour viennent toutes seules de Santé (ils se compteraient deux fois).
    ═══════════════════════════════════════════════════════════ */
-import { DB } from "./db.js?v=20261202a";
-import { i18n } from "./i18n.js?v=20261202a";
-import { uid, showToast } from "./utils.js?v=20261202a";
-import { openSheet, sheetHead, esc } from "./potes-ui.js?v=20261202a";
+import { DB } from "./db.js?v=20261202b";
+import { i18n } from "./i18n.js?v=20261202b";
+import { uid, showToast } from "./utils.js?v=20261202b";
+import { openSheet, sheetHead, esc } from "./potes-ui.js?v=20261202b";
 
 const TEXT = {
   fr: { add: "Repas favori", edit: "Modifier mes repas", title: "Mes repas favoris", step: "Un appui ajoute les kcal à ta journée", none: "Pas encore de repas. Ajoute ceux que tu manges souvent.", name: "Nom", namePh: "Petit-déj", kcal: "Kcal", save: "Ajouter", remove: "Retirer", added: "{name} : +{kcal} kcal", undo: "Annuler", bad: "Un nom et des kcal entre 1 et 5 000.", max: "12 repas au maximum." },

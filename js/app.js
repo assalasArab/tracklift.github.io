@@ -1,64 +1,70 @@
-import { $, $all, formatDate, formatDuration, showToast, showLoading, openModal, closeModal, loadExerciseImage, applyImageFallback, illustrationHtml, uid } from "./utils.js?v=20261202a";
-import { DB, localDayKey } from "./db.js?v=20261202a";
-import { Auth } from "./auth.js?v=20261202a";
-import { i18n } from "./i18n.js?v=20261202a";
-import { EXERCISE_ALIASES } from "./exercise-aliases.js?v=20261202a";
-import { muscleName } from "./muscles.js?v=20261202a";
-import { openCustomExerciseForm } from "./custom-exercise.js?v=20261202a";
-import { getAllMuscleFocus, getAllMusclePortion, getAllContractionTypes, getExerciseById, getSimilarExercises } from "./exercises.js?v=20261202a";
-import { ExerciseDBAPI } from "./exercisedb-api.js?v=20261202a";
-import { buildWorkoutFromExercises, buildWorkoutFromRecentLog, completeCurrentSet, skipCurrentSet, skipCurrentExercise, replaceCurrentExercise, buildSessionLogFromWorkout, getCurrentBlock, getCurrentSet, isWorkoutComplete, findLatestExerciseLog, goToBlock, reopenBlock, updateSet, addDropSet, addDoneSet, addExercise, toggleSuperset, supersetPartner, sessionChanges, applyChanges } from "./workout.js?v=20261202a";
-import { openWorkoutMap, closeWorkoutMap, refreshWorkoutMap, isWorkoutMapOpen } from "./workout-map.js?v=20261202a";
-import { openLogEditor } from "./log-editor.js?v=20261202a";
-import { openIdeaBox } from "./idea-box.js?v=20261202a";
-import { Health } from "./health.js?v=20261202a";
-import { dailyBackup, openBackups } from "./backups.js?v=20261202a";
-import { maybeShowPatchNotes } from "./patch-notes.js?v=20261202a";
-import { renderWeightChart, weightPeriods } from "./charts.js?v=20261202a";
-import { mountNutrition, unmountNutrition } from "./nutrition.js?v=20261202a";
-import { openProgramWizard } from "./program-wizard.js?v=20261202a";
-import { muscleMapHtml, muscleChipsHtml, primaryMusclesLabel } from "./muscle-map.js?v=20261202a";
-import { bodyMapHtml, exerciseInZone, zoneName, zoneRank } from "./body-map.js?v=20261202a";
-import { openIntro } from "./onboarding.js?v=20261202a";
-import { openNotionImport, captureNotionRedirect } from "./notion-import.js?v=20261202a";
-import { computeStreak, STREAK_MILESTONES } from "./streak.js?v=20261202a";
-import { Social } from "./social.js?v=20261202a";
-import { mountPotes, unmountPotes, resetPotesView, bindPotes, editMyAvatar, setInvite, showPotesTab } from "./potes.js?v=20261202a";
-import { avatarSvg } from "./avatar.js?v=20261202a";
-import { Bridge, openSheet } from "./potes-ui.js?v=20261202a";
-import { mountBell, watchLive, renderHomeLine, bindHomeLine } from "./potes-notifs.js?v=20261202a";
-import { renderBilanLine, openBilan } from "./bilan.js?v=20261202a";
-import { renderPersoLine, announceLevel, currentLevel } from "./rpg-ui.js?v=20261202a";
-import { Groups } from "./group-sessions.js?v=20261202a";
-import { headHtml, syncProfileAvatar, migrateLook, restoreLook, heroSummary } from "./avatar3-ui.js?v=20261202a";
-import { openHero } from "./hero.js?v=20261202a";
-import { openWheel } from "./gift-wheel.js?v=20261202a";
-import { pushAllPerfs, publishMyPerfs } from "./potes-perfs.js?v=20261202a";
-import { openFriendPage, openMyProfileAsFriend } from "./potes-friend.js?v=20261202a";
-import { openSettings } from "./potes-settings.js?v=20261202a";
-import { openProgramShare, openProgramPreview, openProgramCompetition, openCommunity } from "./potes-programs.js?v=20261202a";
-import { SharedPrograms } from "./community.js?v=20261202a";
-import { applyTheme, onThemeChange } from "./theme.js?v=20261202a";
-import { Shop, openShop, formatMult } from "./shop.js?v=20261202a";
-import { nextTier as nextBonusTier } from "./flames.js?v=20261202a";
-import { buildSharedItems, findRecord, weekSessions, recordHistory, monthKey, programStats } from "./social-stats.js?v=20261202a";
-import { renderPlates, renderNote, Awake } from "./gym.js?v=20261202a";
-import { renderAdventLine, openAdvent } from "./advent.js?v=20261202a";
-import { renderQuestLine, openQuests, setQuestGoal } from "./quests.js?v=20261202a";
-import { openTrophies, announceTrophies } from "./trophies.js?v=20261202a";
-import { renderTracking } from "./tracking.js?v=20261202a";
-import { mealChipsHtml, handleMealClick } from "./meals.js?v=20261202a";
-import { openShareCard } from "./share-card.js?v=20261202a";
-import { renderYearLine, openYear } from "./year.js?v=20261202a";
-import { autoGift } from "./gift-wheel.js?v=20261202a";
-import { Plans, renderPlanLine, openPlanning } from "./planning.js?v=20261202a";
-import { Duels } from "./duel.js?v=20261202a";
-import { parseSleep } from "./health-data.js?v=20261202a";
+import { $, $all, formatDate, formatDuration, showToast, showLoading, openModal, closeModal, loadExerciseImage, applyImageFallback, illustrationHtml, uid } from "./utils.js?v=20261202b";
+import { DB, localDayKey } from "./db.js?v=20261202b";
+import { Auth } from "./auth.js?v=20261202b";
+import { i18n } from "./i18n.js?v=20261202b";
+import { EXERCISE_ALIASES } from "./exercise-aliases.js?v=20261202b";
+import { muscleName } from "./muscles.js?v=20261202b";
+import { openCustomExerciseForm } from "./custom-exercise.js?v=20261202b";
+import { getAllMuscleFocus, getAllMusclePortion, getAllContractionTypes, getExerciseById, getSimilarExercises } from "./exercises.js?v=20261202b";
+import { ExerciseDBAPI } from "./exercisedb-api.js?v=20261202b";
+import { buildWorkoutFromExercises, buildWorkoutFromRecentLog, completeCurrentSet, skipCurrentSet, skipCurrentExercise, replaceCurrentExercise, buildSessionLogFromWorkout, getCurrentBlock, getCurrentSet, isWorkoutComplete, findLatestExerciseLog, goToBlock, reopenBlock, updateSet, addDropSet, addDoneSet, addExercise, toggleSuperset, supersetPartner, sessionChanges, applyChanges } from "./workout.js?v=20261202b";
+import { openWorkoutMap, closeWorkoutMap, refreshWorkoutMap, isWorkoutMapOpen } from "./workout-map.js?v=20261202b";
+import { openLogEditor } from "./log-editor.js?v=20261202b";
+import { openIdeaBox } from "./idea-box.js?v=20261202b";
+import { Health } from "./health.js?v=20261202b";
+import { dailyBackup, openBackups } from "./backups.js?v=20261202b";
+import { maybeShowPatchNotes } from "./patch-notes.js?v=20261202b";
+import { renderWeightChart, weightPeriods } from "./charts.js?v=20261202b";
+import { mountNutrition, unmountNutrition } from "./nutrition.js?v=20261202b";
+import { openProgramWizard } from "./program-wizard.js?v=20261202b";
+import { muscleMapHtml, muscleChipsHtml, primaryMusclesLabel } from "./muscle-map.js?v=20261202b";
+import { bodyMapHtml, exerciseInZone, zoneName, zoneRank } from "./body-map.js?v=20261202b";
+import { openIntro } from "./onboarding.js?v=20261202b";
+import { openNotionImport, captureNotionRedirect } from "./notion-import.js?v=20261202b";
+import { computeStreak, STREAK_MILESTONES } from "./streak.js?v=20261202b";
+import { Social } from "./social.js?v=20261202b";
+import { mountPotes, unmountPotes, resetPotesView, bindPotes, editMyAvatar, setInvite, showPotesTab } from "./potes.js?v=20261202b";
+import { avatarSvg } from "./avatar.js?v=20261202b";
+import { Bridge, openSheet } from "./potes-ui.js?v=20261202b";
+import { mountBell, watchLive, renderHomeLine, bindHomeLine } from "./potes-notifs.js?v=20261202b";
+import { renderBilanLine, openBilan } from "./bilan.js?v=20261202b";
+import { renderPersoLine, announceLevel, currentLevel } from "./rpg-ui.js?v=20261202b";
+import { Groups } from "./group-sessions.js?v=20261202b";
+import { headHtml, syncProfileAvatar, migrateLook, restoreLook, heroSummary } from "./avatar3-ui.js?v=20261202b";
+import { openHero } from "./hero.js?v=20261202b";
+import { openWheel } from "./gift-wheel.js?v=20261202b";
+import { pushAllPerfs, publishMyPerfs } from "./potes-perfs.js?v=20261202b";
+import { openFriendPage, openMyProfileAsFriend } from "./potes-friend.js?v=20261202b";
+import { openSettings } from "./potes-settings.js?v=20261202b";
+import { openProgramShare, openProgramPreview, openProgramCompetition, openCommunity } from "./potes-programs.js?v=20261202b";
+import { SharedPrograms } from "./community.js?v=20261202b";
+import { applyTheme, onThemeChange } from "./theme.js?v=20261202b";
+import { Shop, openShop, formatMult } from "./shop.js?v=20261202b";
+import { nextTier as nextBonusTier } from "./flames.js?v=20261202b";
+import { buildSharedItems, findRecord, weekSessions, recordHistory, monthKey, programStats } from "./social-stats.js?v=20261202b";
+import { renderPlates, renderNote, Awake } from "./gym.js?v=20261202b";
+import { renderAdventLine, openAdvent } from "./advent.js?v=20261202b";
+import { renderQuestLine, openQuests, setQuestGoal } from "./quests.js?v=20261202b";
+import { openTrophies, announceTrophies } from "./trophies.js?v=20261202b";
+import { renderTracking } from "./tracking.js?v=20261202b";
+import { mealChipsHtml, handleMealClick } from "./meals.js?v=20261202b";
+import { openShareCard } from "./share-card.js?v=20261202b";
+import { renderYearLine, openYear } from "./year.js?v=20261202b";
+import { autoGift } from "./gift-wheel.js?v=20261202b";
+import { Plans, renderPlanLine, openPlanning } from "./planning.js?v=20261202b";
+import { Duels } from "./duel.js?v=20261202b";
+import { parseSleep } from "./health-data.js?v=20261202b";
 
 // Retour de la page d'autorisation Notion (#notion_auth=…) : lu avant tout, puis l'URL est nettoyée
 let notionReturn = captureNotionRedirect();
 
 // Liens de la partie Potes : ?pote=<pseudo> (invitation) et ?programme=<id> (programme partagé)
+if (new URLSearchParams(location.search).has("maj")) {
+  const clean = new URLSearchParams(location.search);
+  clean.delete("maj");
+  history.replaceState(null, "", location.pathname + (clean.toString() ? `?${clean}` : "") + location.hash);
+}
+
 const potesLink = (() => {
   const query = new URLSearchParams(location.search);
   const link = { pote: query.get("pote"), programme: query.get("programme") };
@@ -212,6 +218,7 @@ function init() {
   window.addEventListener("pageshow", onReturn);
   setInterval(refreshDay, 30000);
   showLoading(true);
+  reloadIfNewVersion({ starting: true });
 
   Auth.onAuthStateChanged(async firebaseUser => {
     if (firebaseUser) {
@@ -1547,7 +1554,7 @@ function openWeeklyBilan() {
 /* Scan morpho : module chargé seulement quand on l'ouvre (il ne ralentit pas le démarrage) */
 async function openMorphoScan() {
   try {
-    const { openMorpho } = await import("./morpho.js?v=20261202a");
+    const { openMorpho } = await import("./morpho.js?v=20261202b");
     openMorpho({
       load: () => DB.getMorpho(),
       save: result => DB.saveMorpho(result),
@@ -1961,6 +1968,7 @@ function onReturn() {
   DB.sendPending();
   refreshDay();
   Health.sync();
+  reloadIfNewVersion();
 }
 function refreshDay() {
   if (!state.user || !shownDay || shownDay === localDayKey() || document.visibilityState === "hidden") return;
@@ -1974,19 +1982,29 @@ function refreshDay() {
   reloadIfNewVersion();
 }
 
-/** Une appli jamais refermée garde l'ancienne version : au premier retour d'un nouveau jour, on prend la nouvelle */
-async function reloadIfNewVersion() {
+/**
+ * Nouvelle version en ligne ? On la prend : à l'ouverture, puis à chaque retour dans l'appli (toutes les 5 min au plus).
+ * L'appli sur l'écran d'accueil de l'iPhone garde sa propre copie de la page, même refermée :
+ * on ouvre donc une adresse neuve (?maj=…), que le téléphone ne peut pas avoir gardée.
+ * Jamais pendant une séance, une fenêtre ouverte ou une saisie.
+ */
+let lastVersionCheck = 0;
+async function reloadIfNewVersion({ starting = false } = {}) {
   const mine = new URL(import.meta.url).searchParams.get("v");
-  const busy = () => workoutInProgress() || state.activeView === "workout" || document.querySelector(".tl-sheet, .modal:not(.hidden)") || document.activeElement?.matches?.("input, textarea");
-  if (!mine || busy() || navigator.onLine === false) return;
+  const busy = () => !starting && (workoutInProgress() || state.activeView === "workout" || document.querySelector(".tl-sheet, .modal:not(.hidden), .recap") || document.activeElement?.matches?.("input, textarea"));
+  if (!mine || busy() || navigator.onLine === false || document.visibilityState === "hidden") return;
+  // ouverte par un lien d'invitation ou au retour de Notion : on ne perd pas ce lien, la mise à jour attendra
+  if (notionReturn || potesLink.pote || potesLink.programme) return;
+  if (!starting && Date.now() - lastVersionCheck < 5 * 60000) return;
+  lastVersionCheck = Date.now();
   const started = Date.now();
   try {
-    const html = await (await fetch("./index.html", { cache: "no-store" })).text();
+    const html = await (await fetch(`./index.html?c=${Date.now()}`, { cache: "no-store" })).text();
     const live = /js\/app\.js\?v=([0-9a-z]+)/.exec(html)?.[1];
-    if (!live || live === mine || busy() || Date.now() - started > 5000) return;
+    if (!live || live === mine || busy() || Date.now() - started > 6000) return;
     if (sessionStorage.getItem("tl-reloaded-for") === live) return; // une seule fois par version
     sessionStorage.setItem("tl-reloaded-for", live);
-    location.reload();
+    location.replace(`${location.pathname}?maj=${encodeURIComponent(live)}${location.hash}`);
   } catch { /* hors ligne, ou stockage indisponible : on verra la prochaine fois */ }
 }
 

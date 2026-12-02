@@ -6,12 +6,12 @@
      avent:2026:<jour>       { gift: { kind: "avent", ps } } (compté dans js/flames.js)
      spin:avent-2026-<jour>  { spins: 1 }                    (un tour de la Roue des cadeaux)
    ═══════════════════════════════════════════════════════════ */
-import { DB } from "./db.js?v=20261202a";
-import { i18n } from "./i18n.js?v=20261202a";
-import { localKey } from "./streak.js?v=20261202a";
-import { sessionDays } from "./flames.js?v=20261202a";
-import { openSheet, sheetHead, esc } from "./potes-ui.js?v=20261202a";
-import { showToast } from "./utils.js?v=20261202a";
+import { DB } from "./db.js?v=20261202b";
+import { i18n } from "./i18n.js?v=20261202b";
+import { localKey } from "./streak.js?v=20261202b";
+import { sessionDays } from "./flames.js?v=20261202b";
+import { openSheet, sheetHead, esc } from "./potes-ui.js?v=20261202b";
+import { showToast } from "./utils.js?v=20261202b";
 
 const YEAR = 2026;
 const FIRST = new Date(YEAR, 11, 1).getTime();
