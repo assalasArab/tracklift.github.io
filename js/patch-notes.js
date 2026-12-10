@@ -2,10 +2,31 @@
    Nouveautés : à l'ouverture de l'appli, une fenêtre annonce la mise à jour
    (une seule fois par mise à jour et par téléphone). La plus récente en tête.
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261202k";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261202k";
+import { i18n } from "./i18n.js?v=20261209a";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261209a";
 
 export const PATCHES = [
+  {
+    id: "2026-12-09",
+    fr: {
+      title: "Les compagnons arrivent",
+      items: [
+        "Les compagnons : 15 petits amis qui bougent à côté de ton héros (Mon héros › Apparence › Compagnon). À gagner dans le coffre.",
+        "21 nouvelles tenues et 5 armes dans le coffre.",
+        "5 nouvelles coupes dans Mon héros › Apparence, dans la couleur de ton choix.",
+        "Armure du Paladin sacré, Armure de la Rage et Armure d'azur réparées : plus de morceaux transparents."
+      ]
+    },
+    en: {
+      title: "Companions are here",
+      items: [
+        "Companions: 15 little friends moving by your hero's side (My hero › Look › Companion). Win them in the chest.",
+        "21 new outfits and 5 weapons in the chest.",
+        "5 new haircuts in My hero › Look, in the colour of your choice.",
+        "Holy Paladin, Rage and Azure armours fixed: no more see-through pieces."
+      ]
+    }
+  },
   {
     id: "2026-12-02h",
     fr: {

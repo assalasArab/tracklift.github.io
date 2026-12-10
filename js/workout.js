@@ -1,5 +1,5 @@
-import { uid } from "./utils.js?v=20261202k";
-import { getExerciseById } from "./exercises.js?v=20261202k";
+import { uid } from "./utils.js?v=20261209a";
+import { getExerciseById } from "./exercises.js?v=20261209a";
 function getRestBase(exercise) {
   const focus = exercise?.muscle_focus;
   const type = exercise?.type;

@@ -11,12 +11,12 @@
    Une « skin » se pose sur l'emplacement de son équipement : elle remplace
    le dessin, les bonus restent ceux de l'équipement.
    ═══════════════════════════════════════════════════════════ */
-import { ART3 } from "./avatar3-art.js?v=20261202k";
-import { SKINS, HAIR_COLORS, EYE_COLORS } from "./avatar-parts.js?v=20261202k";
-import { COSMETIC_BACKGROUNDS, cosmeticById, GEAR_ART, DEFAULT_OUTFIT } from "./cosmetics.js?v=20261202k";
+import { ART3 } from "./avatar3-art.js?v=20261209a";
+import { SKINS, HAIR_COLORS, EYE_COLORS } from "./avatar-parts.js?v=20261209a";
+import { COSMETIC_BACKGROUNDS, cosmeticById, GEAR_ART, DEFAULT_OUTFIT } from "./cosmetics.js?v=20261209a";
 
 // à changer chaque fois qu'un dessin existant est remplacé sous le même nom (sinon les téléphones gardent l'ancien)
-const VERSION = "6";
+const VERSION = "7";
 const a3 = file => `./assets/avatar3/${file}.png?a=${VERSION}`;
 const pick = (list, id, fallback) => (list.find(item => item.id === id) || list.find(item => item.id === fallback) || list[0]);
 let serial = 0;
@@ -49,6 +49,8 @@ export function normalizeLook(look) {
     // arme vue par les potes (héros partagé)
     weaponArt: ART3.weapon?.[l.weaponArt] ? l.weaponArt : null,
     offhandArt: ART3.weapon?.[l.offhandArt] ? l.offhandArt : null,
+    // compagnon vu par les potes (héros partagé)
+    companionArt: ART3.companion?.[l.companionArt] ? l.companionArt : null,
     // tenue visible publiée dans le profil (avatar vu par les potes)
     outfitArt: ART3.outfit?.[l.outfitArt || l.outfit] ? (l.outfitArt || l.outfit) : null
   };
@@ -72,12 +74,15 @@ function wornPieces(l, gear = {}) {
   const weapon = cosmeticById(l.weaponSkin)?.art?.weapon || GEAR_ART[gear.weapon]?.weapon || l.weaponArt || null;
   const hat = cosmeticById(l.hat)?.art?.hat || l.hatArt || null;
   const offhand = cosmeticById(l.offhandSkin)?.art?.weapon || GEAR_ART[gear.offhand]?.weapon || l.offhandArt || null;
-  return { outfit, weapon, offhand: offhand && offhand !== weapon ? offhand : null, hat: ART3.hat?.[hat] ? hat : null };
+  const companion = cosmeticById(l.companion)?.art?.companion || l.companionArt || null;
+  return { outfit, weapon, offhand: offhand && offhand !== weapon ? offhand : null, hat: ART3.hat?.[hat] ? hat : null, companion: ART3.companion?.[companion] ? companion : null };
 }
 /** Couvre-chef visible (pour le profil public) */
 export const visibleHat = look => wornPieces(normalizeLook(look)).hat;
 /** Arme visible (dessin), pour le héros partagé avec les potes */
 export const visibleWeapon = (look, gear) => wornPieces(normalizeLook(look), gear).weapon;
+/** Compagnon visible, pour le héros partagé avec les potes */
+export const visibleCompanion = look => wornPieces(normalizeLook(look)).companion;
 /** Seconde main visible (bouclier), pour le héros partagé avec les potes */
 export const visibleOffhand = (look, gear) => wornPieces(normalizeLook(look), gear).offhand;
 
@@ -89,11 +94,28 @@ export const thumbUrl = (cat, name) => (ART3[cat]?.[name]?.thumb ? a3(`thumb-${c
 /** Nom du dessin de tenue visible (pour le profil public) */
 export const visibleOutfit = (look, gear) => wornPieces(normalizeLook(look), gear).outfit;
 
+/** Couvre-chef et coupe ensemble. Réglage propre à chaque coupe (outil _bench/calibre) :
+    ART3.hat[chapeau].fit[coupe] = { box (place du chapeau), hairBox (place de la coupe dessous),
+    hair : "show" | "hide" | "brim" (cachée au-dessus du bord) | "mask" (cachée là où c'est peint), back (derrière les cheveux) } */
+function headwear(l, worn) {
+  const Ht = (worn.hat && ART3.hat?.[worn.hat]) || null;
+  const Hh = ART3.hair?.[l.hair] || null;
+  const fit = (Ht && Ht.fit?.[l.hair]) || {};
+  let mode = fit.hair || (Ht?.hideHair ? "hide" : Ht?.hairMask ? "brim" : "show");
+  if (mode === "brim" && !Ht?.hairMask) mode = "show";
+  return { Ht, Hh, fit, hatBox: Ht ? fit.box || Ht.box : null, hairBox: Hh ? fit.hairBox || Hh.box : null, mode: Hh ? mode : "hide", back: fit.back ?? !!Ht?.back };
+}
+
 function characterSvg(l, colors, id, gear) {
   let defs = "";
   let body = "";
   const add = part => { defs += part.defs || ""; body += part.body || ""; };
   const worn = wornPieces(l, gear);
+  // compagnon : à gauche du héros, devant lui (au sol, ou à hauteur d'épaule s'il vole), ou derrière (back) ;
+  // il bouge tout seul (styles.css .av3-pet : celui qui vole flotte, celui au sol respire)
+  const Cp = worn.companion && ART3.companion[worn.companion];
+  const pet = Cp ? `<g class="av3-pet${Cp.fly ? " is-fly" : ""}">${img(`companion-${worn.companion}`, Cp.box)}</g>` : "";
+  if (Cp?.back) body += pet;
   const W = worn.weapon && ART3.weapon?.[worn.weapon];
   const weapon = W ? img(`weapon-${worn.weapon}`, W.box) : "";
   const Wo = worn.offhand && ART3.weapon?.[worn.offhand];
@@ -119,20 +141,25 @@ function characterSvg(l, colors, id, gear) {
     body += img(`eyes-${l.eyes}-shade`, E.box) + img(`eyes-${l.eyes}-base`, E.box);
     if (E.brow) body += img(`eyes-${l.eyes}-brow-${l.hairColor}`, E.brow) + img(`eyes-${l.eyes}-brow-shine`, E.brow);
   }
-  const Ht = worn.hat && ART3.hat[worn.hat];
-  const Hh = ART3.hair?.[l.hair];
+  const H = headwear(l, worn);
   // casque, capuche… : les cheveux sont cachés dessous
   // bonnet posé derrière les cheveux (back) : dessiné avant eux, les mèches passent devant
-  if (Ht?.back) body += img(`hat-${worn.hat}`, Ht.box);
-  if (Hh && !Ht?.hideHair) {
-    const hair = img(`hair-${l.hair}-${l.hairColor}`, Hh.box) + img(`hair-${l.hair}-shine`, Hh.box) + img(`hair-${l.hair}-base`, Hh.box);
-    // cheveux qui dépassent sous un bonnet : cachés seulement au-dessus de son bord
-    if (Ht?.hairMask) {
+  if (H.Ht && H.back) body += img(`hat-${worn.hat}`, H.hatBox);
+  if (H.mode !== "hide") {
+    const B = H.hairBox;
+    const hair = img(`hair-${l.hair}-${l.hairColor}`, B) + img(`hair-${l.hair}-shine`, B) + img(`hair-${l.hair}-base`, B);
+    if (H.mode === "brim") {
+      // cheveux qui dépassent sous un bonnet : cachés seulement au-dessus de son bord
       defs += `<mask id="${id}-hm" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">${img(`hatmask-${worn.hat}`, [0, 0, 1024, 1024])}</mask>`;
       body += `<g mask="url(#${id}-hm)">${hair}</g>`;
+    } else if (H.mode === "mask") {
+      // cachés là où c'est peint pour ce chapeau et cette coupe (blanc = visible)
+      defs += `<mask id="${id}-hf" maskUnits="userSpaceOnUse" x="${B[0]}" y="${B[1]}" width="${B[2]}" height="${B[3]}">${img(`hatfit-${worn.hat}-${l.hair}`, B)}</mask>`;
+      body += `<g mask="url(#${id}-hf)">${hair}</g>`;
     } else body += hair;
   }
-  if (Ht && !Ht.back) body += img(`hat-${worn.hat}`, Ht.box);
+  if (H.Ht && !H.back) body += img(`hat-${worn.hat}`, H.hatBox);
+  if (Cp && !Cp.back) body += pet;
   return { defs, body };
 }
 
@@ -145,11 +172,17 @@ function backgroundSvg(bg, [x, y, w, h], round, id) {
 }
 
 /** Cadrages : corps entier, tête (du haut des cheveux au menton) ou visage (vignettes) */
+// haut du cadre « en entier » (la plus haute des coupes h1–h16)
+const FULL_TOP = 16;
 function viewBox(view, l) {
   const B = ART3.body;
   if (!B) return [0, 0, 1024, 1024];
-  const hat = ART3.hat?.[wornPieces(l).hat];
-  const hairTop = Math.min(...Object.values(ART3.hair || {}).map(h => h.box[1]), B.head.top, hat ? hat.box[1] : Infinity);
+  const H = headwear(l, wornPieces(l));
+  // même cadre pour toutes les coupes (le héros garde sa taille) ; une coupe ou un chapeau plus haut l'agrandit
+  // coupe cachée par le chapeau : elle ne compte pas
+  const wornHairTop = H.mode === "hide" ? B.head.top : H.hairBox[1];
+  const hatTop = H.Ht ? H.hatBox[1] : Infinity;
+  const hairTop = Math.min(FULL_TOP, wornHairTop, B.head.top, hatTop);
   const eyesBox = ART3.eyes?.[l.eyes]?.box || ART3.eyes?.e4?.box || [400, 240, 220, 130];
   if (view === "face") {
     const mouth = ART3.mouth?.[l.mouth]?.box || [460, 400, 60, 40];
@@ -159,7 +192,7 @@ function viewBox(view, l) {
     return [Math.round(cx - size / 2), Math.round((y0 + y1) / 2 - size / 2), Math.round(size), Math.round(size)];
   }
   if (view === "head") {
-    const top = Math.min(ART3.hair?.[l.hair]?.box[1] ?? B.head.top, B.head.top, hat ? hat.box[1] : Infinity);
+    const top = Math.min(wornHairTop, B.head.top, hatTop);
     const size = Math.round(B.head.chin - top + 70);
     const cx = center(eyesBox)[0];
     return [Math.round(cx - size / 2), Math.round(top - 12), size, size];
@@ -168,7 +201,15 @@ function viewBox(view, l) {
   const h = bottom - hairTop;
   const w = Math.round(h * 0.62);
   const cx = B.box[0] + B.box[2] / 2;
-  return [Math.round(cx - w / 2), Math.round(hairTop - h * 0.03), w, Math.round(h * 1.06)];
+  const box = [Math.round(cx - w / 2), Math.round(hairTop - h * 0.03), w, Math.round(h * 1.06)];
+  // un compagnon porté : le cadre s'élargit à gauche, autant de chaque côté (le héros reste au milieu)
+  const Cp = ART3.companion?.[wornPieces(l).companion];
+  if (Cp) {
+    const extra = Math.max(0, box[0] - Cp.box[0] + 12);
+    box[0] -= extra;
+    box[2] += 2 * extra;
+  }
+  return box;
 }
 
 /**

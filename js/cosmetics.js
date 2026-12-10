@@ -9,6 +9,7 @@
    Dessins : pages « maj skin », découpées par _bench/avatar3-build.py
    (art.outfit / art.weapon = nom de la pièce dans js/avatar3-art.js).
    ═══════════════════════════════════════════════════════════ */
+import { SKIN_CATS } from "./skin-cats.js?v=20261209a";
 
 /** Emplacements d'apparence, et l'emplacement d'équipement que chacun recouvre */
 export const LOOK_SLOTS = [
@@ -65,8 +66,57 @@ export const COSMETICS = [
   { id: "skin-lame-abysse", slot: "weaponSkin", fr: "Grande épée de l'Abîme", en: "Abyss greatsword", price: 0, wheel: true, rarity: "legendary", art: { weapon: "lame-abysse" } },
   { id: "costume-paladin-sacre", slot: "costume", fr: "Armure du Paladin sacré", en: "Holy paladin armour", price: 0, wheel: true, rarity: "legendary", art: { outfit: "paladin-sacre" } },
   { id: "costume-rage", slot: "costume", fr: "Armure de la Rage", en: "Armour of Rage", price: 0, wheel: true, rarity: "mythic", art: { outfit: "rage" } },
-  { id: "costume-loup-blanc", slot: "costume", fr: "Armure du Loup blanc", en: "White Wolf armour", price: 0, wheel: true, rarity: "mythic", art: { outfit: "loup-blanc" } }
+  // 9 décembre (dossier « new skin v2 ») : tenues, armes, couvre-chefs, compagnons
+  { id: "costume-demon", slot: "costume", fr: "Armure démoniaque", en: "Demonic armour", price: 0, wheel: true, rarity: "mythic", art: { outfit: "demon" } },
+  { id: "costume-survet-eleve", slot: "costume", fr: "Veste de l'élève", en: "Student jacket", price: 0, wheel: true, rarity: "epic", art: { outfit: "survet-eleve" } },
+  { id: "costume-chauve-souris", slot: "costume", fr: "Tenue de la Chauve-souris", en: "Bat suit", price: 0, wheel: true, rarity: "legendary", art: { outfit: "chauve-souris" } },
+  { id: "costume-faucon-blanc", slot: "costume", fr: "Armure du Faucon blanc", en: "White Hawk armour", price: 0, wheel: true, rarity: "legendary", art: { outfit: "faucon-blanc" } },
+  { id: "costume-voyageur", slot: "costume", fr: "Veste du Voyageur du futur", en: "Future traveller's jacket", price: 0, wheel: true, rarity: "epic", art: { outfit: "voyageur" } },
+  { id: "costume-acier", slot: "costume", fr: "Tenue de l'Homme d'acier", en: "Man of Steel suit", price: 0, wheel: true, rarity: "legendary", art: { outfit: "acier" } },
+  { id: "costume-disciple", slot: "costume", fr: "Tenue du Disciple", en: "Disciple's gi", price: 0, wheel: true, rarity: "epic", art: { outfit: "disciple" } },
+  { id: "costume-vengeur", slot: "costume", fr: "Tenue du Vengeur", en: "Avenger's outfit", price: 0, wheel: true, rarity: "epic", art: { outfit: "vengeur" } },
+  { id: "costume-prodige", slot: "costume", fr: "Tenue du Prodige", en: "Prodigy's outfit", price: 0, wheel: true, rarity: "epic", art: { outfit: "prodige" } },
+  { id: "costume-berserker", slot: "costume", fr: "Armure du Berserker noir", en: "Black Berserker armour", price: 0, wheel: true, rarity: "mythic", art: { outfit: "berserker" } },
+  { id: "costume-pirate", slot: "costume", fr: "Tenue du Pirate au chapeau de paille", en: "Straw hat pirate outfit", price: 0, wheel: true, rarity: "legendary", art: { outfit: "pirate" } },
+  { id: "costume-alchimiste", slot: "costume", fr: "Manteau de l'Alchimiste", en: "Alchemist's coat", price: 0, wheel: true, rarity: "legendary", art: { outfit: "alchimiste" } },
+  { id: "costume-faucheur", slot: "costume", fr: "Kimono du Faucheur", en: "Reaper's kimono", price: 0, wheel: true, rarity: "legendary", art: { outfit: "faucheur" } },
+  { id: "costume-goule", slot: "costume", fr: "Tenue de la Goule", en: "Ghoul's suit", price: 0, wheel: true, rarity: "epic", art: { outfit: "goule" } },
+  { id: "costume-eclair", slot: "costume", fr: "Tenue de l'Éclair", en: "Lightning suit", price: 0, wheel: true, rarity: "legendary", art: { outfit: "eclair" } },
+  { id: "costume-invincible", slot: "costume", fr: "Tenue de l'Invincible", en: "Invincible suit", price: 0, wheel: true, rarity: "epic", art: { outfit: "invincible" } },
+  { id: "costume-prince", slot: "costume", fr: "Armure du Prince guerrier", en: "Warrior prince armour", price: 0, wheel: true, rarity: "legendary", art: { outfit: "prince" } },
+  { id: "costume-rouge-gorge", slot: "costume", fr: "Tenue du Rouge-gorge", en: "Red bird suit", price: 0, wheel: true, rarity: "epic", art: { outfit: "rouge-gorge" } },
+  { id: "costume-chasseur-vert", slot: "costume", fr: "Veste du Petit chasseur", en: "Young hunter's jacket", price: 0, wheel: true, rarity: "epic", art: { outfit: "chasseur-vert" } },
+  { id: "costume-bretteur", slot: "costume", fr: "Tenue du Bretteur", en: "Swordsman's outfit", price: 0, wheel: true, rarity: "legendary", art: { outfit: "bretteur" } },
+  { id: "costume-noir", slot: "costume", fr: "Costume noir", en: "Black suit", price: 0, wheel: true, rarity: "epic", art: { outfit: "costume-noir" } },
+  { id: "skin-epee-fourreau", slot: "weaponSkin", fr: "Épée au fourreau rouge", en: "Red-sheathed sword", price: 0, wheel: true, rarity: "epic", art: { weapon: "epee-fourreau" } },
+  { id: "skin-rapiere", slot: "weaponSkin", fr: "Rapière d'argent", en: "Silver rapier", price: 0, wheel: true, rarity: "epic", art: { weapon: "rapiere" } },
+  { id: "skin-lame-jade", slot: "weaponSkin", fr: "Lame de jade", en: "Jade blade", price: 0, wheel: true, rarity: "legendary", art: { weapon: "lame-jade" } },
+  { id: "skin-lame-croissant", slot: "weaponSkin", fr: "Lame du Croissant", en: "Crescent cleaver", price: 0, wheel: true, rarity: "legendary", art: { weapon: "lame-croissant" } },
+  { id: "skin-lame-de-fer", slot: "weaponSkin", fr: "Grande lame de fer", en: "Iron greatsword", price: 0, wheel: true, rarity: "legendary", art: { weapon: "lame-de-fer" } },
+  { id: "comp-fee-bleue", slot: "companion", fr: "Petite fée bleue", en: "Little blue fairy", price: 0, wheel: true, rarity: "epic", art: { companion: "fee-bleue" } },
+  { id: "comp-renard", slot: "companion", fr: "Renard à neuf queues", en: "Nine-tailed fox", price: 0, wheel: true, rarity: "mythic", art: { companion: "renard" } },
+  { id: "comp-drone", slot: "companion", fr: "Drone sentinelle", en: "Sentinel drone", price: 0, wheel: true, rarity: "epic", art: { companion: "drone" } },
+  { id: "comp-aigle", slot: "companion", fr: "Aigle encapuchonné", en: "Hooded eagle", price: 0, wheel: true, rarity: "epic", art: { companion: "aigle" } },
+  { id: "comp-jarre", slot: "companion", fr: "Guerrier jarre", en: "Jar warrior", price: 0, wheel: true, rarity: "legendary", art: { companion: "jarre" } },
+  { id: "comp-griffon", slot: "companion", fr: "Petit griffon", en: "Little griffin", price: 0, wheel: true, rarity: "legendary", art: { companion: "griffon" } },
+  { id: "comp-renne", slot: "companion", fr: "Petit renne docteur", en: "Little doctor reindeer", price: 0, wheel: true, rarity: "epic", art: { companion: "renne" } },
+  { id: "comp-esprit-feuille", slot: "companion", fr: "Esprit des feuilles", en: "Leaf spirit", price: 0, wheel: true, rarity: "epic", art: { companion: "esprit-feuille" } },
+  { id: "comp-chat-bouffon", slot: "companion", fr: "Chat bouffon", en: "Jester cat", price: 0, wheel: true, rarity: "epic", art: { companion: "chat-bouffon" } },
+  { id: "comp-dragon", slot: "companion", fr: "Petit dragon", en: "Little dragon", price: 0, wheel: true, rarity: "legendary", art: { companion: "dragon" } },
+  { id: "comp-fee-lumiere", slot: "companion", fr: "Fée de lumière", en: "Light fairy", price: 0, wheel: true, rarity: "legendary", art: { companion: "fee-lumiere" } },
+  { id: "comp-loup-feu", slot: "companion", fr: "Loup de feu", en: "Fire wolf", price: 0, wheel: true, rarity: "legendary", art: { companion: "loup-feu" } },
+  { id: "comp-chat-volant", slot: "companion", fr: "Chat volant", en: "Flying cat", price: 0, wheel: true, rarity: "epic", art: { companion: "chat-volant" } },
+  { id: "comp-esprit-violet", slot: "companion", fr: "Esprit guerrier violet", en: "Violet warrior spirit", price: 0, wheel: true, rarity: "mythic", art: { companion: "esprit-violet" } },
+  { id: "comp-chevalier-spectre", slot: "companion", fr: "Chevalier spectral", en: "Spectral knight", price: 0, wheel: true, rarity: "mythic", art: { companion: "chevalier-spectre" } },
+  { id: "costume-loup-blanc", slot: "costume", fr: "Armure du Loup blanc", en: "White Wolf armour", price: 0, wheel: true, rarity: "mythic", art: { outfit: "loup-blanc" } },
+  // skins ajoutés avec l'outil de réglage (js/skin-cats.js) : gagnés au coffre
+  ...(SKIN_CATS.extra || []).map(({ weight, ...item }) => ({ price: 0, wheel: true, rarity: "epic", ...item }))
 ];
+// nom et rareté changés avec l'outil de réglage (js/skin-cats.js « edit »)
+for (const [id, edit] of Object.entries(SKIN_CATS.edit || {})) {
+  const item = COSMETICS.find(c => c.id === id);
+  if (item) for (const key of ["fr", "en", "rarity"]) if (edit[key]) item[key] = edit[key];
+}
 
 /** Dessin de chaque équipement (en attendant un dessin par objet, plusieurs partagent le même) */
 export const GEAR_ART = {

@@ -2,9 +2,9 @@
    Petits calculs sur l'historique (sans écran ni Firebase) :
    utilisés par les quêtes, les trophées, les séries par muscle et « Ton année ».
    ═══════════════════════════════════════════════════════════ */
-import { localKey } from "./streak.js?v=20261202k";
-import { sessionDays } from "./flames.js?v=20261202k";
-import { recordHistory } from "./social-stats.js?v=20261202k";
+import { localKey } from "./streak.js?v=20261209a";
+import { sessionDays } from "./flames.js?v=20261209a";
+import { recordHistory } from "./social-stats.js?v=20261209a";
 
 export const doneSets = ex => (ex?.sets || []).filter(set => set?.status === "done");
 export const setsOf = log => (log?.exercises || []).reduce((n, ex) => n + doneSets(ex).length, 0);

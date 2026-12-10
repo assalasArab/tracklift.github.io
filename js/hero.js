@@ -8,21 +8,21 @@
    Un objet choisi s'essaie sur le personnage avant de l'acheter.
    Règles du jeu : js/rpg.js ; légendes : js/lore.js.
    ═══════════════════════════════════════════════════════════ */
-import { character, CLASSES, GEAR, SLOTS, isShield, STATS, STAT_INFO, ATTR_INFO, GATES, upcoming, allocate, resetClass, equip, gearTag, className, gearName, CLASS_CHANGE_PRICE } from "./rpg.js?v=20261202k";
-import { emblemSvg, statIcon, gearIcon, BRANCH_COLORS, rarityOf, rarityOfPrice, rarityByKey } from "./rpg-art.js?v=20261202k";
-import { openWheel, wheelState, discounted, wheelOpen, seasonUntil, inSeason } from "./gift-wheel.js?v=20261202k";
-import { figureSvg, FACE_OPTIONS, thumbUrl } from "./avatar3.js?v=20261202k";
-import { COSMETIC_BACKGROUNDS, COSMETICS, cosmeticById, lookTag, GEAR_ART } from "./cosmetics.js?v=20261202k";
-import { SKINS, HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261202k";
-import { currentLook, saveLook, ownsLook, wornGear, syncProfileAvatar, nextLookTag } from "./avatar3-ui.js?v=20261202k";
-import { rpgState, saveRpg, openClassChoice } from "./rpg-ui.js?v=20261202k";
-import { GEAR_LORE, LOOK_LORE, DYE_LORE, BRANCH_LORE, MERCHANT, loreText, pickLine } from "./lore.js?v=20261202k";
-import { i18n } from "./i18n.js?v=20261202k";
-import { showToast } from "./utils.js?v=20261202k";
-import { DB } from "./db.js?v=20261202k";
-import { Shop } from "./shop.js?v=20261202k";
-import { Social } from "./social.js?v=20261202k";
-import { openSheet, esc, cap, confirmSheet, reducedMotion, MASCOT } from "./potes-ui.js?v=20261202k";
+import { character, CLASSES, GEAR, SLOTS, isShield, STATS, STAT_INFO, ATTR_INFO, GATES, upcoming, allocate, resetClass, equip, gearTag, className, gearName, CLASS_CHANGE_PRICE } from "./rpg.js?v=20261209a";
+import { emblemSvg, statIcon, gearIcon, BRANCH_COLORS, rarityOf, rarityOfPrice, rarityByKey } from "./rpg-art.js?v=20261209a";
+import { openWheel, wheelState, discounted, wheelOpen, seasonUntil, inSeason } from "./gift-wheel.js?v=20261209a";
+import { figureSvg, FACE_OPTIONS, thumbUrl } from "./avatar3.js?v=20261209a";
+import { COSMETIC_BACKGROUNDS, COSMETICS, cosmeticById, lookTag, GEAR_ART } from "./cosmetics.js?v=20261209a";
+import { SKINS, HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261209a";
+import { currentLook, saveLook, ownsLook, wornGear, syncProfileAvatar, nextLookTag } from "./avatar3-ui.js?v=20261209a";
+import { rpgState, saveRpg, openClassChoice } from "./rpg-ui.js?v=20261209a";
+import { GEAR_LORE, LOOK_LORE, DYE_LORE, BRANCH_LORE, MERCHANT, loreText, pickLine } from "./lore.js?v=20261209a";
+import { i18n } from "./i18n.js?v=20261209a";
+import { showToast } from "./utils.js?v=20261209a";
+import { DB } from "./db.js?v=20261209a";
+import { Shop } from "./shop.js?v=20261209a";
+import { Social } from "./social.js?v=20261209a";
+import { openSheet, esc, cap, confirmSheet, reducedMotion, MASCOT } from "./potes-ui.js?v=20261209a";
 
 const PS = `<svg class="hx-ps" viewBox="0 0 24 24" aria-hidden="true"><use href="#ps-icon"/></svg>`;
 const ICON = {
@@ -218,7 +218,7 @@ function itemInfo(kind, id) {
     const art = item.art || {};
     return {
       kind, id, slot: item.slot, name: item[L], type: t.type[item.slot], rarity: item.rarity ? rarityByKey(item.rarity) : rarityOfPrice(item.price), wheel: !!item.wheel,
-      thumb: { img: thumbUrl(art.outfit ? "outfit" : art.hat ? "hat" : "weapon", art.outfit || art.hat || art.weapon) },
+      thumb: { img: thumbUrl(art.outfit ? "outfit" : art.hat ? "hat" : art.companion ? "companion" : "weapon", art.outfit || art.hat || art.companion || art.weapon) },
       lore: loreText(LOOK_LORE[id], L), note: t.skinNote, price: item.price, owned: ownsLook(id, item.price),
       worn: viewSlot === "offhandSkin" ? look.offhandSkin === id : viewSlot === "weaponSkin" ? look.weaponSkin === id : look[item.slot] === id || (item.offhand && look.offhandSkin === id),
       usable: true, afford: wallet.balance >= item.price, reason: ""
@@ -631,7 +631,7 @@ export function openHero({ tab = "hero", slot = null, onChange } = {}) {
       else if (!info.usable) action = `<p class="hx-state is-missing">${esc(info.reason)}</p>`;
       else action = `<button type="button" class="btn btn-primary btn-sm" data-hx-act="${info.kind === "dye" || info.kind === "bg" ? "use" : "equip"}">${esc(info.kind === "dye" || info.kind === "bg" ? t.apply : t.equip)}</button>`;
     } else if (info.wheel) {
-      action = inSeason(info.id) ? `<button type="button" class="btn btn-surface btn-sm" data-hx-wheel>${esc(t.wheelWin)}</button>` : `<p class="hx-state">${esc(t.wheelOver)}</p>`;
+      action = inSeason(info.id) ? `<button type="button" class="btn btn-surface btn-sm" data-hx-wheel="${esc(info.id)}">${esc(t.wheelWin)}</button>` : `<p class="hx-state">${esc(t.wheelOver)}</p>`;
     } else if (!info.usable) {
       action = `<p class="hx-state is-missing">${svg(ICON.lock)}${esc(info.reason)}</p>`;
     } else if (wallet.balance < info.price) {
@@ -707,7 +707,7 @@ export function openHero({ tab = "hero", slot = null, onChange } = {}) {
       else if (info.worn) actions = `<button type="button" class="btn btn-surface btn-block" data-hx-act="unequip">${esc(t.unequip)}</button>`;
       else actions = info.usable ? `<button type="button" class="btn btn-primary btn-block" data-hx-act="equip">${esc(t.equip)}</button>` : `<p class="hx-state is-missing">${esc(info.reason)}</p>`;
     } else if (info.wheel) {
-      actions = inSeason(info.id) ? `<p class="hx-state">${esc(t.wheelOnly)}</p><button type="button" class="btn btn-surface btn-block hx-wheel-btn" data-hx-wheel>${esc(t.openWheel)}</button>`
+      actions = inSeason(info.id) ? `<p class="hx-state">${esc(t.wheelOnly)}</p><button type="button" class="btn btn-surface btn-block hx-wheel-btn" data-hx-wheel="${esc(info.id)}">${esc(t.openWheel)}</button>`
         : `<p class="hx-state">${esc(t.wheelOver)}</p>`;
     } else if (!info.usable) {
       actions = `<p class="hx-state is-missing">${svg(ICON.lock)}${esc(info.reason)}</p>`;
@@ -762,8 +762,8 @@ export function openHero({ tab = "hero", slot = null, onChange } = {}) {
     const canClear = (SLOTS.includes(key) && ch.gear[key]) || (["costume", "weaponSkin", "offhandSkin", "hat", "companion"].includes(key) && look[key]);
     return `
       <div class="hx-bag-head"><h3 class="hx-h">${esc(t.slot[key])}</h3>${canClear ? `<button type="button" class="hero-other" data-hx-act="clear">${esc(t.unequip)}</button>` : ""}</div>
-      ${key === "companion" ? `<p class="hx-hint">${esc(t.companionSoon)}</p>` : ""}
-      ${mine.length ? `<h4 class="hx-sub">${esc(t.inBag)}</h4>${grid(mine)}` : key !== "companion" ? `<p class="hx-hint">${esc(t.bagEmpty)}</p>` : ""}
+      ${key === "companion" && !list.length ? `<p class="hx-hint">${esc(t.companionSoon)}</p>` : ""}
+      ${mine.length ? `<h4 class="hx-sub">${esc(t.inBag)}</h4>${grid(mine)}` : key !== "companion" || list.length ? `<p class="hx-hint">${esc(t.bagEmpty)}</p>` : ""}
       ${others.length ? `<h4 class="hx-sub">${esc(t.atMerchant)}</h4>${grid(others)}` : ""}`;
   };
 
@@ -942,9 +942,11 @@ export function openHero({ tab = "hero", slot = null, onChange } = {}) {
     if (actBtn) { act(actBtn.dataset.hxAct); return; }
     const couponBtn = el("[data-hx-coupon]");
     if (couponBtn) { st.coupon = couponBtn.dataset.hxCoupon || null; draw({ focus: `[data-hx-coupon="${couponBtn.dataset.hxCoupon}"]` }); return; }
-    if (el("[data-hx-wheel]")) {
+    const wheelBtn = el("[data-hx-wheel]");
+    if (wheelBtn) {
       const back = st.tab;
-      openWheel({ onChange, onClose: () => openHero({ tab: back, onChange }) });
+      // depuis un skin : le coffre où il se gagne
+      openWheel({ onChange, onClose: () => openHero({ tab: back, onChange }), item: wheelBtn.dataset.hxWheel || null });
       return;
     }
     const cat = el("[data-hx-cat]");

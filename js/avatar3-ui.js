@@ -3,15 +3,15 @@
    (users/<uid> → rpg.look), publiée dans le profil des Potes.
    La fenêtre (équipement, apparence, boutique) est dans js/hero.js.
    ═══════════════════════════════════════════════════════════ */
-import { figureSvg, normalizeLook, visibleOutfit, visibleHat, visibleWeapon, visibleOffhand, DEFAULT_LOOK } from "./avatar3.js?v=20261202k";
-import { Social } from "./social.js?v=20261202k";
-import { normalizeAvatar } from "./avatar.js?v=20261202k";
-import { COSMETIC_BACKGROUNDS, COSMETICS, GEAR_ART, DEFAULT_OUTFIT, lookTag, cosmeticById } from "./cosmetics.js?v=20261202k";
-import { rpgState } from "./rpg-ui.js?v=20261202k";
-import { DB } from "./db.js?v=20261202k";
-import { GEAR, gearTag } from "./rpg.js?v=20261202k";
-import { openHero } from "./hero.js?v=20261202k";
-import { wornTitle } from "./trophies.js?v=20261202k";
+import { figureSvg, normalizeLook, visibleOutfit, visibleHat, visibleWeapon, visibleOffhand, visibleCompanion, DEFAULT_LOOK } from "./avatar3.js?v=20261209a";
+import { Social } from "./social.js?v=20261209a";
+import { normalizeAvatar } from "./avatar.js?v=20261209a";
+import { COSMETIC_BACKGROUNDS, COSMETICS, GEAR_ART, DEFAULT_OUTFIT, lookTag, cosmeticById } from "./cosmetics.js?v=20261209a";
+import { rpgState } from "./rpg-ui.js?v=20261209a";
+import { DB } from "./db.js?v=20261209a";
+import { GEAR, gearTag } from "./rpg.js?v=20261209a";
+import { openHero } from "./hero.js?v=20261209a";
+import { wornTitle } from "./trophies.js?v=20261209a";
 
 /* ─── Données : apparence enregistrée avec le personnage (users/<uid> → rpg.look) ─── */
 export function currentLook() { return normalizeLook((DB.getRpg() || {}).look); }
@@ -53,7 +53,7 @@ export function heroSummary() {
   const { ch } = rpgState();
   const look = currentLook();
   const gear = wornGear();
-  return { level: ch.level, cls: ch.cls.id, outfit: visibleOutfit(look, gear), weapon: visibleWeapon(look, gear) || null, offhand: visibleOffhand(look, gear) || null, hat: visibleHat(look) || null, title: wornTitle() };
+  return { level: ch.level, cls: ch.cls.id, outfit: visibleOutfit(look, gear), weapon: visibleWeapon(look, gear) || null, offhand: visibleOffhand(look, gear) || null, companion: visibleCompanion(look) || null, hat: visibleHat(look) || null, title: wornTitle() };
 }
 
 /** Met à jour le profil public si le personnage a changé (seulement dans la partie Potes) */
