@@ -2,10 +2,30 @@
    Nouveautés : à l'ouverture de l'appli, une fenêtre annonce la mise à jour
    (une seule fois par mise à jour et par téléphone). La plus récente en tête.
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261212a";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261212a";
+import { i18n } from "./i18n.js?v=20261212b";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261212b";
 
 export const PATCHES = [
+  {
+    id: "2026-12-12b",
+    shot: { before: "./assets/maj/2026-12-12-avant.webp", after: "./assets/maj/2026-12-12-apres.webp" },
+    fr: {
+      title: "Ton héros passe au style animé",
+      items: [
+        "Nouveau style façon affiche d'anime : trait fin et net, ombres plus marquées.",
+        "Les 21 coupes, les 13 bouches et les 7 yeux sont redessinés. Tu gardes les tiens : ils sont juste plus beaux.",
+        "Le corps est redessiné lui aussi, avec la même silhouette : tes tenues tombent toujours aussi bien."
+      ]
+    },
+    en: {
+      title: "Your hero goes anime",
+      items: [
+        "New anime poster style: thin, clean lines and sharper shading.",
+        "All 21 haircuts, 13 mouths and 7 eyes are redrawn. You keep yours: they just look better.",
+        "The body is redrawn too, with the same shape: your outfits still fit just right."
+      ]
+    }
+  },
   {
     id: "2026-12-12",
     fr: {
@@ -385,7 +405,7 @@ export const PATCHES = [
 ];
 
 const SEEN_KEY = "tl-patch-seen";
-const TEXT = { fr: { kicker: "Mise à jour", ok: "C'est noté", close: "Fermer" }, en: { kicker: "Update", ok: "Got it", close: "Close" } };
+const TEXT = { fr: { kicker: "Mise à jour", ok: "C'est noté", close: "Fermer", before: "Avant", after: "Après" }, en: { kicker: "Update", ok: "Got it", close: "Close", before: "Before", after: "After" } };
 
 /** À l'ouverture : montre la dernière mise à jour si elle n'a pas encore été vue sur ce téléphone */
 export function maybeShowPatchNotes({ firstVisit = false } = {}) {
@@ -408,6 +428,7 @@ export function maybeShowPatchNotes({ firstVisit = false } = {}) {
         <div><p class="tl-sheet-step">${esc(t.kicker)}</p><h2 id="tl-sheet-title" class="tl-sheet-title" tabindex="-1">${esc(note.title)}</h2></div>
         <button type="button" class="icon-btn" data-sheet-close aria-label="${esc(t.close)}">✕</button>
       </div>
+      ${latest.shot ? `<div class="pn-shot">${["before", "after"].map(k => `<figure><img src="${esc(latest.shot[k])}" alt="${esc(t[k])}" width="416" height="711"><figcaption>${esc(t[k])}</figcaption></figure>`).join("")}</div>` : ""}
       <ul class="pn-list">${note.items.map(item => `<li>${esc(item)}</li>`).join("")}</ul>
       <button type="button" class="btn btn-primary btn-block" data-pn-ok>${esc(t.ok)}</button>
     </div>`;

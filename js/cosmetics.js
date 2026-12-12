@@ -9,7 +9,7 @@
    Dessins : pages « maj skin », découpées par _bench/avatar3-build.py
    (art.outfit / art.weapon = nom de la pièce dans js/avatar3-art.js).
    ═══════════════════════════════════════════════════════════ */
-import { SKIN_CATS } from "./skin-cats.js?v=20261212a";
+import { SKIN_CATS } from "./skin-cats.js?v=20261212b";
 
 /** Emplacements d'apparence, et l'emplacement d'équipement que chacun recouvre */
 export const LOOK_SLOTS = [

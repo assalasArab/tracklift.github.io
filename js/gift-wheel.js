@@ -13,20 +13,20 @@
      wheel:<id>   { gift }    un tour joué et son gain (gift.ps compte dans js/flames.js)
      un achat payé avec un bon porte coupon: <id du tour>
    ═══════════════════════════════════════════════════════════ */
-import { firestore } from "./firebase-config.js?v=20261212a";
-import { DB } from "./db.js?v=20261212a";
-import { Shop } from "./shop.js?v=20261212a";
-import { Social } from "./social.js?v=20261212a";
-import { i18n } from "./i18n.js?v=20261212a";
-import { COSMETICS, cosmeticById, lookTag } from "./cosmetics.js?v=20261212a";
-import { SKIN_CATS } from "./skin-cats.js?v=20261212a";
-import { HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261212a";
-import { figureSvg, pieceUrl, thumbUrl } from "./avatar3.js?v=20261212a";
-import { rarityByKey } from "./rpg-art.js?v=20261212a";
-import { xpForLevel, MAX_LEVEL, STATS, findClass, pathTo } from "./rpg.js?v=20261212a";
-import { ownsLook, currentLook, saveLook, wornGear, syncProfileAvatar, lookCount, nextLookTag } from "./avatar3-ui.js?v=20261212a";
-import { openHero } from "./hero.js?v=20261212a";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261212a";
+import { firestore } from "./firebase-config.js?v=20261212b";
+import { DB } from "./db.js?v=20261212b";
+import { Shop } from "./shop.js?v=20261212b";
+import { Social } from "./social.js?v=20261212b";
+import { i18n } from "./i18n.js?v=20261212b";
+import { COSMETICS, cosmeticById, lookTag } from "./cosmetics.js?v=20261212b";
+import { SKIN_CATS } from "./skin-cats.js?v=20261212b";
+import { HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261212b";
+import { figureSvg, pieceUrl, thumbUrl } from "./avatar3.js?v=20261212b";
+import { rarityByKey } from "./rpg-art.js?v=20261212b";
+import { xpForLevel, MAX_LEVEL, STATS, findClass, pathTo } from "./rpg.js?v=20261212b";
+import { ownsLook, currentLook, saveLook, wornGear, syncProfileAvatar, lookCount, nextLookTag } from "./avatar3-ui.js?v=20261212b";
+import { openHero } from "./hero.js?v=20261212b";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261212b";
 
 /* ─── Les saisons : chacune a sa roue (100 parts en tout, la taille d'une case = sa chance) ───
    Dates en heure du téléphone. Une saison terminée : ses costumes ne se gagnent plus,

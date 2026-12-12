@@ -4248,6 +4248,11 @@ body.workout-map-open.in-workout .main { padding-bottom: calc(120px + env(safe-a
 .ib-msg.is-error { color: var(--danger); }
 .pn-list { margin: 10px 0 16px; padding: 0 0 0 20px; display: grid; gap: 8px; font-size: 15px; line-height: 1.45; color: var(--text); max-height: 52vh; overflow-y: auto; }
 .pn-card.is-pop { animation: sheetUp 260ms var(--ease-out) both; }
+.pn-shot { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 4px; }
+.pn-shot figure { margin: 0; display: grid; justify-items: center; gap: 4px; }
+.pn-shot img { display: block; width: 100%; height: auto; max-height: 34vh; object-fit: contain; }
+.pn-shot figcaption { font-size: 13px; font-weight: 700; color: var(--text2); }
+.pn-shot figure + figure figcaption { color: var(--accent-ink); }
 @media (prefers-reduced-motion: reduce) { .workout-return-dot { animation: none; } }
 .ib-admin { margin-top: 24px; padding-top: 16px; border-top: 1.5px dashed var(--border); }
 .ib-admin-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
