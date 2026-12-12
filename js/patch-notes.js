@@ -2,10 +2,29 @@
    Nouveautés : à l'ouverture de l'appli, une fenêtre annonce la mise à jour
    (une seule fois par mise à jour et par téléphone). La plus récente en tête.
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261209a";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261209a";
+import { i18n } from "./i18n.js?v=20261212a";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261212a";
 
 export const PATCHES = [
+  {
+    id: "2026-12-12",
+    fr: {
+      title: "Nouvelles armes",
+      items: [
+        "17 armes redessinées : les bâtons, la masse sacrée, la relique sainte, le marteau de l'aube, la tourelle, le canon, l'égide céleste, la faux des âmes, les lames jumelles, la lame d'ombre et les crocs de la nuit.",
+        "Le kettlebell de combat se voit enfin : ton héros le tient à la main.",
+        "Le casque Berzerk est mieux placé sur la tête."
+      ]
+    },
+    en: {
+      title: "New weapons",
+      items: [
+        "17 weapons redrawn: the staves, the holy mace, the holy relic, the dawn hammer, the turret, the cannon, the celestial aegis, the soul scythe, the twin blades, the shadow blade and the night fangs.",
+        "The battle kettlebell finally shows: your hero holds it in hand.",
+        "The Berzerk helmet sits better on the head."
+      ]
+    }
+  },
   {
     id: "2026-12-09",
     fr: {

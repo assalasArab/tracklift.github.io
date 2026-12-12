@@ -9,7 +9,7 @@
    Dessins : pages « maj skin », découpées par _bench/avatar3-build.py
    (art.outfit / art.weapon = nom de la pièce dans js/avatar3-art.js).
    ═══════════════════════════════════════════════════════════ */
-import { SKIN_CATS } from "./skin-cats.js?v=20261209a";
+import { SKIN_CATS } from "./skin-cats.js?v=20261212a";
 
 /** Emplacements d'apparence, et l'emplacement d'équipement que chacun recouvre */
 export const LOOK_SLOTS = [
@@ -123,20 +123,20 @@ export const GEAR_ART = {
   survet: { outfit: "casual" },
   cuir: { outfit: "armor" }, mailles: { outfit: "mail" }, cape: { outfit: "ornate" }, armureCeleste: { outfit: "seraph" },
   robe: { outfit: "robe" }, habit: { outfit: "habit" }, tenueArchimage: { outfit: "archimage" }, combiMecha: { outfit: "mecha" },
-  baton: { weapon: "staff" }, batonAstral: { weapon: "staff" }, batonSauvage: { weapon: "staff" }, batonComete: { weapon: "staff" }, batonChene: { weapon: "staff" },
+  baton: { weapon: "staff" }, batonAstral: { weapon: "baton-astral" }, batonSauvage: { weapon: "baton-sauvage" }, batonComete: { weapon: "baton-comete" }, batonChene: { weapon: "baton-chene" },
   epee: { weapon: "sword" },
-  dague: { weapon: "dagger" }, lames: { weapon: "dagger" }, lameOmbre: { weapon: "dagger" },
-  bouclier: { weapon: "shield" }, egide: { weapon: "shield" },
-  faux: { weapon: "scythe" }, fauxAmes: { weapon: "scythe" },
+  dague: { weapon: "dagger" }, lames: { weapon: "lames-jumelles" }, lameOmbre: { weapon: "lame-ombre" },
+  bouclier: { weapon: "shield" }, egide: { weapon: "egide" },
+  faux: { weapon: "scythe" }, fauxAmes: { weapon: "faux-ames" },
   grimoire: { weapon: "grimoire" },
-  sceptre: { weapon: "scepter" }, masse: { weapon: "scepter" }, relique: { weapon: "scepter" },
-  cle: { weapon: "wrench" }, tourelle: { weapon: "wrench" }, canon: { weapon: "wrench" },
+  sceptre: { weapon: "scepter" }, masse: { weapon: "masse-sacree" }, relique: { weapon: "relique-sainte" },
+  cle: { weapon: "wrench" }, tourelle: { weapon: "tourelle" }, canon: { weapon: "canon-meca" }, kettlebell: { weapon: "kettlebell" },
   // objets ajoutés en novembre 2026 (dessins existants)
   debardeur: { outfit: "casual" }, kimono: { outfit: "kimono" }, togeEtoiles: { outfit: "robe" },
   plates: { outfit: "plates" }, armureAzur: { outfit: "azur" }, manteauRodeur: { outfit: "rodeur" }, armureTitan: { outfit: "titan" }, armureLegende: { outfit: "legende" },
-  rempart: { weapon: "shield" }, crocsNuit: { weapon: "dagger" }, murmure: { weapon: "dagger" },
-  batonNova: { weapon: "staff" }, batonMonde: { weapon: "staff" }, fauxEclipse: { weapon: "scythe" },
-  marteauAube: { weapon: "scepter" }, sceptreSoleil: { weapon: "scepter" }, codexInfini: { weapon: "grimoire" },
+  rempart: { weapon: "shield" }, crocsNuit: { weapon: "crocs-nuit" }, murmure: { weapon: "dagger" },
+  batonNova: { weapon: "baton-nova" }, batonMonde: { weapon: "baton-monde" }, fauxEclipse: { weapon: "scythe" },
+  marteauAube: { weapon: "marteau-aube" }, sceptreSoleil: { weapon: "scepter" }, codexInfini: { weapon: "grimoire" },
   railgun: { weapon: "wrench" }, cleMaitresse: { weapon: "wrench" }, lameTitans: { weapon: "lame-titans" },
   // armes dessinées avec Gemini (saison 2)
   hache: { weapon: "hache" }, fendeuse: { weapon: "fendeuse" }, briseMonts: { weapon: "brise-monts" },
