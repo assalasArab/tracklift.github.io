@@ -4,21 +4,21 @@
    - rejoint : ton profil public, onglets « Potes » (ajouter, demandes, liste, blocages),
      « Classement » et « Programmes » (programmes en commun, invitations), réglages, quitter.
    ═══════════════════════════════════════════════════════════ */
-import { showToast } from "./utils.js?v=20261212e";
-import { Perfs } from "./perfs.js?v=20261212e";
-import { Social, checkUsername } from "./social.js?v=20261212e";
-import { SharedPrograms, Community } from "./community.js?v=20261212e";
-import { streakAlive, weekKey } from "./social-stats.js?v=20261212e";
-import { avatarSvg } from "./avatar.js?v=20261212e";
-import { openCharacterWindow, profileAvatar } from "./avatar3-ui.js?v=20261212e";
-import { t, tn, esc, cap, openSheet, sheetHead, confirmSheet, personAvatar, nameOf, MASCOT, reducedMotion, shareLink, Bridge } from "./potes-ui.js?v=20261212e";
-import { openFriendPage, openMyProfileAsFriend } from "./potes-friend.js?v=20261212e";
-import { openSettings } from "./potes-settings.js?v=20261212e";
-import { boardHtml, celebrateRank, joinBoard, CRITERIA } from "./potes-board.js?v=20261212e";
-import { groupsPanelHtml, handleGroupsClick } from "./potes-programs.js?v=20261212e";
-import { groupsCardHtml, handleGroupsClick as handleGroupSessionsClick, Groups } from "./group-sessions.js?v=20261212e";
-import { Plans, planCardHtml } from "./planning.js?v=20261212e";
-import { Duels, duelCardHtml, handleDuelClick } from "./duel.js?v=20261212e";
+import { showToast } from "./utils.js?v=20261212f";
+import { Perfs } from "./perfs.js?v=20261212f";
+import { Social, checkUsername } from "./social.js?v=20261212f";
+import { SharedPrograms, Community } from "./community.js?v=20261212f";
+import { streakAlive, weekKey } from "./social-stats.js?v=20261212f";
+import { avatarSvg } from "./avatar.js?v=20261212f";
+import { openCharacterWindow, profileAvatar } from "./avatar3-ui.js?v=20261212f";
+import { t, tn, esc, cap, openSheet, sheetHead, confirmSheet, personAvatar, nameOf, MASCOT, reducedMotion, shareLink, Bridge } from "./potes-ui.js?v=20261212f";
+import { openFriendPage, openMyProfileAsFriend } from "./potes-friend.js?v=20261212f";
+import { openSettings } from "./potes-settings.js?v=20261212f";
+import { boardHtml, celebrateRank, joinBoard, CRITERIA } from "./potes-board.js?v=20261212f";
+import { groupsPanelHtml, handleGroupsClick } from "./potes-programs.js?v=20261212f";
+import { groupsCardHtml, handleGroupsClick as handleGroupSessionsClick, Groups } from "./group-sessions.js?v=20261212f";
+import { Plans, planCardHtml } from "./planning.js?v=20261212f";
+import { Duels, duelCardHtml, handleDuelClick } from "./duel.js?v=20261212f";
 
 const TABS = ["friends", "board", "programs"];
 

@@ -3751,6 +3751,18 @@ body.workout-map-open.in-workout .main { padding-bottom: calc(120px + env(safe-a
 @keyframes av3-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.012, 1.035); } }
 @keyframes av3-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
 @media (prefers-reduced-motion: reduce) { .av3-pet, .av3-pet.is-fly { animation: none; } }
+/* Devant le héros dans un décor peint (avatar3.js fxLayers) : chaque particule traverse le cadre
+   (--a : haut, --b : bas, --dx : dérive, --r : rotation, --o : opacité) ; is-up monte, is-float flotte sur place */
+.av3-fx-p { transform-box: fill-box; transform-origin: center; animation: av3-fx-fall 10s linear infinite; }
+.av3-fx-p.is-up { animation-name: av3-fx-up; }
+.av3-fx-p.is-float { animation-name: av3-fx-float; animation-timing-function: ease-in-out; animation-direction: alternate; }
+@keyframes av3-fx-fall { 0% { transform: translate(0, var(--a)) rotate(0deg); opacity: 0; } 10%, 85% { opacity: var(--o, 1); } 100% { transform: translate(var(--dx), var(--b)) rotate(var(--r, 0deg)); opacity: 0; } }
+@keyframes av3-fx-up { 0% { transform: translate(0, var(--b)); opacity: 0; } 15%, 80% { opacity: var(--o, 1); } 100% { transform: translate(var(--dx), var(--a)); opacity: 0; } }
+@keyframes av3-fx-float { 0% { transform: translate(0, 0); opacity: calc(var(--o, 1) * 0.25); } 100% { transform: translate(var(--dx), var(--dy)); opacity: var(--o, 1); } }
+/* aura des tenues mythiques : elle respire */
+.av3-aura { transform-box: fill-box; transform-origin: 50% 100%; animation: av3-aura 2.6s ease-in-out infinite; }
+@keyframes av3-aura { 0%, 100% { opacity: 0.92; transform: scale(1, 1); } 50% { opacity: 1; transform: scale(1.015, 1.03); } }
+@media (prefers-reduced-motion: reduce) { .av3-fx-p, .av3-aura { animation: none; } }
 /* ═══ Fenêtre du héros : carnet d'aventurier façon MMORPG (js/hero.js) ═══ */
 /* Raretés : cadre de couleur (--r) et texte lisible de la même famille (--rt) */
 .hx {
@@ -3864,7 +3876,9 @@ body.workout-map-open.in-workout .main { padding-bottom: calc(120px + env(safe-a
 @keyframes hxAura { from { opacity: 0.45; transform: scale(0.95); } to { opacity: 0.9; transform: scale(1.05); } }
 .hx-floor { position: absolute; left: 20%; right: 20%; bottom: 4.5%; height: 7%; z-index: 1; border-radius: 50%; background: radial-gradient(closest-side, rgba(43,38,32,0.32), transparent); }
 .hx-doll { position: relative; z-index: 2; width: 82%; max-width: 200px; margin-bottom: 5%; transform-origin: 50% 100%; animation: hxBreathe 3.6s ease-in-out infinite; }
-.hx-doll svg { display: block; width: 100%; height: auto; }
+.hx-doll svg { display: block; width: 100%; height: auto; overflow: visible; }   /* l'aura des tenues mythiques déborde du dessin */
+/* effets du décor peint par-dessus le héros (avatar3.js sceneFxSvg) */
+.av3-scene-fx { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }
 @keyframes hxBreathe { 0%, 100% { transform: none; } 50% { transform: translateY(-1.5px) scaleY(1.012); } }
 .hx-motes { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .hx-motes i { position: absolute; bottom: 14%; width: 6px; height: 6px; border-radius: 50%; background: color-mix(in srgb, var(--hx-class) 55%, #fff); opacity: 0; animation: hxMote 5.4s ease-in infinite; }

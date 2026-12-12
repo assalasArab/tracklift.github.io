@@ -2,10 +2,30 @@
    Nouveautés : à l'ouverture de l'appli, une fenêtre annonce la mise à jour
    (une seule fois par mise à jour et par téléphone). La plus récente en tête.
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261212e";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261212e";
+import { i18n } from "./i18n.js?v=20261212f";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261212f";
 
 export const PATCHES = [
+  {
+    id: "2026-12-12f",
+    shot: { before: "./assets/maj/2026-12-12-ambiance-avant.webp", after: "./assets/maj/2026-12-12-ambiance-apres.webp" },
+    fr: {
+      title: "Ton héros prend vie dans son décor",
+      items: [
+        "Chaque décor éclaire ton héros et son compagnon : lumière dorée en forêt, rouge sous l'éclipse, bleue la nuit…",
+        "Nouveau au Comptoir : les auras ! Flamme, fumée noire, vapeur noire, énergie, foudre, givre ou vent : chacune bouge à sa façon autour de ton héros et passe un peu devant lui.",
+        "La plupart de tes compagnons passent au style animé : trait plus net, ombres plus fines. Les autres arrivent bientôt."
+      ]
+    },
+    en: {
+      title: "Your hero comes alive in their scenery",
+      items: [
+        "Each backdrop now lights your hero and companion: golden light in the forest, red under the eclipse, blue at night…",
+        "New at the Counter: auras! Flame, black smoke, black vapour, energy, lightning, frost or wind: each one moves its own way around your hero and wraps a little in front of them.",
+        "Most of your companions switch to anime style: sharper lines, finer shading. The rest are on their way."
+      ]
+    }
+  },
   {
     id: "2026-12-12e",
     shot: { before: "./assets/maj/2026-12-12-decors-avant.webp", after: "./assets/maj/2026-12-12-decors-apres.webp" },

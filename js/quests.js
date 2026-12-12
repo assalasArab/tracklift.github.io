@@ -4,12 +4,12 @@
    et +20 si les trois sont faites), jusqu'à la fin de la semaine suivante.
    Noté dans la liste des achats : quest:<lundi>:<quête> { gift: { kind: "quest", ps } }.
    ═══════════════════════════════════════════════════════════ */
-import { DB } from "./db.js?v=20261212e";
-import { i18n } from "./i18n.js?v=20261212e";
-import { localKey } from "./streak.js?v=20261212e";
-import { digest, mondayOf, weekKeys, recordsBetween, isSession } from "./history.js?v=20261212e";
-import { openSheet, sheetHead, esc } from "./potes-ui.js?v=20261212e";
-import { showToast } from "./utils.js?v=20261212e";
+import { DB } from "./db.js?v=20261212f";
+import { i18n } from "./i18n.js?v=20261212f";
+import { localKey } from "./streak.js?v=20261212f";
+import { digest, mondayOf, weekKeys, recordsBetween, isSession } from "./history.js?v=20261212f";
+import { openSheet, sheetHead, esc } from "./potes-ui.js?v=20261212f";
+import { showToast } from "./utils.js?v=20261212f";
 
 export const QUEST_PS = 20;
 const FIRST_WEEK = "2026-11-30";

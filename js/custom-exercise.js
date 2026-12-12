@@ -3,8 +3,8 @@
    L'exercice produit a le même format que ceux de la base RepDB
    (muscles, type, matériel…), sans illustration.
    ═══════════════════════════════════════════════════════════ */
-import { MUSCLE_GROUP, MUSCLE_REGIONS, muscleName } from "./muscles.js?v=20261212e";
-import { uid } from "./utils.js?v=20261212e";
+import { MUSCLE_GROUP, MUSCLE_REGIONS, muscleName } from "./muscles.js?v=20261212f";
+import { uid } from "./utils.js?v=20261212f";
 
 const GROUP_TYPE = {
   pectoraux: "push", epaules: "push", triceps: "push",

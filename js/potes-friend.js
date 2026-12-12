@@ -2,16 +2,16 @@
    Page d'un pote : uniquement ce qu'il partage.
    Sert aussi à « voir mon profil comme un pote » (relu depuis Firestore).
    ═══════════════════════════════════════════════════════════ */
-import { showToast } from "./utils.js?v=20261212e";
-import { Social } from "./social.js?v=20261212e";
-import { streakAlive, weekKey, monthKey } from "./social-stats.js?v=20261212e";
-import { t, esc, openSheet, sheetHead, confirmSheet, personAvatar, nameOf, kg, sparkline, shortDate, MASCOT, Bridge } from "./potes-ui.js?v=20261212e";
-import { figureSvg } from "./avatar3.js?v=20261212e";
-import { CLASSES, className } from "./rpg.js?v=20261212e";
-import { emblemSvg } from "./rpg-art.js?v=20261212e";
-import { i18n } from "./i18n.js?v=20261212e";
-import { friendPerfsHtml, friendPerfsSignature, handleFriendPerfsClick, handleFriendPerfsChange } from "./potes-perfs.js?v=20261212e";
-import { titleText } from "./trophies.js?v=20261212e";
+import { showToast } from "./utils.js?v=20261212f";
+import { Social } from "./social.js?v=20261212f";
+import { streakAlive, weekKey, monthKey } from "./social-stats.js?v=20261212f";
+import { t, esc, openSheet, sheetHead, confirmSheet, personAvatar, nameOf, kg, sparkline, shortDate, MASCOT, Bridge } from "./potes-ui.js?v=20261212f";
+import { figureSvg } from "./avatar3.js?v=20261212f";
+import { CLASSES, className } from "./rpg.js?v=20261212f";
+import { emblemSvg } from "./rpg-art.js?v=20261212f";
+import { i18n } from "./i18n.js?v=20261212f";
+import { friendPerfsHtml, friendPerfsSignature, handleFriendPerfsClick, handleFriendPerfsChange } from "./potes-perfs.js?v=20261212f";
+import { titleText } from "./trophies.js?v=20261212f";
 
 const FLAME = `<svg class="pf-flame" viewBox="0 0 24 24" aria-hidden="true"><use href="#ps-icon"/></svg>`;
 const ORDER = ["hero", "streak", "sessions", "records", "curves", "program", "weight", "nutrition", "programs"];
@@ -29,7 +29,7 @@ export function sharedSectionsHtml(items, now = Date.now(), profile = null) {
     if (key === "hero") {
       // son personnage en entier : visage du profil + tenue, arme et couvre-chef partagés
       const L = i18n.getLanguage() === "en" ? "en" : "fr";
-      const look = { ...(profile?.avatar || {}), outfitArt: v.outfit || null, hatArt: v.hat || null, weaponArt: v.weapon || null, offhandArt: v.offhand || null, companionArt: v.companion || null };
+      const look = { ...(profile?.avatar || {}), outfitArt: v.outfit || null, hatArt: v.hat || null, weaponArt: v.weapon || null, offhandArt: v.offhand || null, companionArt: v.companion || null, auraArt: v.aura || null };
       const cls = CLASSES[v.cls] ? className(v.cls, L) : "";
       out.push(section(key, t("pfHero"), `<div class="pf-hero-body"><div class="pf-hero-fig">${figureSvg(look, { view: "full", size: 150, frame: true, gear: {}, label: t("pfHero") })}</div>
         <div class="pf-hero-id">${CLASSES[v.cls] ? emblemSvg(v.cls, { size: 44 }) : ""}<p class="pf-big">${esc(t("pfHeroLevel", { n: Number(v.level) || 1 }))}</p>${cls ? `<p class="pf-meta">${esc(cls)}</p>` : ""}${titleText(v.title) ? `<p class="pf-title-worn">${esc(titleText(v.title))}</p>` : ""}</div></div>`));

@@ -3,15 +3,15 @@
    (users/<uid> → rpg.look), publiée dans le profil des Potes.
    La fenêtre (équipement, apparence, boutique) est dans js/hero.js.
    ═══════════════════════════════════════════════════════════ */
-import { figureSvg, normalizeLook, visibleOutfit, visibleHat, visibleWeapon, visibleOffhand, visibleCompanion, DEFAULT_LOOK } from "./avatar3.js?v=20261212e";
-import { Social } from "./social.js?v=20261212e";
-import { normalizeAvatar } from "./avatar.js?v=20261212e";
-import { COSMETIC_BACKGROUNDS, COSMETICS, GEAR_ART, DEFAULT_OUTFIT, lookTag, cosmeticById } from "./cosmetics.js?v=20261212e";
-import { rpgState } from "./rpg-ui.js?v=20261212e";
-import { DB } from "./db.js?v=20261212e";
-import { GEAR, gearTag } from "./rpg.js?v=20261212e";
-import { openHero } from "./hero.js?v=20261212e";
-import { wornTitle } from "./trophies.js?v=20261212e";
+import { figureSvg, normalizeLook, visibleOutfit, visibleHat, visibleWeapon, visibleOffhand, visibleCompanion, visibleAura, DEFAULT_LOOK } from "./avatar3.js?v=20261212f";
+import { Social } from "./social.js?v=20261212f";
+import { normalizeAvatar } from "./avatar.js?v=20261212f";
+import { COSMETIC_BACKGROUNDS, COSMETICS, GEAR_ART, DEFAULT_OUTFIT, lookTag, cosmeticById } from "./cosmetics.js?v=20261212f";
+import { rpgState } from "./rpg-ui.js?v=20261212f";
+import { DB } from "./db.js?v=20261212f";
+import { GEAR, gearTag } from "./rpg.js?v=20261212f";
+import { openHero } from "./hero.js?v=20261212f";
+import { wornTitle } from "./trophies.js?v=20261212f";
 
 /* ─── Données : apparence enregistrée avec le personnage (users/<uid> → rpg.look) ─── */
 export function currentLook() { return normalizeLook((DB.getRpg() || {}).look); }
@@ -53,7 +53,7 @@ export function heroSummary() {
   const { ch } = rpgState();
   const look = currentLook();
   const gear = wornGear();
-  return { level: ch.level, cls: ch.cls.id, outfit: visibleOutfit(look, gear), weapon: visibleWeapon(look, gear) || null, offhand: visibleOffhand(look, gear) || null, companion: visibleCompanion(look) || null, hat: visibleHat(look) || null, title: wornTitle() };
+  return { level: ch.level, cls: ch.cls.id, outfit: visibleOutfit(look, gear), weapon: visibleWeapon(look, gear) || null, offhand: visibleOffhand(look, gear) || null, companion: visibleCompanion(look) || null, aura: visibleAura(look) || null, hat: visibleHat(look) || null, title: wornTitle() };
 }
 
 /** Met à jour le profil public si le personnage a changé (seulement dans la partie Potes) */
@@ -88,7 +88,7 @@ export function restoreLook() {
   const rpg = DB.getRpg() || {};
   const now = normalizeLook(rpg.look);
   const untouched = Object.entries(DEFAULT_LOOK).every(([key, value]) => now[key] === value)
-    && !now.costume && !now.weaponSkin && !now.companion && !now.hat;
+    && !now.costume && !now.weaponSkin && !now.companion && !now.aura && !now.hat;
   if (!untouched) return false;
   const saved = normalizeLook(avatar);
   const look = Object.fromEntries(Object.keys(DEFAULT_LOOK).map(key => [key, saved[key]]));

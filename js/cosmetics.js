@@ -4,12 +4,13 @@
    - weaponSkin : skin d'arme, posée sur l'emplacement « Arme »
    - hat        : couvre-chef (chapeau, capuche, casque…), sans bonus
    - companion  : compagnon à côté du personnage
+   - aura       : aura animée autour du personnage (à acheter au Comptoir)
    - bg         : fond derrière le personnage
    Une skin garde les bonus de l'équipement qu'elle recouvre.
    Dessins : pages « maj skin », découpées par _bench/avatar3-build.py
    (art.outfit / art.weapon = nom de la pièce dans js/avatar3-art.js).
    ═══════════════════════════════════════════════════════════ */
-import { SKIN_CATS } from "./skin-cats.js?v=20261212e";
+import { SKIN_CATS } from "./skin-cats.js?v=20261212f";
 
 /** Emplacements d'apparence, et l'emplacement d'équipement que chacun recouvre */
 export const LOOK_SLOTS = [
@@ -18,6 +19,7 @@ export const LOOK_SLOTS = [
   { key: "offhandSkin", covers: "offhand" },
   { key: "hat", covers: null },
   { key: "companion", covers: null },
+  { key: "aura", covers: null },
   { key: "bg", covers: null }
 ];
 
@@ -34,18 +36,34 @@ export const COSMETIC_BACKGROUNDS = [
   { id: "crepuscule", stops: ["#2c3e66", "#7b5cd6", "#ff8a3d"], color: "#7b5cd6", price: 220, fr: "Crépuscule", en: "Dusk" },
   { id: "arene", stops: ["#fbe39a", "#ff8a3d", "#c43c1e"], color: "#ff8a3d", price: 260, fr: "Arène", en: "Arena" },
   // décors de monde (12/12/2026), un par famille de tenues
-  { id: "foret-ruines", img: "foret-ruines", color: "#687955", price: 350, fr: "Forêt des ruines", en: "Forest of ruins" },
-  { id: "cerisiers", img: "cerisiers", color: "#afa89b", price: 350, fr: "Jardin des cerisiers", en: "Cherry garden" },
-  { id: "dojo-montagne", img: "dojo-montagne", color: "#988f7d", price: 350, fr: "Dojo de montagne", en: "Mountain dojo" },
-  { id: "toits-ville", img: "toits-ville", color: "#bc9a7f", price: 350, fr: "Toits de la vieille ville", en: "Old town rooftops" },
-  { id: "navire", img: "navire", color: "#929794", price: 350, fr: "Pont du navire", en: "Ship deck" },
-  { id: "temple-sacre", img: "temple-sacre", color: "#c8c4b7", price: 350, fr: "Temple sacré", en: "Sacred temple" },
-  { id: "citadelle-glace", img: "citadelle-glace", color: "#afc1ce", price: 350, fr: "Citadelle de glace", en: "Ice citadel" },
-  { id: "ville-nuit", img: "ville-nuit", color: "#3c4a5a", price: 350, fr: "Ville de nuit", en: "Night city" },
-  { id: "station", img: "station", color: "#77868f", price: 350, fr: "Station spatiale", en: "Space station" },
-  { id: "abime", img: "abime", color: "#473e40", price: 350, fr: "Royaume de l'Abîme", en: "Abyss kingdom" },
-  { id: "eclipse", img: "eclipse", color: "#724536", price: 350, fr: "Plaine de l'éclipse", en: "Eclipse plain" },
-  { id: "ciel-infini", img: "ciel-infini", color: "#323353", price: 350, fr: "Ciel infini", en: "Infinite sky" }
+  // light : la lumière du décor posée sur le héros et le compagnon (avatar3.js, lightLayers)
+  //   from : d'où elle vient (tl haut gauche, t haut, tr haut droite) ; key / k : teinte et force côté éclairé (soft-light) ;
+  //   shade / s0 / s1 : teinte de l'ombre et sa force côté éclairé puis côté opposé ; rim / r : liseré de lumière sur les bords
+  // fx : ce qui passe devant le héros (avatar3.js, FX : pétales, neige, braises…) ; grass : touffes d'herbe floues au premier plan, de cette couleur
+  { id: "foret-ruines", img: "foret-ruines", color: "#687955", price: 350, fr: "Forêt des ruines", en: "Forest of ruins",
+    light: { from: "tr", key: "#ffe08a", k: 0.5, shade: "#4f7a6a", s0: 0, s1: 0.45, rim: "#fff1b0", r: 1 }, fx: ["fireflies", "leaves"], grass: "#2f4a26" },
+  { id: "cerisiers", img: "cerisiers", color: "#afa89b", price: 350, fr: "Jardin des cerisiers", en: "Cherry garden",
+    light: { from: "tl", key: "#ffd6e4", k: 0.4, shade: "#a77aa8", s0: 0, s1: 0.35, rim: "#ffe0ec", r: 0.9 }, fx: ["petals"], grass: "#3d5a2e" },
+  { id: "dojo-montagne", img: "dojo-montagne", color: "#988f7d", price: 350, fr: "Dojo de montagne", en: "Mountain dojo",
+    light: { from: "tl", key: "#ffe2b0", k: 0.45, shade: "#7d7a9a", s0: 0, s1: 0.4, rim: "#fff0d0", r: 0.9 }, fx: ["leaves", "dust"], grass: "#3f4f2c" },
+  { id: "toits-ville", img: "toits-ville", color: "#bc9a7f", price: 350, fr: "Toits de la vieille ville", en: "Old town rooftops",
+    light: { from: "tr", key: "#ffb066", k: 0.6, shade: "#8a5a8a", s0: 0.05, s1: 0.45, rim: "#ffc07a", r: 1 }, fx: ["dust"] },
+  { id: "navire", img: "navire", color: "#929794", price: 350, fr: "Pont du navire", en: "Ship deck",
+    light: { from: "tl", key: "#fff4d0", k: 0.4, shade: "#4f86b8", s0: 0, s1: 0.35, rim: "#ffffff", r: 0.9 }, fx: ["spray", "sparkles"] },
+  { id: "temple-sacre", img: "temple-sacre", color: "#c8c4b7", price: 350, fr: "Temple sacré", en: "Sacred temple",
+    light: { from: "t", key: "#ffe7a0", k: 0.6, shade: "#c9a97a", s0: 0, s1: 0.25, rim: "#fff4c8", r: 1 }, fx: ["feathers", "sparkles"] },
+  { id: "citadelle-glace", img: "citadelle-glace", color: "#afc1ce", price: 350, fr: "Citadelle de glace", en: "Ice citadel",
+    light: { from: "tl", key: "#e6f6ff", k: 0.45, shade: "#6d95c9", s0: 0.05, s1: 0.45, rim: "#c8f4ff", r: 1 }, fx: ["snow"] },
+  { id: "ville-nuit", img: "ville-nuit", color: "#3c4a5a", price: 350, fr: "Ville de nuit", en: "Night city",
+    light: { from: "tr", key: "#9ec2ff", k: 0.35, shade: "#34508f", s0: 0.35, s1: 0.6, rim: "#b8d4ff", r: 1 }, fx: ["rain"] },
+  { id: "station", img: "station", color: "#77868f", price: 350, fr: "Station spatiale", en: "Space station",
+    light: { from: "t", key: "#d0f4ff", k: 0.4, shade: "#4f7a96", s0: 0.1, s1: 0.4, rim: "#9ef0ff", r: 1 }, fx: ["holo"] },
+  { id: "abime", img: "abime", color: "#473e40", price: 350, fr: "Royaume de l'Abîme", en: "Abyss kingdom",
+    light: { from: "t", key: "#ff9a6a", k: 0.35, shade: "#4a3060", s0: 0.3, s1: 0.6, rim: "#ff9a66", r: 0.9 }, fx: ["ash", "embers"] },
+  { id: "eclipse", img: "eclipse", color: "#724536", price: 350, fr: "Plaine de l'éclipse", en: "Eclipse plain",
+    light: { from: "t", key: "#ff6a40", k: 0.55, shade: "#7a2418", s0: 0.25, s1: 0.55, rim: "#ff6a3a", r: 1 }, fx: ["embers", "ash"] },
+  { id: "ciel-infini", img: "ciel-infini", color: "#323353", price: 350, fr: "Ciel infini", en: "Infinite sky",
+    light: { from: "tl", key: "#c8b0ff", k: 0.4, shade: "#3a3480", s0: 0.3, s1: 0.55, rim: "#c9b0ff", r: 1 }, fx: ["stars"] }
 ];
 // à changer si un décor est redessiné sous le même nom (sinon les téléphones gardent l'ancien)
 const DECOR_VERSION = "1";
@@ -127,6 +145,17 @@ export const COSMETICS = [
   { id: "comp-esprit-violet", slot: "companion", fr: "Esprit guerrier violet", en: "Violet warrior spirit", price: 0, wheel: true, rarity: "mythic", art: { companion: "esprit-violet" } },
   { id: "comp-chevalier-spectre", slot: "companion", fr: "Chevalier spectral", en: "Spectral knight", price: 0, wheel: true, rarity: "mythic", art: { companion: "chevalier-spectre" } },
   { id: "costume-loup-blanc", slot: "costume", fr: "Armure du Loup blanc", en: "White Wolf armour", price: 0, wheel: true, rarity: "mythic", art: { outfit: "loup-blanc" } },
+  // auras (12/12/2026) : à acheter au Comptoir, chacune avec sa façon de bouger, rendue dans Blender (png/aura)
+  // art.aura : assets/avatar3/aura-<nom>.webp ; color : sa teinte (liseré et voile sur le héros, étincelles) ;
+  // blend : "screen" pour celles qui brillent (elles éclairent le décor au lieu de le couvrir) ;
+  // devant : force de l'aura qui repasse devant le héros (bords et jambes) ; sparks: false : pas d'étincelles
+  { id: "aura-flamme", slot: "aura", fr: "Aura de flamme dorée", en: "Golden flame aura", price: 600, rarity: "legendary", art: { aura: "flamme" }, color: "#ffc23a", devant: 0.6 },
+  { id: "aura-fumee", slot: "aura", fr: "Aura de fumée noire", en: "Black smoke aura", price: 800, rarity: "mythic", art: { aura: "fumee" }, color: "#b04dff", devant: 0.55 },
+  { id: "aura-energie", slot: "aura", fr: "Aura d'énergie néon", en: "Neon energy aura", price: 600, rarity: "legendary", art: { aura: "energie" }, color: "#ff4fd8", blend: "screen", devant: 0.65 },
+  { id: "aura-foudre", slot: "aura", fr: "Aura de foudre", en: "Lightning aura", price: 800, rarity: "mythic", art: { aura: "foudre" }, color: "#7fe6ff", blend: "screen", devant: 0.75 },
+  { id: "aura-givre", slot: "aura", fr: "Aura de givre", en: "Frost aura", price: 450, rarity: "epic", art: { aura: "givre" }, color: "#cfeeff", devant: 0.55 },
+  { id: "aura-vapeur", slot: "aura", fr: "Aura de vapeur noire", en: "Black vapour aura", price: 700, rarity: "legendary", art: { aura: "vapeur" }, color: "#4a4652", sparks: false, devant: 0.35 },
+  { id: "aura-vent", slot: "aura", fr: "Aura du vent", en: "Wind aura", price: 450, rarity: "epic", art: { aura: "vent" }, color: "#5fe8a0", devant: 0.8 },
   // skins ajoutés avec l'outil de réglage (js/skin-cats.js) : gagnés au coffre
   ...(SKIN_CATS.extra || []).map(({ weight, ...item }) => ({ price: 0, wheel: true, rarity: "epic", ...item }))
 ];
@@ -166,6 +195,8 @@ export const DEFAULT_OUTFIT = "underwear";
 
 export const cosmeticById = id => (id ? COSMETICS.find(item => item.id === id) || null : null);
 export const cosmeticsFor = slot => COSMETICS.filter(item => item.slot === slot);
+/** Auras : nom du dessin → réglages (couleur, mélange) */
+export const AURAS = Object.fromEntries(COSMETICS.filter(c => c.slot === "aura").map(c => [c.art.aura, { color: c.color, blend: c.blend || "normal", devant: c.devant || 0, sparks: c.sparks !== false }]));
 export const lookTag = id => `look:${id}`;
 /** Skin qui se porte aussi en seconde main (bouclier) */
 export const canOffhand = item => !!item?.offhand;
