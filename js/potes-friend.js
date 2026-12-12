@@ -2,16 +2,16 @@
    Page d'un pote : uniquement ce qu'il partage.
    Sert aussi à « voir mon profil comme un pote » (relu depuis Firestore).
    ═══════════════════════════════════════════════════════════ */
-import { showToast } from "./utils.js?v=20261212d";
-import { Social } from "./social.js?v=20261212d";
-import { streakAlive, weekKey, monthKey } from "./social-stats.js?v=20261212d";
-import { t, esc, openSheet, sheetHead, confirmSheet, personAvatar, nameOf, kg, sparkline, shortDate, MASCOT, Bridge } from "./potes-ui.js?v=20261212d";
-import { figureSvg } from "./avatar3.js?v=20261212d";
-import { CLASSES, className } from "./rpg.js?v=20261212d";
-import { emblemSvg } from "./rpg-art.js?v=20261212d";
-import { i18n } from "./i18n.js?v=20261212d";
-import { friendPerfsHtml, friendPerfsSignature, handleFriendPerfsClick, handleFriendPerfsChange } from "./potes-perfs.js?v=20261212d";
-import { titleText } from "./trophies.js?v=20261212d";
+import { showToast } from "./utils.js?v=20261212e";
+import { Social } from "./social.js?v=20261212e";
+import { streakAlive, weekKey, monthKey } from "./social-stats.js?v=20261212e";
+import { t, esc, openSheet, sheetHead, confirmSheet, personAvatar, nameOf, kg, sparkline, shortDate, MASCOT, Bridge } from "./potes-ui.js?v=20261212e";
+import { figureSvg } from "./avatar3.js?v=20261212e";
+import { CLASSES, className } from "./rpg.js?v=20261212e";
+import { emblemSvg } from "./rpg-art.js?v=20261212e";
+import { i18n } from "./i18n.js?v=20261212e";
+import { friendPerfsHtml, friendPerfsSignature, handleFriendPerfsClick, handleFriendPerfsChange } from "./potes-perfs.js?v=20261212e";
+import { titleText } from "./trophies.js?v=20261212e";
 
 const FLAME = `<svg class="pf-flame" viewBox="0 0 24 24" aria-hidden="true"><use href="#ps-icon"/></svg>`;
 const ORDER = ["hero", "streak", "sessions", "records", "curves", "program", "weight", "nutrition", "programs"];

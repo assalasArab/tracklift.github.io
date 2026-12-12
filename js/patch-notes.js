@@ -2,10 +2,30 @@
    Nouveautés : à l'ouverture de l'appli, une fenêtre annonce la mise à jour
    (une seule fois par mise à jour et par téléphone). La plus récente en tête.
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261212d";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261212d";
+import { i18n } from "./i18n.js?v=20261212e";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261212e";
 
 export const PATCHES = [
+  {
+    id: "2026-12-12e",
+    shot: { before: "./assets/maj/2026-12-12-decors-avant.webp", after: "./assets/maj/2026-12-12-decors-apres.webp" },
+    fr: {
+      title: "De vrais décors pour ton héros",
+      items: [
+        "12 décors de monde peints au style animé, un par famille de tenues : forêt des ruines, dojo de montagne, citadelle de glace, ville de nuit, station spatiale…",
+        "Ils t'attendent dans la boutique du héros, rubrique Fonds, à 350 points spé.",
+        "Ton décor s'affiche derrière ton héros, et tes potes le voient aussi sur ta fiche."
+      ]
+    },
+    en: {
+      title: "Real scenery for your hero",
+      items: [
+        "12 world backdrops painted in anime style, one per outfit family: forest of ruins, mountain dojo, ice citadel, night city, space station…",
+        "Find them in the hero shop, under Backgrounds, for 350 spec points.",
+        "Your backdrop shows behind your hero, and your friends see it on your profile too."
+      ]
+    }
+  },
   {
     id: "2026-12-12d",
     shot: { before: "./assets/maj/2026-12-12-armes-avant.webp", after: "./assets/maj/2026-12-12-armes-apres.webp" },

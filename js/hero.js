@@ -8,21 +8,21 @@
    Un objet choisi s'essaie sur le personnage avant de l'acheter.
    Règles du jeu : js/rpg.js ; légendes : js/lore.js.
    ═══════════════════════════════════════════════════════════ */
-import { character, CLASSES, GEAR, SLOTS, isShield, STATS, STAT_INFO, ATTR_INFO, GATES, upcoming, allocate, resetClass, equip, gearTag, className, gearName, CLASS_CHANGE_PRICE } from "./rpg.js?v=20261212d";
-import { emblemSvg, statIcon, gearIcon, BRANCH_COLORS, rarityOf, rarityOfPrice, rarityByKey } from "./rpg-art.js?v=20261212d";
-import { openWheel, wheelState, discounted, wheelOpen, seasonUntil, inSeason } from "./gift-wheel.js?v=20261212d";
-import { figureSvg, FACE_OPTIONS, thumbUrl } from "./avatar3.js?v=20261212d";
-import { COSMETIC_BACKGROUNDS, COSMETICS, cosmeticById, lookTag, GEAR_ART } from "./cosmetics.js?v=20261212d";
-import { SKINS, HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261212d";
-import { currentLook, saveLook, ownsLook, wornGear, syncProfileAvatar, nextLookTag } from "./avatar3-ui.js?v=20261212d";
-import { rpgState, saveRpg, openClassChoice } from "./rpg-ui.js?v=20261212d";
-import { GEAR_LORE, LOOK_LORE, DYE_LORE, BRANCH_LORE, MERCHANT, loreText, pickLine } from "./lore.js?v=20261212d";
-import { i18n } from "./i18n.js?v=20261212d";
-import { showToast } from "./utils.js?v=20261212d";
-import { DB } from "./db.js?v=20261212d";
-import { Shop } from "./shop.js?v=20261212d";
-import { Social } from "./social.js?v=20261212d";
-import { openSheet, esc, cap, confirmSheet, reducedMotion, MASCOT } from "./potes-ui.js?v=20261212d";
+import { character, CLASSES, GEAR, SLOTS, isShield, STATS, STAT_INFO, ATTR_INFO, GATES, upcoming, allocate, resetClass, equip, gearTag, className, gearName, CLASS_CHANGE_PRICE } from "./rpg.js?v=20261212e";
+import { emblemSvg, statIcon, gearIcon, BRANCH_COLORS, rarityOf, rarityOfPrice, rarityByKey } from "./rpg-art.js?v=20261212e";
+import { openWheel, wheelState, discounted, wheelOpen, seasonUntil, inSeason } from "./gift-wheel.js?v=20261212e";
+import { figureSvg, FACE_OPTIONS, thumbUrl } from "./avatar3.js?v=20261212e";
+import { COSMETIC_BACKGROUNDS, COSMETICS, cosmeticById, lookTag, GEAR_ART, decorUrl } from "./cosmetics.js?v=20261212e";
+import { SKINS, HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261212e";
+import { currentLook, saveLook, ownsLook, wornGear, syncProfileAvatar, nextLookTag } from "./avatar3-ui.js?v=20261212e";
+import { rpgState, saveRpg, openClassChoice } from "./rpg-ui.js?v=20261212e";
+import { GEAR_LORE, LOOK_LORE, DYE_LORE, BRANCH_LORE, MERCHANT, loreText, pickLine } from "./lore.js?v=20261212e";
+import { i18n } from "./i18n.js?v=20261212e";
+import { showToast } from "./utils.js?v=20261212e";
+import { DB } from "./db.js?v=20261212e";
+import { Shop } from "./shop.js?v=20261212e";
+import { Social } from "./social.js?v=20261212e";
+import { openSheet, esc, cap, confirmSheet, reducedMotion, MASCOT } from "./potes-ui.js?v=20261212e";
 
 const PS = `<svg class="hx-ps" viewBox="0 0 24 24" aria-hidden="true"><use href="#ps-icon"/></svg>`;
 const ICON = {
@@ -164,7 +164,8 @@ const ownsGear = id => DB.getPurchases().some(p => p.id === gearTag(id));
 const rarityName = r => r[lang()];
 const zero = () => Object.fromEntries(STATS.map(s => [s, 0]));
 const bgOf = id => COSMETIC_BACKGROUNDS.find(b => b.id === id) || COSMETIC_BACKGROUNDS[0];
-const bgCss = bg => (bg.stops ? `linear-gradient(180deg, ${bg.stops.join(", ")})` : bg.color);
+// décor peint : posé en bas (le sol sous les pieds), sa teinte moyenne le temps qu'il charge ; mini : petite image des icônes
+const bgCss = (bg, mini = false) => (bg.img ? `url(${decorUrl(bg.img, mini)}) center bottom / cover no-repeat ${bg.color}` : bg.stops ? `linear-gradient(180deg, ${bg.stops.join(", ")})` : bg.color);
 const classColor = ch => BRANCH_COLORS[CLASSES[ch.cls.id].branch || "novice"];
 const dyeKey = part => (part === "hair" ? "hairColor" : "eyeColor");
 const freePoints = ch => (ch.cls.pending ? 0 : Math.max(0, ch.points.free));
@@ -227,7 +228,7 @@ function itemInfo(kind, id) {
   if (kind === "bg") {
     const bg = bgOf(id);
     return {
-      kind, id, slot: "bg", name: bg[L], type: t.type.bg, rarity: rarityOfPrice(bg.price), thumb: { bg: bgCss(bg) },
+      kind, id, slot: "bg", name: bg[L], type: t.type.bg, rarity: rarityOfPrice(bg.price), thumb: { bg: bgCss(bg, true) },
       lore: loreText(LOOK_LORE[id], L), price: bg.price, owned: ownsLook(id, bg.price), worn: look.bg === id,
       usable: true, afford: wallet.balance >= bg.price, reason: ""
     };

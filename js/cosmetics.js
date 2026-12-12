@@ -9,7 +9,7 @@
    Dessins : pages « maj skin », découpées par _bench/avatar3-build.py
    (art.outfit / art.weapon = nom de la pièce dans js/avatar3-art.js).
    ═══════════════════════════════════════════════════════════ */
-import { SKIN_CATS } from "./skin-cats.js?v=20261212d";
+import { SKIN_CATS } from "./skin-cats.js?v=20261212e";
 
 /** Emplacements d'apparence, et l'emplacement d'équipement que chacun recouvre */
 export const LOOK_SLOTS = [
@@ -21,7 +21,8 @@ export const LOOK_SLOTS = [
   { key: "bg", covers: null }
 ];
 
-/** Fonds : couleurs unies (libres) et dégradés (à débloquer avec des points spé) */
+/** Fonds : couleurs unies (libres), dégradés et décors de monde (à débloquer avec des points spé).
+    img : décor peint (assets/decors/<img>.webp, et <img>-mini.webp pour les icônes) ; color : sa teinte moyenne, le temps qu'il charge */
 export const COSMETIC_BACKGROUNDS = [
   { id: "menthe", color: "#bee7b8", price: 0, fr: "Menthe", en: "Mint" },
   { id: "sauge", color: "#d3dcbc", price: 0, fr: "Sauge", en: "Sage" },
@@ -31,8 +32,25 @@ export const COSMETIC_BACKGROUNDS = [
   { id: "aube", stops: ["#ffd5b0", "#f8d0d6", "#cde4ee"], color: "#f8d0d6", price: 120, fr: "Aube", en: "Dawn" },
   { id: "foret", stops: ["#d3dcbc", "#8fb38a", "#4e7a52"], color: "#8fb38a", price: 160, fr: "Forêt", en: "Forest" },
   { id: "crepuscule", stops: ["#2c3e66", "#7b5cd6", "#ff8a3d"], color: "#7b5cd6", price: 220, fr: "Crépuscule", en: "Dusk" },
-  { id: "arene", stops: ["#fbe39a", "#ff8a3d", "#c43c1e"], color: "#ff8a3d", price: 260, fr: "Arène", en: "Arena" }
+  { id: "arene", stops: ["#fbe39a", "#ff8a3d", "#c43c1e"], color: "#ff8a3d", price: 260, fr: "Arène", en: "Arena" },
+  // décors de monde (12/12/2026), un par famille de tenues
+  { id: "foret-ruines", img: "foret-ruines", color: "#687955", price: 350, fr: "Forêt des ruines", en: "Forest of ruins" },
+  { id: "cerisiers", img: "cerisiers", color: "#afa89b", price: 350, fr: "Jardin des cerisiers", en: "Cherry garden" },
+  { id: "dojo-montagne", img: "dojo-montagne", color: "#988f7d", price: 350, fr: "Dojo de montagne", en: "Mountain dojo" },
+  { id: "toits-ville", img: "toits-ville", color: "#bc9a7f", price: 350, fr: "Toits de la vieille ville", en: "Old town rooftops" },
+  { id: "navire", img: "navire", color: "#929794", price: 350, fr: "Pont du navire", en: "Ship deck" },
+  { id: "temple-sacre", img: "temple-sacre", color: "#c8c4b7", price: 350, fr: "Temple sacré", en: "Sacred temple" },
+  { id: "citadelle-glace", img: "citadelle-glace", color: "#afc1ce", price: 350, fr: "Citadelle de glace", en: "Ice citadel" },
+  { id: "ville-nuit", img: "ville-nuit", color: "#3c4a5a", price: 350, fr: "Ville de nuit", en: "Night city" },
+  { id: "station", img: "station", color: "#77868f", price: 350, fr: "Station spatiale", en: "Space station" },
+  { id: "abime", img: "abime", color: "#473e40", price: 350, fr: "Royaume de l'Abîme", en: "Abyss kingdom" },
+  { id: "eclipse", img: "eclipse", color: "#724536", price: 350, fr: "Plaine de l'éclipse", en: "Eclipse plain" },
+  { id: "ciel-infini", img: "ciel-infini", color: "#323353", price: 350, fr: "Ciel infini", en: "Infinite sky" }
 ];
+// à changer si un décor est redessiné sous le même nom (sinon les téléphones gardent l'ancien)
+const DECOR_VERSION = "1";
+/** Adresse d'un décor peint (mini : petite image pour les icônes de la boutique) */
+export const decorUrl = (img, mini = false) => `./assets/decors/${img}${mini ? "-mini" : ""}.webp?d=${DECOR_VERSION}`;
 
 /** Skins dessinées (apparence seule).
     wheel : costume qu'on ne trouve qu'à la Roue des cadeaux (js/gift-wheel.js) ; rarity : sa rareté */

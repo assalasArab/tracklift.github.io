@@ -11,9 +11,9 @@
    Une « skin » se pose sur l'emplacement de son équipement : elle remplace
    le dessin, les bonus restent ceux de l'équipement.
    ═══════════════════════════════════════════════════════════ */
-import { ART3 } from "./avatar3-art.js?v=20261212d";
-import { SKINS, HAIR_COLORS, EYE_COLORS } from "./avatar-parts.js?v=20261212d";
-import { COSMETIC_BACKGROUNDS, cosmeticById, GEAR_ART, DEFAULT_OUTFIT } from "./cosmetics.js?v=20261212d";
+import { ART3 } from "./avatar3-art.js?v=20261212e";
+import { SKINS, HAIR_COLORS, EYE_COLORS } from "./avatar-parts.js?v=20261212e";
+import { COSMETIC_BACKGROUNDS, cosmeticById, GEAR_ART, DEFAULT_OUTFIT, decorUrl } from "./cosmetics.js?v=20261212e";
 
 // à changer chaque fois qu'un dessin existant est remplacé sous le même nom (sinon les téléphones gardent l'ancien)
 const VERSION = "10";
@@ -163,9 +163,15 @@ function characterSvg(l, colors, id, gear) {
   return { defs, body };
 }
 
-function backgroundSvg(bg, [x, y, w, h], round, id) {
+function backgroundSvg(bg, [x, y, w, h], round, id, full) {
   const item = COSMETIC_BACKGROUNDS.find(b => b.id === bg) || COSMETIC_BACKGROUNDS[0];
   const shape = round ? `<circle cx="${x + w / 2}" cy="${y + h / 2}" r="${w / 2}"` : `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${w * 0.06}"`;
+  if (item.img) {
+    // décor peint : posé comme en pied (le sol sous les pieds), même dans le rond de la tête
+    const [fx, fy, fw, fh] = full || [x, y, w, h];
+    return `<defs><clipPath id="${id}-bgc">${shape}/></clipPath></defs>${shape} fill="${item.color}"/>`
+      + `<image href="${decorUrl(item.img)}" x="${fx}" y="${fy}" width="${fw}" height="${fh}" preserveAspectRatio="xMidYMax slice" clip-path="url(#${id}-bgc)"/>`;
+  }
   if (!item.stops) return `${shape} fill="${item.color}"/>`;
   const grad = `<linearGradient id="${id}-bg" x1="0" y1="0" x2="0" y2="1">${item.stops.map((c, i) => `<stop offset="${i / (item.stops.length - 1)}" stop-color="${c}"/>`).join("")}</linearGradient>`;
   return `<defs>${grad}</defs>${shape} fill="url(#${id}-bg)"/>`;
@@ -228,7 +234,7 @@ export function figureSvg(look, { view = "full", size = 120, label = "", frame =
   const clip = view === "head" ? `<clipPath id="${id}-clip"><circle cx="${box[0] + box[2] / 2}" cy="${box[1] + box[3] / 2}" r="${box[2] / 2}"/></clipPath>` : "";
   const back = !frame ? "" : view === "face"
     ? `<rect x="${box[0]}" y="${box[1]}" width="${box[2]}" height="${box[3]}" fill="${colors.skin}"/>`
-    : backgroundSvg(l.bg, box, view === "head", id);
+    : backgroundSvg(l.bg, box, view === "head", id, view === "head" ? viewBox("full", l) : null);
   return `<svg class="av3 av3-${view}${className ? ` ${className}` : ""}" viewBox="${box.join(" ")}" width="${size}" height="${height}" ${a11y} focusable="false">
     <defs>${defs}${clip}</defs>
     ${back}

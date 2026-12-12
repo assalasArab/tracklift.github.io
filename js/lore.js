@@ -409,7 +409,19 @@ export const LOOK_LORE = {
   aube: { fr: "L'heure où les plus motivés se lèvent pour s'entraîner.", en: "The hour when the most motivated get up to train." },
   foret: { fr: "La Forêt des Étirements, où même les branches touchent leurs orteils.", en: "The Stretching Forest, where even the branches touch their toes." },
   crepuscule: { fr: "La dernière lumière avant la fermeture de la salle.", en: "The last light before the gym closes." },
-  arene: { fr: "L'Arène de Fonte, où l'on vient battre ses records devant tout le royaume.", en: "The Iron Arena, where heroes beat their records in front of the whole kingdom." }
+  arene: { fr: "L'Arène de Fonte, où l'on vient battre ses records devant tout le royaume.", en: "The Iron Arena, where heroes beat their records in front of the whole kingdom." },
+  "foret-ruines": { fr: "Des ruines oubliées au cœur des bois. On dit qu'un héros y a fait ses toutes premières pompes.", en: "Forgotten ruins deep in the woods. Legend says a hero did his very first push-ups here." },
+  cerisiers: { fr: "Un jardin au printemps. Les pétales tombent pendant que tu souffles entre deux séries.", en: "A garden in spring. The petals fall while you catch your breath between sets." },
+  "dojo-montagne": { fr: "Un dojo perché dans les montagnes. Le maître compte chaque répétition, à voix haute.", en: "A dojo high in the mountains. The master counts every rep, out loud." },
+  "toits-ville": { fr: "Les toits de la vieille ville au coucher du soleil. Ici, on saute d'un toit à l'autre comme d'une série à l'autre.", en: "Old town rooftops at sunset. Here you leap from roof to roof like from set to set." },
+  navire: { fr: "Le pont d'un grand voilier. Hisser les voiles, c'est du tirage, matelot.", en: "The deck of a tall ship. Hoisting the sails is a pull day, sailor." },
+  "temple-sacre": { fr: "Un temple au-dessus des nuages. Son escalier n'a jamais de fin.", en: "A temple above the clouds. Its staircase never ends." },
+  "citadelle-glace": { fr: "Une forteresse gelée au sommet du monde. Même la barre y est glacée.", en: "A frozen fortress at the top of the world. Even the barbell is frozen here." },
+  "ville-nuit": { fr: "Les toits de la ville quand tout le monde dort. Sauf toi, qui finis ta série.", en: "The city rooftops while everyone sleeps. Except you, finishing your set." },
+  station: { fr: "Un hangar en orbite. Là-haut, personne ne t'entend grogner sur ta dernière rép.", en: "A hangar in orbit. Up there, no one can hear you grunt on your last rep." },
+  abime: { fr: "Un royaume tombé dans l'ombre. Seuls les plus réguliers osent s'y entraîner.", en: "A kingdom fallen into shadow. Only the most consistent dare to train here." },
+  eclipse: { fr: "Le ciel devient rouge chaque fois que quelqu'un saute le jour des jambes.", en: "The sky turns red whenever someone skips leg day." },
+  "ciel-infini": { fr: "Au-delà des étoiles, ta progression n'a plus de limite.", en: "Beyond the stars, your progress has no limit." }
 };
 
 /** Légende des teintures (« hair:rose » : cheveux roses, « eyes:violet » : yeux violets) */
