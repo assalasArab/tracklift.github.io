@@ -2,10 +2,30 @@
    Nouveautés : à l'ouverture de l'appli, une fenêtre annonce la mise à jour
    (une seule fois par mise à jour et par téléphone). La plus récente en tête.
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261212c";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261212c";
+import { i18n } from "./i18n.js?v=20261212d";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261212d";
 
 export const PATCHES = [
+  {
+    id: "2026-12-12d",
+    shot: { before: "./assets/maj/2026-12-12-armes-avant.webp", after: "./assets/maj/2026-12-12-armes-apres.webp" },
+    fr: {
+      title: "Tes armes passent au style animé",
+      items: [
+        "Les 25 premières armes du jeu sont redessinées : trait fin, métal qui brille, bois et cuir plus détaillés.",
+        "Leurs images dans la boutique aussi : tu vois l'arme telle qu'elle sera sur ton héros.",
+        "Même forme et mêmes couleurs : ton arme reste la tienne, elle est juste plus belle."
+      ]
+    },
+    en: {
+      title: "Your weapons go anime",
+      items: [
+        "The game's first 25 weapons are redrawn: thin lines, shiny metal, more detailed wood and leather.",
+        "Their shop pictures too: you see the weapon exactly as it will look on your hero.",
+        "Same shape and same colours: your weapon is still yours, it just looks better."
+      ]
+    }
+  },
   {
     id: "2026-12-12c",
     shot: { before: "./assets/maj/2026-12-12-tenues-avant.webp", after: "./assets/maj/2026-12-12-tenues-apres.webp" },
