@@ -11,12 +11,12 @@
    Une « skin » se pose sur l'emplacement de son équipement : elle remplace
    le dessin, les bonus restent ceux de l'équipement.
    ═══════════════════════════════════════════════════════════ */
-import { ART3 } from "./avatar3-art.js?v=20261212b";
-import { SKINS, HAIR_COLORS, EYE_COLORS } from "./avatar-parts.js?v=20261212b";
-import { COSMETIC_BACKGROUNDS, cosmeticById, GEAR_ART, DEFAULT_OUTFIT } from "./cosmetics.js?v=20261212b";
+import { ART3 } from "./avatar3-art.js?v=20261212c";
+import { SKINS, HAIR_COLORS, EYE_COLORS } from "./avatar-parts.js?v=20261212c";
+import { COSMETIC_BACKGROUNDS, cosmeticById, GEAR_ART, DEFAULT_OUTFIT } from "./cosmetics.js?v=20261212c";
 
 // à changer chaque fois qu'un dessin existant est remplacé sous le même nom (sinon les téléphones gardent l'ancien)
-const VERSION = "8";
+const VERSION = "9";
 const a3 = file => `./assets/avatar3/${file}.png?a=${VERSION}`;
 const pick = (list, id, fallback) => (list.find(item => item.id === id) || list.find(item => item.id === fallback) || list[0]);
 let serial = 0;

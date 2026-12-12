@@ -2,10 +2,30 @@
    Nouveautés : à l'ouverture de l'appli, une fenêtre annonce la mise à jour
    (une seule fois par mise à jour et par téléphone). La plus récente en tête.
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261212b";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261212b";
+import { i18n } from "./i18n.js?v=20261212c";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261212c";
 
 export const PATCHES = [
+  {
+    id: "2026-12-12c",
+    shot: { before: "./assets/maj/2026-12-12-tenues-avant.webp", after: "./assets/maj/2026-12-12-tenues-apres.webp" },
+    fr: {
+      title: "Tes tenues passent au style animé",
+      items: [
+        "Les 52 tenues sont redessinées : trait fin, ombres nettes, plus de détails.",
+        "Même forme et mêmes couleurs : ta tenue reste la tienne, elle est juste plus belle.",
+        "Ça complète le nouveau style du héros : coupes, yeux, bouches et corps sont déjà passés à l'animé."
+      ]
+    },
+    en: {
+      title: "Your outfits go anime",
+      items: [
+        "All 52 outfits are redrawn: thin lines, sharp shading, more detail.",
+        "Same shape and same colours: your outfit is still yours, it just looks better.",
+        "This completes your hero's new style: haircuts, eyes, mouths and body already went anime."
+      ]
+    }
+  },
   {
     id: "2026-12-12b",
     shot: { before: "./assets/maj/2026-12-12-avant.webp", after: "./assets/maj/2026-12-12-apres.webp" },

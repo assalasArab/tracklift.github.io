@@ -4,7 +4,7 @@
    une note manuscrite avec une flèche dessinée qui pointe vers un aperçu,
    un emplacement de dessin, puis la création du programme.
    ═══════════════════════════════════════════════════════════ */
-import { illu } from "./illustrations.js?v=20261212b";
+import { illu } from "./illustrations.js?v=20261212c";
 
 /* flèches au feutre ; chaque tracé finit par une pointe */
 const ARROWS = {
