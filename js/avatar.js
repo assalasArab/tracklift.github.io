@@ -5,14 +5,14 @@
    Les pièces sont des calques PNG ; les zones de peau, de cheveux et d'iris
    sont recoloriées à l'affichage (masque SVG rempli de la couleur choisie).
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261212f";
-import { escapeHtml, showToast } from "./utils.js?v=20261212f";
+import { i18n } from "./i18n.js?v=20261213a";
+import { escapeHtml, showToast } from "./utils.js?v=20261213a";
 import {
   SKINS, HAIR_COLORS, EYE_COLORS, BACKGROUNDS,
   FACES, BODIES, HAIRS, EYES, NOSES, MOUTHS, BEARDS, ACCESSORIES,
   AVATAR_CATEGORIES, LAYER_ORDER, TINTS
-} from "./avatar-parts.js?v=20261212f";
-import { figureSvg, normalizeLook } from "./avatar3.js?v=20261212f";
+} from "./avatar-parts.js?v=20261213a";
+import { figureSvg, normalizeLook } from "./avatar3.js?v=20261213a";
 
 const LISTS = {
   skin: SKINS, face: FACES, body: BODIES, hair: HAIRS, hairColor: HAIR_COLORS, eyes: EYES, eyeColor: EYE_COLORS,
@@ -38,6 +38,8 @@ function normalizeAvatar3(config) {
   const l = normalizeLook(config);
   const out = { v: 3, skin: l.skin, hairColor: l.hairColor, eyeColor: l.eyeColor, bg: l.bg, eyes: l.eyes, mouth: l.mouth, hair: l.hair, outfit: l.outfitArt || "underwear" };
   if (l.hatArt) out.accessory = l.hatArt;
+  // cicatrice : rangée dans « face », une clé de l'ancien avatar que les règles du profil acceptent déjà
+  if (l.scar) out.face = l.scar;
   return out;
 }
 

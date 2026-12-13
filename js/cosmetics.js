@@ -10,7 +10,7 @@
    Dessins : pages « maj skin », découpées par _bench/avatar3-build.py
    (art.outfit / art.weapon = nom de la pièce dans js/avatar3-art.js).
    ═══════════════════════════════════════════════════════════ */
-import { SKIN_CATS } from "./skin-cats.js?v=20261212f";
+import { SKIN_CATS } from "./skin-cats.js?v=20261213a";
 
 /** Emplacements d'apparence, et l'emplacement d'équipement que chacun recouvre */
 export const LOOK_SLOTS = [
@@ -146,13 +146,14 @@ export const COSMETICS = [
   { id: "comp-chevalier-spectre", slot: "companion", fr: "Chevalier spectral", en: "Spectral knight", price: 0, wheel: true, rarity: "mythic", art: { companion: "chevalier-spectre" } },
   { id: "costume-loup-blanc", slot: "costume", fr: "Armure du Loup blanc", en: "White Wolf armour", price: 0, wheel: true, rarity: "mythic", art: { outfit: "loup-blanc" } },
   // auras (12/12/2026) : à acheter au Comptoir, chacune avec sa façon de bouger, rendue dans Blender (png/aura)
-  // art.aura : assets/avatar3/aura-<nom>.webp ; color : sa teinte (liseré et voile sur le héros, étincelles) ;
-  // blend : "screen" pour celles qui brillent (elles éclairent le décor au lieu de le couvrir) ;
-  // devant : force de l'aura qui repasse devant le héros (bords et jambes) ; sparks: false : pas d'étincelles
-  { id: "aura-flamme", slot: "aura", fr: "Aura de flamme dorée", en: "Golden flame aura", price: 600, rarity: "legendary", art: { aura: "flamme" }, color: "#ffc23a", devant: 0.6 },
-  { id: "aura-fumee", slot: "aura", fr: "Aura de fumée noire", en: "Black smoke aura", price: 800, rarity: "mythic", art: { aura: "fumee" }, color: "#b04dff", devant: 0.55 },
-  { id: "aura-energie", slot: "aura", fr: "Aura d'énergie néon", en: "Neon energy aura", price: 600, rarity: "legendary", art: { aura: "energie" }, color: "#ff4fd8", blend: "screen", devant: 0.65 },
-  { id: "aura-foudre", slot: "aura", fr: "Aura de foudre", en: "Lightning aura", price: 800, rarity: "mythic", art: { aura: "foudre" }, color: "#7fe6ff", blend: "screen", devant: 0.75 },
+  // art.aura : assets/avatar3/aura-<nom>.webp ; color : sa teinte (liseré sur le héros, lueur au sol, étincelles) ;
+  // double : image en deux moitiés [derrière | devant] (simulation, png/aura/sim) ; blend : "screen" pour celles
+  // qui brillent ; devant : force de ce qui passe devant le héros ; sol : "lumiere" ou "ombre" à ses pieds ;
+  // sparks: false : pas d'étincelles ; rim: false : pas de liseré
+  { id: "aura-flamme", slot: "aura", fr: "Aura de flamme dorée", en: "Golden flame aura", price: 600, rarity: "legendary", art: { aura: "flamme" }, color: "#ffc23a", double: true, devant: 0.8, sol: "lumiere" },
+  { id: "aura-fumee", slot: "aura", fr: "Aura de fumée noire", en: "Black smoke aura", price: 800, rarity: "mythic", art: { aura: "fumee" }, color: "#b04dff", double: true, devant: 0.75, sol: "ombre" },
+  { id: "aura-energie", slot: "aura", fr: "Aura d'énergie néon", en: "Neon energy aura", price: 600, rarity: "legendary", art: { aura: "energie" }, color: "#ff4fd8", double: true, devant: 0.8, sol: "lumiere" },
+  { id: "aura-foudre", slot: "aura", fr: "Aura de foudre", en: "Lightning aura", price: 800, rarity: "mythic", art: { aura: "foudre" }, color: "#5fc8ff", double: true, devant: 0.85, sol: "lumiere" },
   { id: "aura-givre", slot: "aura", fr: "Aura de givre", en: "Frost aura", price: 450, rarity: "epic", art: { aura: "givre" }, color: "#cfeeff", devant: 0.55 },
   { id: "aura-vapeur", slot: "aura", fr: "Aura de vapeur noire", en: "Black vapour aura", price: 700, rarity: "legendary", art: { aura: "vapeur" }, color: "#4a4652", sparks: false, devant: 0.35 },
   { id: "aura-vent", slot: "aura", fr: "Aura du vent", en: "Wind aura", price: 450, rarity: "epic", art: { aura: "vent" }, color: "#5fe8a0", devant: 0.8 },
@@ -196,7 +197,7 @@ export const DEFAULT_OUTFIT = "underwear";
 export const cosmeticById = id => (id ? COSMETICS.find(item => item.id === id) || null : null);
 export const cosmeticsFor = slot => COSMETICS.filter(item => item.slot === slot);
 /** Auras : nom du dessin → réglages (couleur, mélange) */
-export const AURAS = Object.fromEntries(COSMETICS.filter(c => c.slot === "aura").map(c => [c.art.aura, { color: c.color, blend: c.blend || "normal", devant: c.devant || 0, sparks: c.sparks !== false }]));
+export const AURAS = Object.fromEntries(COSMETICS.filter(c => c.slot === "aura").map(c => [c.art.aura, { color: c.color, blend: c.blend || "normal", devant: c.devant, sparks: c.sparks !== false, double: !!c.double, sol: c.sol || null, rim: c.rim !== false }]));
 export const lookTag = id => `look:${id}`;
 /** Skin qui se porte aussi en seconde main (bouclier) */
 export const canOffhand = item => !!item?.offhand;

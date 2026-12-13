@@ -9,14 +9,14 @@
    Remplace les séances de groupe (js/group-sessions.js : les anciennes restent visibles jusqu'à leur fin).
    Le calendrier montre aussi les séances faites. « Ajouter à mon agenda » : un fichier .ics, le téléphone fait le rappel.
    ═══════════════════════════════════════════════════════════ */
-import { firestore } from "./firebase-config.js?v=20261212f";
-import { DB, localDayKey } from "./db.js?v=20261212f";
-import { Social } from "./social.js?v=20261212f";
-import { i18n } from "./i18n.js?v=20261212f";
-import { uid as newId, showToast } from "./utils.js?v=20261212f";
-import { Groups } from "./group-sessions.js?v=20261212f";
-import { isSession } from "./history.js?v=20261212f";
-import { openSheet, sheetHead, confirmSheet, esc, personAvatar, nameOf, Bridge } from "./potes-ui.js?v=20261212f";
+import { firestore } from "./firebase-config.js?v=20261213a";
+import { DB, localDayKey } from "./db.js?v=20261213a";
+import { Social } from "./social.js?v=20261213a";
+import { i18n } from "./i18n.js?v=20261213a";
+import { uid as newId, showToast } from "./utils.js?v=20261213a";
+import { Groups } from "./group-sessions.js?v=20261213a";
+import { isSession } from "./history.js?v=20261213a";
+import { openSheet, sheetHead, confirmSheet, esc, personAvatar, nameOf, Bridge } from "./potes-ui.js?v=20261213a";
 
 export const PLAN_BONUS = 15;
 const MAX_OTHERS = 3, MAX_INVITES = 5, KEEP_DAYS = 14;

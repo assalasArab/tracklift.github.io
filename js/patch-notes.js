@@ -2,10 +2,38 @@
    Nouveautés : à l'ouverture de l'appli, une fenêtre annonce la mise à jour
    (une seule fois par mise à jour et par téléphone). La plus récente en tête.
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261212f";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261212f";
+import { i18n } from "./i18n.js?v=20261213a";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261213a";
 
 export const PATCHES = [
+  {
+    id: "2026-12-13a",
+    shot: { before: "./assets/maj/2026-12-13-auras-avant.webp", after: "./assets/maj/2026-12-13-auras-apres.webp" },
+    fr: {
+      title: "Des auras refaites de zéro",
+      items: [
+        "Les auras sont maintenant de vraies flammes, fumées et énergies qui bougent autour de ton héros.",
+        "Elles passent derrière lui et devant lui, comme s'il était vraiment dedans, et ton visage reste toujours net.",
+        "Elles éclairent le sol à tes pieds, ou l'assombrissent pour les fumées.",
+        "Les 13 accessoires du Comptoir ont enfin leur dessin, dans le même style que les armes.",
+        "11 nouveaux regards dans Apparence > Yeux : chasseur, dragon, las, stratège, rage, mystique, samouraï, clin d'œil, et 3 inspirés de grands héros d'aventure.",
+        "Nouveau dans Apparence : les cicatrices ! 9 au choix (œil balafré, griffures, points de suture, brûlure…), à la couleur de ta peau. Tes potes les voient aussi.",
+        "Les cheveux longs (coupe ondulée, coupe du héros aux mèches) passent maintenant derrière les épaulières des armures au lieu de les recouvrir."
+      ]
+    },
+    en: {
+      title: "Auras remade from scratch",
+      items: [
+        "Auras are now real flames, smoke and energy moving around your hero.",
+        "They wrap behind and in front of your hero, as if they were really inside, and your face always stays clear.",
+        "They light up the ground at your feet, or darken it for the smoky ones.",
+        "The 13 accessories at the Counter finally have their own drawing, in the same style as the weapons.",
+        "11 new looks in Appearance > Eyes: hunter, dragon, weary, strategist, fury, mystic, samurai, wink, and 3 inspired by great adventure heroes.",
+        "New in Appearance: scars! 9 to choose from (slashed eye, claw marks, stitches, burn…), matching your skin tone. Your friends see them too.",
+        "Long hair (wavy cut, hero's cut with locks) now falls behind armour shoulder plates instead of covering them."
+      ]
+    }
+  },
   {
     id: "2026-12-12f",
     shot: { before: "./assets/maj/2026-12-12-ambiance-avant.webp", after: "./assets/maj/2026-12-12-ambiance-apres.webp" },

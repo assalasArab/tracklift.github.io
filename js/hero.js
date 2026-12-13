@@ -8,21 +8,21 @@
    Un objet choisi s'essaie sur le personnage avant de l'acheter.
    Règles du jeu : js/rpg.js ; légendes : js/lore.js.
    ═══════════════════════════════════════════════════════════ */
-import { character, CLASSES, GEAR, SLOTS, isShield, STATS, STAT_INFO, ATTR_INFO, GATES, upcoming, allocate, resetClass, equip, gearTag, className, gearName, CLASS_CHANGE_PRICE } from "./rpg.js?v=20261212f";
-import { emblemSvg, statIcon, gearIcon, BRANCH_COLORS, rarityOf, rarityOfPrice, rarityByKey } from "./rpg-art.js?v=20261212f";
-import { openWheel, wheelState, discounted, wheelOpen, seasonUntil, inSeason } from "./gift-wheel.js?v=20261212f";
-import { figureSvg, sceneFxSvg, FACE_OPTIONS, thumbUrl, auraThumbUrl } from "./avatar3.js?v=20261212f";
-import { COSMETIC_BACKGROUNDS, COSMETICS, cosmeticById, lookTag, GEAR_ART, decorUrl } from "./cosmetics.js?v=20261212f";
-import { SKINS, HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261212f";
-import { currentLook, saveLook, ownsLook, wornGear, syncProfileAvatar, nextLookTag } from "./avatar3-ui.js?v=20261212f";
-import { rpgState, saveRpg, openClassChoice } from "./rpg-ui.js?v=20261212f";
-import { GEAR_LORE, LOOK_LORE, DYE_LORE, BRANCH_LORE, MERCHANT, loreText, pickLine } from "./lore.js?v=20261212f";
-import { i18n } from "./i18n.js?v=20261212f";
-import { showToast } from "./utils.js?v=20261212f";
-import { DB } from "./db.js?v=20261212f";
-import { Shop } from "./shop.js?v=20261212f";
-import { Social } from "./social.js?v=20261212f";
-import { openSheet, esc, cap, confirmSheet, reducedMotion, MASCOT } from "./potes-ui.js?v=20261212f";
+import { character, CLASSES, GEAR, SLOTS, isShield, STATS, STAT_INFO, ATTR_INFO, GATES, upcoming, allocate, resetClass, equip, gearTag, className, gearName, CLASS_CHANGE_PRICE } from "./rpg.js?v=20261213a";
+import { emblemSvg, statIcon, gearIcon, BRANCH_COLORS, rarityOf, rarityOfPrice, rarityByKey } from "./rpg-art.js?v=20261213a";
+import { openWheel, wheelState, discounted, wheelOpen, seasonUntil, inSeason } from "./gift-wheel.js?v=20261213a";
+import { figureSvg, sceneFxSvg, FACE_OPTIONS, thumbUrl, auraThumbUrl, accThumbUrl } from "./avatar3.js?v=20261213a";
+import { COSMETIC_BACKGROUNDS, COSMETICS, cosmeticById, lookTag, GEAR_ART, decorUrl } from "./cosmetics.js?v=20261213a";
+import { SKINS, HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261213a";
+import { currentLook, saveLook, ownsLook, wornGear, syncProfileAvatar, nextLookTag } from "./avatar3-ui.js?v=20261213a";
+import { rpgState, saveRpg, openClassChoice } from "./rpg-ui.js?v=20261213a";
+import { GEAR_LORE, LOOK_LORE, DYE_LORE, BRANCH_LORE, MERCHANT, loreText, pickLine } from "./lore.js?v=20261213a";
+import { i18n } from "./i18n.js?v=20261213a";
+import { showToast } from "./utils.js?v=20261213a";
+import { DB } from "./db.js?v=20261213a";
+import { Shop } from "./shop.js?v=20261213a";
+import { Social } from "./social.js?v=20261213a";
+import { openSheet, esc, cap, confirmSheet, reducedMotion, MASCOT } from "./potes-ui.js?v=20261213a";
 
 const PS = `<svg class="hx-ps" viewBox="0 0 24 24" aria-hidden="true"><use href="#ps-icon"/></svg>`;
 const ICON = {
@@ -88,7 +88,7 @@ const TEXT = {
     validate: "Valider ({n})", cancel: "Annuler", saved: "Points placés.",
     reset: "Tout redistribuer", resetTitle: "Redistribuer tes points ?", resetText: "Tous tes points placés reviennent à placer. C'est gratuit.", resetOk: "Redistribuer",
     mirror: "Miroir", random: "Au hasard",
-    styleCats: { hair: "Coupe", eyes: "Yeux", mouth: "Bouche", skin: "Peau", dyes: "Teintures" },
+    styleCats: { hair: "Coupe", eyes: "Yeux", mouth: "Bouche", scar: "Cicatrice", skin: "Peau", dyes: "Teintures" }, noScar: "Sans cicatrice",
     hairDyes: "Cheveux", eyeDyes: "Yeux", dyeName: { hair: "Cheveux {c}", eyes: "Yeux {c}" },
     none: "Aucune", noneM: "Aucun", companionSoon: "Les premiers compagnons arrivent bientôt au Comptoir.",
     shopName: "Comptoir de la Fonte", merchant: "Le marchand",
@@ -134,7 +134,7 @@ const TEXT = {
     validate: "Confirm ({n})", cancel: "Cancel", saved: "Points assigned.",
     reset: "Reassign everything", resetTitle: "Reassign your points?", resetText: "All your assigned points go back to the pool. It's free.", resetOk: "Reassign",
     mirror: "Mirror", random: "Random",
-    styleCats: { hair: "Hair", eyes: "Eyes", mouth: "Mouth", skin: "Skin", dyes: "Dyes" },
+    styleCats: { hair: "Hair", eyes: "Eyes", mouth: "Mouth", scar: "Scar", skin: "Skin", dyes: "Dyes" }, noScar: "No scar",
     hairDyes: "Hair", eyeDyes: "Eyes", dyeName: { hair: "{c} hair", eyes: "{c} eyes" },
     none: "None", noneM: "None", companionSoon: "The first companions arrive at the Counter soon.",
     shopName: "The Iron Counter", merchant: "The merchant",
@@ -202,7 +202,7 @@ function itemInfo(kind, id) {
     const skin = cosmeticById(g.slot === "outfit" ? look.costume : g.slot === "weapon" ? (inOffhand ? look.offhandSkin : look.weaponSkin) : null);
     return {
       kind, id, slot: g.slot, name: gearName(id, L), type: t.type[g.slot], rarity: g.req.level >= 90 ? rarityByKey("mythic") : rarityOf(g.req.level),
-      thumb: art ? { img: thumbUrl(art.outfit ? "outfit" : "weapon", art.outfit || art.weapon) } : { icon: g.art },
+      thumb: art ? { img: thumbUrl(art.outfit ? "outfit" : "weapon", art.outfit || art.weapon) } : accThumbUrl(id) ? { img: accThumbUrl(id) } : { icon: g.art },
       bonus: g.bonus,
       req: [
         { text: fill(t.reqLevel, { n: g.req.level }), ok: levelOk },
@@ -548,12 +548,15 @@ export function openHero({ tab = "hero", slot = null, onChange } = {}) {
   const mirror = () => {
     const t = T();
     const look = currentLook();
-    const cats = ["hair", "eyes", "mouth", "skin", "dyes"];
+    const cats = ["hair", "eyes", "mouth", "scar", "skin", "dyes"];
     const chips = `<div class="hx-chips" role="radiogroup" aria-label="${esc(t.mirror)}">${cats.map(c => `<button type="button" role="radio" class="hx-chip" aria-checked="${st.styleCat === c}" data-hx-style="${c}">${esc(t.styleCats[c])}</button>`).join("")}</div>`;
     let body;
-    if (["hair", "eyes", "mouth"].includes(st.styleCat)) {
+    if (["hair", "eyes", "mouth", "scar"].includes(st.styleCat)) {
       const key = st.styleCat;
-      body = `<div class="hx-faces">${FACE_OPTIONS[key].map((opt, i) => `<button type="button" class="hx-face${look[key] === opt ? " is-on" : ""}" data-hx-face="${key}|${opt}" aria-pressed="${look[key] === opt}" aria-label="${esc(`${t.styleCats[key]} ${i + 1}`)}">${figureSvg({ ...look, [key]: opt, ...(key === "hair" ? { hat: null, hatArt: null } : {}) }, { view: key === "hair" ? "head" : "face", size: 72 })}</button>`).join("")}</div>`;
+      // cicatrice : « sans » en premier ; vignette de toute la tête (une cicatrice peut être sur le front ou la mâchoire)
+      const opts = key === "scar" ? [null, ...FACE_OPTIONS.scar] : FACE_OPTIONS[key];
+      const label = (opt, i) => (key === "scar" ? (opt ? `${t.styleCats.scar} ${i}` : t.noScar) : `${t.styleCats[key]} ${i + 1}`);
+      body = `<div class="hx-faces">${opts.map((opt, i) => `<button type="button" class="hx-face${look[key] === opt ? " is-on" : ""}" data-hx-face="${key}|${opt || ""}" aria-pressed="${look[key] === opt}" aria-label="${esc(label(opt, i))}">${figureSvg({ ...look, [key]: opt, ...(key === "hair" || key === "scar" ? { hat: null, hatArt: null } : {}) }, { view: key === "hair" || key === "scar" ? "head" : "face", size: 72 })}</button>`).join("")}</div>`;
     } else if (st.styleCat === "skin") {
       body = `<div class="hx-colors">${SKINS.map(c => `<button type="button" class="hx-color${look.skin === c.id ? " is-on" : ""}" style="--c:${c.color}" data-hx-skin="${c.id}" aria-pressed="${look.skin === c.id}" aria-label="${esc(cap(i18n.t(`avatarParts.skin.${c.id}`)))}"></button>`).join("")}</div>`;
     } else {
@@ -968,7 +971,7 @@ export function openHero({ tab = "hero", slot = null, onChange } = {}) {
     const style = el("[data-hx-style]");
     if (style) { st.styleCat = style.dataset.hxStyle; draw({ focus: `[data-hx-style="${st.styleCat}"]` }); return; }
     const face = el("[data-hx-face]");
-    if (face) { const [key, opt] = face.dataset.hxFace.split("|"); saveLook({ [key]: opt }); changed(); draw({ focus: `[data-hx-face="${key}|${opt}"]` }); return; }
+    if (face) { const [key, opt] = face.dataset.hxFace.split("|"); saveLook({ [key]: opt || null }); changed(); draw({ focus: `[data-hx-face="${key}|${opt}"]` }); return; }
     const skin = el("[data-hx-skin]");
     if (skin) { saveLook({ skin: skin.dataset.hxSkin }); changed(); draw({ focus: `[data-hx-skin="${skin.dataset.hxSkin}"]` }); return; }
     const dye = el("[data-hx-dye]");
@@ -982,7 +985,7 @@ export function openHero({ tab = "hero", slot = null, onChange } = {}) {
     if (el("[data-hx-random]")) {
       const r = list => list[Math.floor(Math.random() * list.length)];
       const hairs = HAIR_COLORS.filter(c => Shop.owned("hairColor", c.id));
-      saveLook({ hair: r(FACE_OPTIONS.hair), eyes: r(FACE_OPTIONS.eyes), mouth: r(FACE_OPTIONS.mouth), hairColor: r(hairs).id });
+      saveLook({ hair: r(FACE_OPTIONS.hair), eyes: r(FACE_OPTIONS.eyes), mouth: r(FACE_OPTIONS.mouth), hairColor: r(hairs).id, scar: FACE_OPTIONS.scar.length && Math.random() < 0.3 ? r(FACE_OPTIONS.scar) : null });
       changed();
       draw({ focus: "[data-hx-random]" });
       return;

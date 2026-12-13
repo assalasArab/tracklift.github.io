@@ -11,20 +11,25 @@
    Une « skin » se pose sur l'emplacement de son équipement : elle remplace
    le dessin, les bonus restent ceux de l'équipement.
    ═══════════════════════════════════════════════════════════ */
-import { ART3 } from "./avatar3-art.js?v=20261212f";
-import { SKINS, HAIR_COLORS, EYE_COLORS } from "./avatar-parts.js?v=20261212f";
-import { COSMETIC_BACKGROUNDS, AURAS, cosmeticById, GEAR_ART, DEFAULT_OUTFIT, decorUrl } from "./cosmetics.js?v=20261212f";
+import { ART3 } from "./avatar3-art.js?v=20261213a";
+import { SKINS, HAIR_COLORS, EYE_COLORS } from "./avatar-parts.js?v=20261213a";
+import { COSMETIC_BACKGROUNDS, AURAS, cosmeticById, GEAR_ART, DEFAULT_OUTFIT, decorUrl } from "./cosmetics.js?v=20261213a";
 
 // à changer chaque fois qu'un dessin existant est remplacé sous le même nom (sinon les téléphones gardent l'ancien)
-const VERSION = "11";
+const VERSION = "12";
 const a3 = file => `./assets/avatar3/${file}.png?a=${VERSION}`;
 const pick = (list, id, fallback) => (list.find(item => item.id === id) || list.find(item => item.id === fallback) || list[0]);
 let serial = 0;
 
+// yeux gardés pour les skins de regard (bientôt au Comptoir) : pas dans la liste libre
+const HELD_EYES = new Set(["e19", "e20", "e21", "e22", "e23"]);
+
 export const FACE_OPTIONS = {
-  eyes: Object.keys(ART3.eyes || {}),
+  eyes: Object.keys(ART3.eyes || {}).filter(k => !HELD_EYES.has(k)),
   mouth: Object.keys(ART3.mouth || {}),
-  hair: Object.keys(ART3.hair || {})
+  hair: Object.keys(ART3.hair || {}),
+  // cicatrices du visage (facultatives : sans cicatrice par défaut)
+  scar: Object.keys(ART3.scar || {})
 };
 
 /** Par défaut : les yeux, la bouche et la coupe du premier dessin */
@@ -32,6 +37,8 @@ export const DEFAULT_LOOK = { skin: "s2", hairColor: "roux", eyeColor: "bleu", b
 
 export function normalizeLook(look) {
   const l = { ...DEFAULT_LOOK, ...(look || {}) };
+  // cicatrice : « scar » dans son propre look ; dans le profil public elle voyage dans « face » (clé déjà permise par les règles)
+  const scar = l.scar !== undefined ? l.scar : l.face;
   const option = key => (FACE_OPTIONS[key].includes(l[key]) ? l[key] : FACE_OPTIONS[key].includes(DEFAULT_LOOK[key]) ? DEFAULT_LOOK[key] : FACE_OPTIONS[key][0]);
   return {
     skin: pick(SKINS, l.skin, DEFAULT_LOOK.skin).id,
@@ -39,6 +46,7 @@ export function normalizeLook(look) {
     eyeColor: pick(EYE_COLORS, l.eyeColor, DEFAULT_LOOK.eyeColor).id,
     bg: pick(COSMETIC_BACKGROUNDS, l.bg, DEFAULT_LOOK.bg).id,
     eyes: option("eyes"), mouth: option("mouth"), hair: option("hair"),
+    scar: ART3.scar?.[scar] ? scar : null,
     costume: l.costume || null,
     weaponSkin: l.weaponSkin || null,
     offhandSkin: l.offhandSkin || null,
@@ -62,6 +70,13 @@ export function normalizeLook(look) {
 const center = box => [box[0] + box[2] / 2, box[1] + box[3] / 2];
 const at = ([x, y, w, h]) => `x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"`;
 const img = (file, box) => `<image href="${a3(file)}" ${at(box)}/>`;
+
+/** Teinte d'une cicatrice : la peau tirée vers un rose brun (plus claire sur les peaux foncées, plus rose sur les claires) */
+function scarTone(skin) {
+  const c = [1, 3, 5].map(i => parseInt(skin.slice(i, i + 2), 16));
+  const t = [176, 92, 96];
+  return `#${c.map((v, i) => Math.round(v * 0.55 + t[i] * 0.45).toString(16).padStart(2, "0")).join("")}`;
+}
 
 /** Couleur à plat dans un masque (peau, iris) */
 function tinted(id, file, box, color) {
@@ -94,6 +109,9 @@ export const visibleOffhand = (look, gear) => wornPieces(normalizeLook(look), ge
 
 /** Vignette d'une aura (une image de l'aura autour d'une silhouette, pour les icônes) */
 export const auraThumbUrl = name => `./assets/avatar3/aura-${name}-mini.webp?a=${VERSION}`;
+/** Dessin d'un accessoire (il ne se porte pas sur le héros : seulement dans le sac et la boutique), sinon null */
+const ACC_DRAWN = new Set(["bracelet", "plume", "anneau", "pendentif", "talisman", "couronne", "ceinture", "chrono", "amulette", "chevaliere", "monocle", "plumePhenix", "couronneEternelle"]);
+export const accThumbUrl = id => (ACC_DRAWN.has(id) ? `./assets/avatar3/thumb-acc-${id}.webp?a=${VERSION}` : null);
 /** Adresse du dessin d'une pièce */
 export const pieceUrl = (cat, name) => (ART3[cat]?.[name] ? a3(`${cat}-${name}`) : null);
 /** Miniature d'une pièce pour les icônes (thumb : dessin à part, ex. arme du dos aux deux morceaux rapprochés, dague sans sa sangle) */
@@ -105,6 +123,10 @@ export const visibleOutfit = (look, gear) => wornPieces(normalizeLook(look), gea
 /** Couvre-chef et coupe ensemble. Réglage propre à chaque coupe (outil _bench/calibre) :
     ART3.hat[chapeau].fit[coupe] = { box (place du chapeau), hairBox (place de la coupe dessous),
     hair : "show" | "hide" | "brim" (cachée au-dessus du bord) | "mask" (cachée là où c'est peint), back (derrière les cheveux) } */
+/* coupes longues : sous cette ligne (vers la bouche), les mèches passent derrière la tenue
+   (cachées là où elle est peinte), sinon elles recouvrent les épaulières des armures */
+const HAIR_BEHIND = { h19: 390, h20: 390 };
+
 function headwear(l, worn) {
   const Ht = (worn.hat && ART3.hat?.[worn.hat]) || null;
   const Hh = ART3.hair?.[l.hair] || null;
@@ -280,52 +302,65 @@ export function sceneFxSvg(bgId) {
   return `<svg class="av3-scene-fx" viewBox="0 0 600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><defs>${fx.defs}</defs>${fx.body}</svg>`;
 }
 
-/* Aura (emplacement « aura », achetée au Comptoir ; les potes la voient aussi) : flamme, fumée, énergie,
-   foudre, givre ou vent, chacune avec sa façon de bouger, rendue dans Blender autour de la silhouette du héros
-   (png/aura : champ.py, aura-blender.py, monter.py), en image animée qui boucle derrière lui ;
-   image fixe si l'appareil demande moins d'animations. Elle teinte et borde le héros de sa couleur,
-   repasse devant lui sur ses bords et vers ses pieds (il baigne dedans, sa tête reste nette),
-   et des étincelles montent devant lui. */
+/* Aura (emplacement « aura », achetée au Comptoir ; les potes la voient aussi) : chacune bouge à sa façon.
+   Les nouvelles (double) sortent d'une vraie simulation de feu ou de fumée dans Blender autour d'un corps 3D
+   à la forme du héros (png/aura/sim : prep_corps.py, sim.py, montage.py) : une image animée qui boucle, en deux
+   moitiés, à gauche ce qui est derrière le héros, à droite ce qui passe devant lui (déjà effacé sur sa tête) ;
+   la même image pour les deux, donc toujours synchronisées. Les anciennes (png/aura : aura-blender.py) : une
+   seule image derrière lui, recopiée devant sur ses bords et ses jambes. Image fixe si l'appareil demande moins
+   d'animations. Autour : un liseré de sa couleur sur son contour (lumière venue de derrière), une lueur ou une
+   ombre au sol à ses pieds, des étincelles qui montent. */
 const AURA_BOX = [150, -230, 724, 1240];
 const calme = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 function auraLayers(id, name) {
-  const { color, blend, devant, sparks: withSparks } = AURAS[name];
+  const { color, blend, devant, sparks: withSparks, double, sol, rim } = AURAS[name];
   const grads = new Map();
   const sparks = !withSparks ? "" : particles(id + "-au", { n: 10, move: "up", shape: "glow", colors: [color, "#ffffff"], size: [4, 7], dur: [2.5, 5], dx: 40 }, [FEET[0] - 190, 150, 380, 850], seeded(color), grads);
   const file = `./assets/avatar3/aura-${name}${calme() ? "-fixe" : ""}.webp?a=${VERSION}`;
-  // l'aura éclaire le héros : un voile très léger de sa couleur (un peu plus fort vers les pieds, d'où elle monte)
-  // et un liseré de sa couleur sur tout son contour, comme une lumière venue de derrière
-  const defs = `<mask id="${id}-am" maskUnits="userSpaceOnUse" x="-300" y="-300" width="1624" height="1624" style="mask-type:alpha"><use href="#${id}-who"/></mask>`
-    + `<linearGradient id="${id}-ag" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${color}" stop-opacity="0.4"/><stop offset="1" stop-color="${color}" stop-opacity="0.15"/></linearGradient>`
-    + `<filter id="${id}-ar" x="-300" y="-300" width="1624" height="1624" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">`
-    + `<feMorphology in="SourceAlpha" operator="erode" radius="5" result="e"/>`
-    + `<feComposite in="SourceAlpha" in2="e" operator="out" result="edge"/>`
-    + `<feGaussianBlur in="edge" stdDeviation="3" result="b"/>`
-    + `<feComposite in="b" in2="SourceAlpha" operator="in" result="m"/>`
-    + `<feFlood flood-color="${color}"/><feComposite in2="m" operator="in"/></filter>`
-    // où l'aura repasse devant : une bande le long des bords du héros, et ses jambes (de plus en plus vers les pieds),
-    // presque rien sur la tête
-    + `<filter id="${id}-afb" x="-300" y="-300" width="1624" height="1624" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">`
-    + `<feMorphology in="SourceAlpha" operator="erode" radius="24" result="e"/>`
-    + `<feComposite in="SourceAlpha" in2="e" operator="out" result="band"/>`
-    + `<feGaussianBlur in="band" stdDeviation="10" result="b"/>`
-    + `<feComposite in="b" in2="SourceAlpha" operator="in" result="m"/>`
-    + `<feFlood flood-color="#fff"/><feComposite in2="m" operator="in"/></filter>`
-    + `<filter id="${id}-afw" x="-300" y="-300" width="1624" height="1624" filterUnits="userSpaceOnUse"><feFlood flood-color="#fff"/><feComposite in2="SourceAlpha" operator="in"/></filter>`
-    + `<linearGradient id="${id}-afz" x1="0" y1="0" x2="0" y2="1"><stop offset="0.55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0.9"/></linearGradient>`
-    + `<linearGradient id="${id}-afg" x1="0" y1="0" x2="0" y2="1"><stop offset="0.46" stop-color="#000" stop-opacity="1"/><stop offset="0.66" stop-color="#000" stop-opacity="0"/></linearGradient>`;
-  const r = `x="${FEET[0] - 300}" y="0" width="600" height="1024"`;
-  const zone = `<mask id="${id}-afzm" maskUnits="userSpaceOnUse" x="-300" y="-300" width="1624" height="1624"><rect ${r} fill="url(#${id}-afz)"/></mask>`
-    + `<mask id="${id}-afm" maskUnits="userSpaceOnUse" x="-300" y="-300" width="1624" height="1624">`
-    + `<use href="#${id}-who" filter="url(#${id}-afb)"/><use href="#${id}-who" filter="url(#${id}-afw)" mask="url(#${id}-afzm)"/>`
-    + `<rect ${r} fill="url(#${id}-afg)"/></mask>`;
   const mix = blend === "normal" ? "" : ` style="mix-blend-mode:${blend}"`;
+  // une moitié de l'image double, posée sur la zone de l'aura
+  const half = k => `<svg ${at(AURA_BOX)} viewBox="${k} 0 1 1" preserveAspectRatio="none" overflow="hidden"><image href="${file}" width="2" height="1" preserveAspectRatio="none"/></svg>`;
+  let defs = `<filter id="${id}-ar" x="-300" y="-300" width="1624" height="1624" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">`
+    + `<feMorphology in="SourceAlpha" operator="erode" radius="${double ? 3 : 5}" result="e"/>`
+    + `<feComposite in="SourceAlpha" in2="e" operator="out" result="edge"/>`
+    + `<feGaussianBlur in="edge" stdDeviation="${double ? 2 : 3}" result="b"/>`
+    + `<feComposite in="b" in2="SourceAlpha" operator="in" result="m"/>`
+    + `<feFlood flood-color="${color}"/><feComposite in2="m" operator="in"/></filter>`;
+  // au sol : la lumière de l'aura (ou l'ombre de la fumée) sous ses pieds
+  let ground = "";
+  if (sol) {
+    const glow = sol === "lumiere";
+    defs += `<radialGradient id="${id}-asl"><stop offset="0" stop-color="${glow ? color : "#120c18"}" stop-opacity="${glow ? 0.75 : 0.55}"/><stop offset="1" stop-color="${glow ? color : "#120c18"}" stop-opacity="0"/></radialGradient>`;
+    ground = `<ellipse cx="${FEET[0]}" cy="${FEET[1] - 4}" rx="210" ry="44" fill="url(#${id}-asl)" style="mix-blend-mode:${glow ? "screen" : "multiply"}"/>`;
+  }
+  let back, front = "";
+  if (double) {
+    back = `${ground}<g class="av3-aura-d"${mix}>${half(0)}</g>`;
+    front = `<g opacity="${devant ?? 1}"${mix}>${half(1)}</g>`;
+  } else {
+    // ancienne aura : la même image recopiée devant, sur les bords du héros et ses jambes, jamais sur la tête
+    const r = `x="${FEET[0] - 300}" y="0" width="600" height="1024"`;
+    defs += `<filter id="${id}-afb" x="-300" y="-300" width="1624" height="1624" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">`
+      + `<feMorphology in="SourceAlpha" operator="erode" radius="24" result="e"/>`
+      + `<feComposite in="SourceAlpha" in2="e" operator="out" result="band"/>`
+      + `<feGaussianBlur in="band" stdDeviation="10" result="b"/>`
+      + `<feComposite in="b" in2="SourceAlpha" operator="in" result="m"/>`
+      + `<feFlood flood-color="#fff"/><feComposite in2="m" operator="in"/></filter>`
+      + `<filter id="${id}-afw" x="-300" y="-300" width="1624" height="1624" filterUnits="userSpaceOnUse"><feFlood flood-color="#fff"/><feComposite in2="SourceAlpha" operator="in"/></filter>`
+      + `<linearGradient id="${id}-afz" x1="0" y1="0" x2="0" y2="1"><stop offset="0.55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0.9"/></linearGradient>`
+      + `<linearGradient id="${id}-afg" x1="0" y1="0" x2="0" y2="1"><stop offset="0.46" stop-color="#000" stop-opacity="1"/><stop offset="0.66" stop-color="#000" stop-opacity="0"/></linearGradient>`
+      + `<mask id="${id}-afzm" maskUnits="userSpaceOnUse" x="-300" y="-300" width="1624" height="1624"><rect ${r} fill="url(#${id}-afz)"/></mask>`
+      + `<mask id="${id}-afm" maskUnits="userSpaceOnUse" x="-300" y="-300" width="1624" height="1624">`
+      + `<use href="#${id}-who" filter="url(#${id}-afb)"/><use href="#${id}-who" filter="url(#${id}-afw)" mask="url(#${id}-afzm)"/>`
+      + `<rect ${r} fill="url(#${id}-afg)"/></mask>`;
+    back = `${ground}<g class="av3-aura"${mix}><image href="${file}" ${at(AURA_BOX)}/></g>`;
+    if (devant) front = `<g mask="url(#${id}-afm)" opacity="${devant}"${mix}><image href="${file}" ${at(AURA_BOX)}/></g>`;
+  }
   return {
-    defs: defs + (devant ? zone : "") + glowDefs(grads),
-    back: `<g class="av3-aura"${mix}><image href="${file}" ${at(AURA_BOX)}/></g>`,
-    tint: `<rect ${r} fill="url(#${id}-ag)" mask="url(#${id}-am)" style="mix-blend-mode:soft-light"/>`
-      + `<use href="#${id}-who" filter="url(#${id}-ar)" opacity="0.85" style="mix-blend-mode:screen"/>`,
-    front: `<g pointer-events="none">${devant ? `<g mask="url(#${id}-afm)" opacity="${devant}"${mix}><image href="${file}" ${at(AURA_BOX)}/></g>` : ""}${sparks}</g>`
+    defs: defs + glowDefs(grads),
+    back,
+    tint: rim === false ? "" : `<use href="#${id}-who" filter="url(#${id}-ar)" opacity="${double ? 0.5 : 0.85}" style="mix-blend-mode:screen"/>`,
+    front: `<g pointer-events="none">${front}${sparks}</g>`
   };
 }
 
@@ -370,6 +405,12 @@ function characterSvg(l, colors, id, gear, light = null, withAura = false) {
     add(tinted(`${id}-skin`, "body-skin", B.box, colors.skin));
     body += img("body-shade", B.box) + img("body-blush", B.box) + img("body-base", B.box);
   }
+  // cicatrice : sur la peau, sous la tenue (un col ou un masque la cache), les yeux et la bouche passent dessus
+  const Sc = l.scar && ART3.scar?.[l.scar];
+  if (Sc) {
+    add(tinted(`${id}-scar`, `scar-${l.scar}-skin`, Sc.box, scarTone(colors.skin)));
+    body += img(`scar-${l.scar}-shade`, Sc.box);
+  }
   const O = ART3.outfit?.[worn.outfit];
   if (O) body += img(`outfit-${worn.outfit}`, O.box);
   if (Wo?.front) body += offhand;
@@ -388,16 +429,25 @@ function characterSvg(l, colors, id, gear, light = null, withAura = false) {
   if (H.Ht && H.back) body += img(`hat-${worn.hat}`, H.hatBox);
   if (H.mode !== "hide") {
     const B = H.hairBox;
-    const hair = img(`hair-${l.hair}-${l.hairColor}`, B) + img(`hair-${l.hair}-shine`, B) + img(`hair-${l.hair}-base`, B);
-    if (H.mode === "brim") {
-      // cheveux qui dépassent sous un bonnet : cachés seulement au-dessus de son bord
-      defs += `<mask id="${id}-hm" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">${img(`hatmask-${worn.hat}`, [0, 0, 1024, 1024])}</mask>`;
-      body += `<g mask="url(#${id}-hm)">${hair}</g>`;
-    } else if (H.mode === "mask") {
-      // cachés là où c'est peint pour ce chapeau et cette coupe (blanc = visible)
-      defs += `<mask id="${id}-hf" maskUnits="userSpaceOnUse" x="${B[0]}" y="${B[1]}" width="${B[2]}" height="${B[3]}">${img(`hatfit-${worn.hat}-${l.hair}`, B)}</mask>`;
-      body += `<g mask="url(#${id}-hf)">${hair}</g>`;
-    } else body += hair;
+    // cheveux qui dépassent sous un bonnet : cachés seulement au-dessus de son bord
+    if (H.mode === "brim") defs += `<mask id="${id}-hm" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">${img(`hatmask-${worn.hat}`, [0, 0, 1024, 1024])}</mask>`;
+    // cachés là où c'est peint pour ce chapeau et cette coupe (blanc = visible)
+    if (H.mode === "mask") defs += `<mask id="${id}-hf" maskUnits="userSpaceOnUse" x="${B[0]}" y="${B[1]}" width="${B[2]}" height="${B[3]}">${img(`hatfit-${worn.hat}-${l.hair}`, B)}</mask>`;
+    let hair = img(`hair-${l.hair}-${l.hairColor}`, B) + img(`hair-${l.hair}-shine`, B) + img(`hair-${l.hair}-base`, B);
+    const cut = HAIR_BEHIND[l.hair];
+    if (cut && O) {
+      // la tenue, passée en noir, sert de masque sous la ligne (fondu sur 50 px) : les mèches passent derrière elle
+      const all = `x="-512" y="-512" width="2048" height="2048"`;
+      defs += `<filter id="${id}-hk"><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0"/></filter>`
+        + `<linearGradient id="${id}-hg" gradientUnits="userSpaceOnUse" x1="0" y1="${cut - 25}" x2="0" y2="${cut + 25}"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>`
+        + `<mask id="${id}-hr" maskUnits="userSpaceOnUse" ${all}><rect ${all} fill="url(#${id}-hg)"/></mask>`
+        + `<mask id="${id}-ho" maskUnits="userSpaceOnUse" ${all}><rect ${all} fill="#fff"/>`
+        + `<g mask="url(#${id}-hr)"><g filter="url(#${id}-hk)">${img(`outfit-${worn.outfit}`, O.box)}</g></g></mask>`;
+      hair = `<g mask="url(#${id}-ho)">${hair}</g>`;
+    }
+    if (H.mode === "brim") body += `<g mask="url(#${id}-hm)">${hair}</g>`;
+    else if (H.mode === "mask") body += `<g mask="url(#${id}-hf)">${hair}</g>`;
+    else body += hair;
   }
   if (H.Ht && !H.back) body += img(`hat-${worn.hat}`, H.hatBox);
   const aura = withAura ? worn.aura : null;
