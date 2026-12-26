@@ -19,7 +19,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-  <link rel="stylesheet" href="./styles.css?v=20261213a">
+  <link rel="stylesheet" href="./styles.css?v=20261226a">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -169,6 +169,7 @@
               <button type="button" data-theme-set="dark" data-i18n="themeDark">Sombre</button>
             </span>
           </div>
+          <button id="drawer-reprange-btn" class="drawer-menu-item drawer-menu-value"><span id="drawer-reprange-label">Fourchette de reps</span><span id="drawer-reprange-value" class="drawer-menu-hint"></span></button>
           <button id="drawer-intro-btn" class="drawer-menu-item" data-i18n="introMenu">revoir la présentation</button>
           <button id="drawer-idea-btn" class="drawer-menu-item"><span data-i18n="ideaMenu">Boîte à idées</span></button>
           <button id="drawer-about-btn" class="drawer-menu-item" data-i18n="about">a propos</button>
@@ -426,6 +427,7 @@
               </div>
             </div>
             <p id="guided-last" class="guided-last"></p>
+            <p id="guided-advice" class="guided-advice" hidden></p>
             <button type="button" id="ex-note" class="ex-note" hidden></button>
             <ol id="guided-sets" class="set-chips" aria-label="séries de cet exercice" data-i18n-aria="setsOfExercise"></ol>
             <button id="add-drop-btn" type="button" class="hero-other add-drop-btn hidden" data-i18n="dropAddAfter">+ série secondaire après celle-ci</button>
@@ -479,6 +481,18 @@
               <button id="rest-skip-btn" class="btn btn-surface btn-sm" data-i18n="skipRest">passer</button>
             </div>
             <button id="rest-drop-btn" class="btn btn-surface btn-sm rest-drop hidden" data-i18n="dropAdd">+ série secondaire</button>
+            <div id="rest-feel" class="rest-feel hidden">
+              <label id="rest-feel-q" class="rest-feel-q" for="rest-feel-range">À quelle rep c'est devenu dur ?</label>
+              <input id="rest-feel-range" class="rest-feel-range is-untouched" type="range" min="1" max="11" step="1" value="11">
+              <div class="rest-feel-scale" aria-hidden="true"><span id="rest-feel-first">1</span><span id="rest-feel-value" class="rest-feel-value"></span><span id="rest-feel-last">fin</span></div>
+            </div>
+            <div id="rest-form" class="rest-form hidden" role="group" aria-labelledby="rest-form-q">
+              <div class="rest-form-text"><b id="rest-form-q">Mouvement propre ?</b><span id="rest-form-hint"></span></div>
+              <div class="rest-form-btns">
+                <button type="button" class="btn btn-surface btn-sm" data-form-set="ok">Propre</button>
+                <button type="button" class="btn btn-surface btn-sm" data-form-set="fix">À améliorer</button>
+              </div>
+            </div>
           </div>
           <div class="guided-actions">
             <button id="next-btn" class="btn btn-primary btn-grow" data-i18n="next">série validée</button>
@@ -691,7 +705,7 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=20261213a"></script>
+  <script type="module" src="./js/app.js?v=20261226a"></script>
   <div id="modal-manage-exercises" class="modal hidden">
     <div class="modal-card">
       <div class="modal-head">

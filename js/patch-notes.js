@@ -2,10 +2,39 @@
    Nouveautés : à l'ouverture de l'appli, une fenêtre annonce la mise à jour
    (une seule fois par mise à jour et par téléphone). La plus récente en tête.
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261213a";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261213a";
+import { i18n } from "./i18n.js?v=20261226a";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261226a";
 
 export const PATCHES = [
+  {
+    id: "2026-12-26a",
+    fr: {
+      title: "Des charges proposées qui te suivent vraiment",
+      items: [
+        "Chaque exercice a maintenant une fourchette de reps (par exemple 8 à 12). La charge reste la même tant que tu n'es pas en haut de la fourchette sur la séance, et TrackLift te fait gagner des reps en attendant. Quand c'est fait, la charge monte.",
+        "La séance entière est comparée à la précédente : fini le +2,5 kg et +1 rep sur chaque série à chaque fois.",
+        "La charge monte du pas de ta salle : TrackLift reprend ta dernière hausse sur l'exercice. Sinon : +2 kg aux haltères, +2,5 kg à la barre et aux poulies, +5 kg aux machines.",
+        "Deux séances de suite sous la fourchette : la charge baisse un peu. Après une longue pause, tu reprends au même niveau.",
+        "Pendant le repos, une jauge : glisse jusqu'à la rep où ça a commencé à être dur. Facile jusqu'au bout sur toutes les séries ? La charge monte plus tôt.",
+        "Quand tu as gagné une charge en plus, TrackLift te demande si ton mouvement était propre. Sinon, il garde la charge pour que tu le soignes d'abord. Pour le dernier exercice, la question arrive juste avant de terminer la séance.",
+        "Sous l'exercice, une phrase t'explique pourquoi cette charge et ces reps.",
+        "Choisis ta fourchette dans Réglages > Fourchette de reps : recommandée, force, muscle, endurance ou perso."
+      ]
+    },
+    en: {
+      title: "Suggested weights that really follow you",
+      items: [
+        "Every exercise now has a rep range (for example 8 to 12). The weight stays the same until you're at the top of the range over the session, and TrackLift adds reps meanwhile. Once you are, the weight goes up.",
+        "The whole session is compared with the last one: no more +2.5 kg and +1 rep on every set every time.",
+        "The weight goes up by your gym's step: TrackLift reuses your last increase on that exercise. Otherwise: +2 kg for dumbbells, +2.5 kg for barbells and cables, +5 kg for machines.",
+        "Two sessions in a row under the range: the weight goes down a little. After a long break, you start again at the same level.",
+        "During rest, a slider: slide to the rep where it got hard. Easy to the end on every set? The weight goes up sooner.",
+        "When you've earned more weight, TrackLift asks whether your movement was clean. If not, it keeps the weight so you can clean it up first. For the last exercise, the question comes right before you finish the session.",
+        "Under the exercise, a line explains why this weight and these reps.",
+        "Pick your range in Settings > Rep range: recommended, strength, muscle, endurance or custom."
+      ]
+    }
+  },
   {
     id: "2026-12-13a",
     shot: { before: "./assets/maj/2026-12-13-auras-avant.webp", after: "./assets/maj/2026-12-13-auras-apres.webp" },
