@@ -1,10 +1,10 @@
-import { uid } from "./utils.js?v=20261226a";
-import { EXERCISE_SEED } from "./exercises.js?v=20261226a";
-import { EXTRA_EXERCISES } from "./exercises-extra.js?v=20261226a";
-import { firestore, queueCheck } from "./firebase-config.js?v=20261226a";
-import { autoPatch } from "./health-data.js?v=20261226a";
-import { getCopy, putCopy, deleteCopy, listCopies } from "./copies.js?v=20261226a";
-import { clean, makePatch, isEmptyPatch, applyPatch, mergeRemote, rescue, restore, rolledBack, same, sameDoc } from "./doc-merge.js?v=20261226a";
+import { uid } from "./utils.js?v=20261226b";
+import { EXERCISE_SEED } from "./exercises.js?v=20261226b";
+import { EXTRA_EXERCISES } from "./exercises-extra.js?v=20261226b";
+import { firestore, queueCheck } from "./firebase-config.js?v=20261226b";
+import { autoPatch } from "./health-data.js?v=20261226b";
+import { getCopy, putCopy, deleteCopy, listCopies } from "./copies.js?v=20261226b";
+import { clean, makePatch, isEmptyPatch, applyPatch, mergeRemote, rescue, restore, rolledBack, same, sameDoc } from "./doc-merge.js?v=20261226b";
 
 /* ═══════════════════════════════════════════════════════════
    Données de l'utilisateur.

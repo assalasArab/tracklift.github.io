@@ -101,6 +101,62 @@ export const GEAR_LORE = {
     fr: "Le cœur même du Grand Chêne, qui gagne un anneau à chaque saison d'entraînement.",
     en: "The very heart of the Great Oak, which grows a new ring every training season."
   },
+  epeeVeteran: {
+    fr: "Elle a connu mille séances et autant de courbatures. Sa poignée garde la forme d'une main qui n'a jamais lâché.",
+    en: "It has seen a thousand sessions and as many sore days. Its grip still holds the shape of a hand that never let go."
+  },
+  daguePisteur: {
+    fr: "Le couteau des chasseurs qui suivent la trace d'un record. Ses dents ont scié plus d'une excuse.",
+    en: "The knife of hunters on the trail of a record. Its teeth have sawn through more than one excuse."
+  },
+  grimoireRunes: {
+    fr: "Chaque rune est une séance notée. Plus le carnet se remplit, plus elle brille.",
+    en: "Every rune is a logged session. The fuller the book, the brighter it glows."
+  },
+  sceptrePelerin: {
+    fr: "Porté par ceux qui marchent dix mille pas chaque jour. Sa pierre ne s'éteint jamais avant l'objectif.",
+    en: "Carried by those who walk ten thousand steps a day. Its stone never dims before the goal."
+  },
+  lanceRivets: {
+    fr: "Il fixe tout : les machines, les plaques… et les bonnes habitudes.",
+    en: "It fastens everything: machines, plates… and good habits."
+  },
+  pavois: {
+    fr: "Assez grand pour cacher toute une équipe pendant la série de trop. Son soleil se lève avant toi.",
+    en: "Big enough to shelter a whole team through the one set too many. Its sun rises before you do."
+  },
+  hacheCarnage: {
+    fr: "Deux lames, deux séances par jour. Le ruban rouge, c'est la ceinture du dernier qui a voulu tricher.",
+    en: "Two blades, two sessions a day. The red ribbon is the belt of the last one who tried to cheat."
+  },
+  kriss: {
+    fr: "Sa lame ondule comme une barre qui plie sous le poids. Elle frappe là où on ne l'attend pas.",
+    en: "Its blade ripples like a bar bending under the load. It strikes where no one expects it."
+  },
+  arcSylvestre: {
+    fr: "Le lierre y pousse un peu plus à chaque sortie au grand air. Il vise toujours la prochaine colline.",
+    en: "The ivy grows a little more with every outdoor run. It always aims for the next hill."
+  },
+  batonCristal: {
+    fr: "Un cristal qui ne se forme qu'après cent nuits de vrai sommeil. Les mages le gardent jalousement.",
+    en: "A crystal that only forms after a hundred nights of real sleep. Mages guard it jealously."
+  },
+  fauxOs: {
+    fr: "Taillée dans les os des squelettes qui n'ont jamais fait leur mobilité. Elle grince pour eux.",
+    en: "Carved from the bones of skeletons who never did their mobility work. It creaks for them."
+  },
+  etoileMatin: {
+    fr: "Elle brille dès 6 h, pour ceux qui s'entraînent avant le lever du soleil.",
+    en: "It shines from 6 am, for those who train before sunrise."
+  },
+  batonSaisons: {
+    fr: "Ses feuilles changent de couleur à chaque cycle d'entraînement. Il n'en a jamais sauté un.",
+    en: "Its leaves change colour with every training block. It has never skipped one."
+  },
+  foreuse: {
+    fr: "Elle perce les plateaux les plus durs. La vapeur, c'est la sueur de ses ingénieurs.",
+    en: "It drills through the toughest plateaus. The steam is its engineers' sweat."
+  },
   canon: {
     fr: "Alimenté à la créatine et au café noir. Ses ingénieurs déconseillent de le recharger après 18 h.",
     en: "Powered by creatine and black coffee. Its engineers advise against reloading it after 6 pm."
@@ -421,7 +477,11 @@ export const LOOK_LORE = {
   station: { fr: "Un hangar en orbite. Là-haut, personne ne t'entend grogner sur ta dernière rép.", en: "A hangar in orbit. Up there, no one can hear you grunt on your last rep." },
   abime: { fr: "Un royaume tombé dans l'ombre. Seuls les plus réguliers osent s'y entraîner.", en: "A kingdom fallen into shadow. Only the most consistent dare to train here." },
   eclipse: { fr: "Le ciel devient rouge chaque fois que quelqu'un saute le jour des jambes.", en: "The sky turns red whenever someone skips leg day." },
-  "ciel-infini": { fr: "Au-delà des étoiles, ta progression n'a plus de limite.", en: "Beyond the stars, your progress has no limit." }
+  "ciel-infini": { fr: "Au-delà des étoiles, ta progression n'a plus de limite.", en: "Beyond the stars, your progress has no limit." },
+  "plateau-rocheux": { fr: "Ici, les rochers volent dès qu'un héros pousse un cri pendant sa dernière répétition.", en: "Here, rocks fly whenever a hero yells through their last rep." },
+  "domaine-maudit": { fr: "Une ruelle hantée par toutes les séances annulées. Seuls les plus réguliers osent y passer la nuit.", en: "An alley haunted by every cancelled session. Only the most consistent dare spend the night." },
+  "arene-celeste": { fr: "Une arène au-dessus des nuages : chaque étage gravi est une nouvelle catégorie de poids.", en: "An arena above the clouds: every floor you climb is a new weight class." },
+  "cite-alchimie": { fr: "Sur cette place, on échange de la sueur contre du muscle. Le cercle ne prend jamais plus que ce qu'il rend.", en: "On this square, sweat is traded for muscle. The circle never takes more than it gives back." }
 };
 
 /** Légende des teintures (« hair:rose » : cheveux roses, « eyes:violet » : yeux violets) */

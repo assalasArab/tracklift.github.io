@@ -3,15 +3,15 @@
    (users/<uid> → rpg.look), publiée dans le profil des Potes.
    La fenêtre (équipement, apparence, boutique) est dans js/hero.js.
    ═══════════════════════════════════════════════════════════ */
-import { figureSvg, normalizeLook, visibleOutfit, visibleHat, visibleWeapon, visibleOffhand, visibleCompanion, visibleAura, DEFAULT_LOOK } from "./avatar3.js?v=20261226a";
-import { Social } from "./social.js?v=20261226a";
-import { normalizeAvatar } from "./avatar.js?v=20261226a";
-import { COSMETIC_BACKGROUNDS, COSMETICS, GEAR_ART, DEFAULT_OUTFIT, lookTag, cosmeticById } from "./cosmetics.js?v=20261226a";
-import { rpgState } from "./rpg-ui.js?v=20261226a";
-import { DB } from "./db.js?v=20261226a";
-import { GEAR, gearTag } from "./rpg.js?v=20261226a";
-import { openHero } from "./hero.js?v=20261226a";
-import { wornTitle } from "./trophies.js?v=20261226a";
+import { figureSvg, normalizeLook, visibleOutfit, visibleHat, visibleWeapon, visibleOffhand, visibleCompanion, visibleAura, DEFAULT_LOOK } from "./avatar3.js?v=20261226b";
+import { Social } from "./social.js?v=20261226b";
+import { normalizeAvatar } from "./avatar.js?v=20261226b";
+import { COSMETIC_BACKGROUNDS, COSMETICS, GEAR_ART, DEFAULT_OUTFIT, lookTag, cosmeticById, prizeEye, eyesTag } from "./cosmetics.js?v=20261226b";
+import { rpgState } from "./rpg-ui.js?v=20261226b";
+import { DB } from "./db.js?v=20261226b";
+import { GEAR, gearTag } from "./rpg.js?v=20261226b";
+import { openHero } from "./hero.js?v=20261226b";
+import { wornTitle } from "./trophies.js?v=20261226b";
 
 /* ─── Données : apparence enregistrée avec le personnage (users/<uid> → rpg.look) ─── */
 export function currentLook() { return normalizeLook((DB.getRpg() || {}).look); }
@@ -19,6 +19,8 @@ export function saveLook(patch) {
   const rpg = DB.getRpg() || {};
   DB.saveRpg({ ...rpg, look: { ...(rpg.look || {}), ...patch } });
 }
+/** Ces yeux sont-ils à toi ? (libres, ou regard gagné au coffre) */
+export const ownsEyes = id => !prizeEye(id) || DB.getPurchases().some(p => p.id === eyesTag(id));
 /** Combien de fois ce skin est à toi : gagné ou acheté (look:<id>, puis look:<id>#2… s'il revient) moins fondu à la Forge */
 export function lookCount(id) {
   const tag = lookTag(id);

@@ -3982,6 +3982,7 @@ body.workout-map-open.in-workout .main { padding-bottom: calc(120px + env(safe-a
 .hx-face { padding: 0; border: 0; border-radius: 16px; background: var(--surface2); cursor: pointer; overflow: hidden; aspect-ratio: 1; transition: transform 120ms ease-out; }
 .hx-face svg { display: block; width: 100%; height: 100%; }
 .hx-face.is-on { box-shadow: 0 0 0 3px var(--p-brown); }
+.hx-face.is-locked svg { opacity: 0.5; filter: grayscale(0.8); }
 .hx-face:active { transform: scale(0.95); }
 .hx-face:focus-visible { outline: 3px solid var(--p-orange); outline-offset: 3px; }
 .hx-colors { display: flex; flex-wrap: wrap; gap: 16px 12px; padding-bottom: 8px; }
@@ -4682,6 +4683,8 @@ body.rest-over .guided-card { box-shadow: inset 0 0 0 3px var(--p-orange); trans
 .gc-card::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: var(--rc); }
 .gc-art { flex: 1; width: 100%; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
 .gc-img { display: block; max-width: 100%; max-height: 84px; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(43,38,32,0.18)); }
+.gc-face { display: block; width: 76px; height: 76px; border-radius: 50%; overflow: hidden; }
+.gc-face svg { display: block; width: 100%; height: 100%; }
 .gc-name { width: 100%; min-height: 2.4em; max-height: 2.4em; margin-bottom: 11px; padding: 0 2px; font-size: 13px; font-weight: 600; line-height: 1.2; text-align: center; color: var(--text);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .gc-icon { width: 44px; height: 44px; }

@@ -11,22 +11,23 @@
    Tout est noté dans la liste des achats (fusionnée entre appareils) :
      code:<CODE>  { spins }   code utilisé
      wheel:<id>   { gift }    un tour joué et son gain (gift.ps compte dans js/flames.js)
+     eyes:<id>    regard gagné (yeux e19–e23, js/cosmetics.js PRIZE_EYES)
      un achat payé avec un bon porte coupon: <id du tour>
    ═══════════════════════════════════════════════════════════ */
-import { firestore } from "./firebase-config.js?v=20261226a";
-import { DB } from "./db.js?v=20261226a";
-import { Shop } from "./shop.js?v=20261226a";
-import { Social } from "./social.js?v=20261226a";
-import { i18n } from "./i18n.js?v=20261226a";
-import { COSMETICS, cosmeticById, lookTag } from "./cosmetics.js?v=20261226a";
-import { SKIN_CATS } from "./skin-cats.js?v=20261226a";
-import { HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261226a";
-import { figureSvg, pieceUrl, thumbUrl } from "./avatar3.js?v=20261226a";
-import { rarityByKey } from "./rpg-art.js?v=20261226a";
-import { xpForLevel, MAX_LEVEL, STATS, findClass, pathTo } from "./rpg.js?v=20261226a";
-import { ownsLook, currentLook, saveLook, wornGear, syncProfileAvatar, lookCount, nextLookTag } from "./avatar3-ui.js?v=20261226a";
-import { openHero } from "./hero.js?v=20261226a";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261226a";
+import { firestore } from "./firebase-config.js?v=20261226b";
+import { DB } from "./db.js?v=20261226b";
+import { Shop } from "./shop.js?v=20261226b";
+import { Social } from "./social.js?v=20261226b";
+import { i18n } from "./i18n.js?v=20261226b";
+import { COSMETICS, cosmeticById, lookTag, prizeEye, eyesTag } from "./cosmetics.js?v=20261226b";
+import { SKIN_CATS } from "./skin-cats.js?v=20261226b";
+import { HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261226b";
+import { figureSvg, pieceUrl, thumbUrl } from "./avatar3.js?v=20261226b";
+import { rarityByKey } from "./rpg-art.js?v=20261226b";
+import { xpForLevel, MAX_LEVEL, STATS, findClass, pathTo } from "./rpg.js?v=20261226b";
+import { ownsLook, ownsEyes, currentLook, saveLook, wornGear, syncProfileAvatar, lookCount, nextLookTag } from "./avatar3-ui.js?v=20261226b";
+import { openHero } from "./hero.js?v=20261226b";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261226b";
 
 /* ─── Les saisons : chacune a sa roue (100 parts en tout, la taille d'une case = sa chance) ───
    Dates en heure du téléphone. Une saison terminée : ses costumes ne se gagnent plus,
@@ -136,7 +137,13 @@ export const SEASONS = [
       { key: "comp-loup-feu", kind: "costume", item: "comp-loup-feu", weight: 1 },
       { key: "comp-chat-volant", kind: "costume", item: "comp-chat-volant", weight: 1 },
       { key: "comp-esprit-violet", kind: "costume", item: "comp-esprit-violet", weight: 1 },
-      { key: "comp-chevalier-spectre", kind: "costume", item: "comp-chevalier-spectre", weight: 1 }
+      { key: "comp-chevalier-spectre", kind: "costume", item: "comp-chevalier-spectre", weight: 1 },
+      // 26 décembre : les regards (yeux e19–e23), dans tous les coffres comme les lots
+      { key: "regard-e19", kind: "eyes", eyes: "e19", weight: 1 },
+      { key: "regard-e20", kind: "eyes", eyes: "e20", weight: 2 },
+      { key: "regard-e21", kind: "eyes", eyes: "e21", weight: 1 },
+      { key: "regard-e22", kind: "eyes", eyes: "e22", weight: 2 },
+      { key: "regard-e23", kind: "eyes", eyes: "e23", weight: 2 }
     ]
   }
 ];
@@ -210,9 +217,11 @@ const TEXT = {
       ps: "Ajoutés à ta réserve, et ils comptent pour ton niveau.",
       coupon: "À utiliser au moment d'acheter à la Boutique.",
       dye: "À toi dans Mon héros › Apparence › Teintures.",
-      dyeDup: "Tu as déjà toutes les teintures : le prix du coffre t'est rendu ({n} points spé)."
+      dyeDup: "Tu as déjà toutes les teintures : le prix du coffre t'est rendu ({n} points spé).",
+      eyes: "Nouveau regard ! Il t'attend dans Mon héros › Apparence › Yeux.",
+      eyesDup: "Déjà à toi : le marchand te rend le prix du coffre ({n} points spé)."
     },
-    see: { costume: "Essayer mon costume", dye: "Voir ma teinture", coupon: "Aller à la Boutique", ps: "Voir mon héros" },
+    see: { costume: "Essayer mon costume", eyes: "Essayer mon regard", dye: "Voir ma teinture", coupon: "Aller à la Boutique", ps: "Voir mon héros" },
     costumeShare: "Costumes"
   },
   en: {
@@ -250,9 +259,11 @@ const TEXT = {
       ps: "Added to your reserve, and they count for your level.",
       coupon: "Use it when buying at the Shop.",
       dye: "Yours in My hero › Look › Dyes.",
-      dyeDup: "You already have every dye: the chest price is given back ({n} spec points)."
+      dyeDup: "You already have every dye: the chest price is given back ({n} spec points).",
+      eyes: "New gaze! It's waiting in My hero › Look › Eyes.",
+      eyesDup: "Already yours: the merchant gives back the chest price ({n} spec points)."
     },
-    see: { costume: "Try my costume", dye: "See my dye", coupon: "Go to the Shop", ps: "See my hero" },
+    see: { costume: "Try my costume", eyes: "Try my gaze", dye: "See my dye", coupon: "Go to the Shop", ps: "See my hero" },
     costumeShare: "Costumes"
   }
 };
@@ -436,7 +447,10 @@ export function spinOnce({ paid = false } = {}) {
   let gift;
   if (seg.kind === "ps") gift = { kind: "ps", seg: seg.key, ps: seg.ps };
   else if (seg.kind === "coupon") gift = { kind: "coupon", seg: seg.key, pct: seg.pct };
-  else if (seg.kind === "costume") {
+  else if (seg.kind === "eyes") {
+    if (ownsEyes(seg.eyes)) gift = { kind: "eyes", seg: seg.key, eyes: seg.eyes, dup: true, refund: paid ? SPIN_PRICE : 0 };
+    else { gift = { kind: "eyes", seg: seg.key, eyes: seg.eyes }; extra.push({ id: eyesTag(seg.eyes), price: 0, at, from: "wheel" }); }
+  } else if (seg.kind === "costume") {
     const item = cosmeticById(seg.item);
     if (ownsLook(item.id, item.price)) gift = { kind: "costume", seg: seg.key, item: item.id, dup: true, refund: paid ? SPIN_PRICE : 0 };
     else { gift = { kind: "costume", seg: seg.key, item: item.id }; extra.push({ id: nextLookTag(item.id), price: 0, at, from: "wheel" }); }
@@ -458,13 +472,14 @@ const STAR = `<path d="M0-9c.7 4.4 3.6 7.3 8 8-4.4.7-7.3 3.6-8 8-.7-4.4-3.6-7.3-
 const POTION = `<path d="M-3-9h6v5c3.7 1.4 6 4.6 6 8.1a9 9 0 0 1-18 0c0-3.5 2.3-6.7 6-8.1z"/>`;
 // rareté des lots sans dessin (points, bons, teinture) : la couleur de leur carte
 const LOT_RARITY = { ps50: "common", coupon20: "common", ps100: "uncommon", dye: "uncommon", coupon40: "rare", ps250: "rare" };
-const segRarity = seg => rarityByKey(seg.kind === "costume" ? cosmeticById(seg.item)?.rarity : LOT_RARITY[seg.key] || "common");
+const segRarity = seg => rarityByKey(seg.kind === "costume" ? cosmeticById(seg.item)?.rarity : seg.kind === "eyes" ? prizeEye(seg.eyes)?.rarity : LOT_RARITY[seg.key] || "common");
 const RARITY_ORDER = ["mythic", "legendary", "epic", "rare", "uncommon", "common"];
 
 function cardArt(seg) {
   if (seg.kind === "ps") return `<svg class="gc-icon gc-star" viewBox="-11 -11 22 22" aria-hidden="true" focusable="false">${STAR}</svg><b class="gc-amount">+${seg.ps}</b>`;
   if (seg.kind === "coupon") return `<span class="gw-ticket gc-ticket" aria-hidden="true">−${seg.pct}%</span>`;
   if (seg.kind === "dye") return `<svg class="gc-icon gc-potion" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false">${POTION}</svg>`;
+  if (seg.kind === "eyes") return `<span class="gc-face">${figureSvg({ ...currentLook(), eyes: seg.eyes }, { view: "face", size: 80 })}</span>`;
   const art = cosmeticById(seg.item).art;
   const src = art.outfit ? pieceUrl("outfit", art.outfit) : art.hat ? pieceUrl("hat", art.hat) : art.companion ? pieceUrl("companion", art.companion) : thumbUrl("weapon", art.weapon);
   return `<img class="gc-img" src="${src}" alt="" decoding="async">`;
@@ -493,6 +508,7 @@ function segLabel(seg) {
   if (seg.kind === "ps") return fill(t.seg.ps, { n: seg.ps });
   if (seg.kind === "coupon") return fill(t.seg.coupon, { n: seg.pct });
   if (seg.kind === "dye") return t.seg.dye;
+  if (seg.kind === "eyes") return prizeEye(seg.eyes)?.[lang()] || "";
   return cosmeticById(seg.item)[lang()];
 }
 
@@ -572,7 +588,7 @@ export function openWheel({ onChange, onClose, item = null } = {}) {
     $(".gw-spins").textContent = (st.spinning ? t.spinning : spins === 1 ? t.spinsOne : spins ? fill(t.spins, { n: spins }) : t.spinsNone) + (st.spinning || !seasonUntil() ? "" : ` · ${seasonUntil()}`);
     $(".gw-spins").classList.toggle("is-lit", spins > 0 && !st.spinning);
     const r = st.result;
-    const see = r ? (r.gift.kind === "costume" && !r.gift.dup ? "costume" : r.gift.kind === "dye" && !r.gift.dup ? "dye" : r.gift.kind === "coupon" ? "coupon" : "ps") : null;
+    const see = r ? (r.gift.kind === "costume" && !r.gift.dup ? "costume" : r.gift.kind === "eyes" && !r.gift.dup ? "eyes" : r.gift.kind === "dye" && !r.gift.dup ? "dye" : r.gift.kind === "coupon" ? "coupon" : "ps") : null;
     $(".gw-actions").innerHTML = st.spinning ? "" : `
       ${spins > 0 ? `<button type="button" class="btn btn-primary btn-block" data-gw-spin>${esc(r ? t.again : t.spin)} · ${spins}</button>`
         : balance >= SPIN_PRICE ? `<button type="button" class="btn btn-primary btn-block gw-buy" data-gw-buy>${esc(t.buySpin)}<span><svg class="hx-ps" viewBox="0 0 24 24" aria-hidden="true"><use href="#ps-icon"/></svg>${SPIN_PRICE}</span></button>`
@@ -593,6 +609,12 @@ export function openWheel({ onChange, onClose, item = null } = {}) {
       name = item[L];
       art = `<div class="gw-prize-fig">${figureSvg({ ...currentLook(), [item.slot]: item.id }, { view: "full", size: 112, frame: true, gear: wornGear(), label: name })}</div>`;
       detail = gift.forged ? t.forgeDetail : gift.dup ? (gift.refund ? fill(t.detail.costumeDup, { n: gift.refund }) : t.detail.costumeDupFree) : t.detail.costume;
+    } else if (gift.kind === "eyes") {
+      const eye = prizeEye(gift.eyes);
+      rarity = rarityByKey(eye?.rarity);
+      name = eye?.[L] || "";
+      art = `<div class="gw-prize-fig">${figureSvg({ ...currentLook(), eyes: gift.eyes }, { view: "face", size: 112, frame: true, label: name })}</div>`;
+      detail = gift.dup ? (gift.refund ? fill(t.detail.eyesDup, { n: gift.refund }) : t.detail.costumeDupFree) : t.detail.eyes;
     } else if (gift.kind === "ps") {
       name = fill(t.seg.ps, { n: gift.ps });
       art = `<svg class="gw-prize-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#ps-icon"/></svg>`;
@@ -797,7 +819,7 @@ export function openWheel({ onChange, onClose, item = null } = {}) {
     }
     const see = event.target.closest("[data-gw-see]");
     if (see) {
-      const tab = { costume: "look", dye: "look", coupon: "shop", ps: "hero" }[see.dataset.gwSee] || "hero";
+      const tab = { costume: "look", eyes: "look", dye: "look", coupon: "shop", ps: "hero" }[see.dataset.gwSee] || "hero";
       openHero({ tab, onChange });
     }
   });

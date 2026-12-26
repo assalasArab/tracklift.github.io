@@ -194,6 +194,21 @@ export const GEAR = Object.fromEntries([
   W("relique", 65, "clerc", 1600, { vol: 60, vit: 25 }, "scepter", 3, "Relique sainte", "Holy relic"),
   W("batonChene", 65, "sage", 1600, { vol: 45, fce: 40 }, "staff", 3, "Bâton du grand chêne", "Great oak staff"),
   W("canon", 65, "ingenieur", 1600, { int: 50, agi: 35 }, "wrench", 3, "Canon mécanique", "Mech cannon"),
+  // entre les rangs (26 décembre 2026) : niveau 20, une par voie de départ ; niveau 48, une par voie du rang 2
+  W("epeeVeteran", 20, "guerrier", 400, { fce: 20, vit: 7 }, "sword", 1, "Épée du vétéran", "Veteran's sword"),
+  W("daguePisteur", 20, "chasseur", 400, { agi: 20, fce: 7 }, "dagger", 1, "Dague du pisteur", "Tracker's knife"),
+  W("grimoireRunes", 20, "sorcier", 400, { int: 20, vol: 7 }, "book", 1, "Grimoire des runes", "Rune grimoire"),
+  W("sceptrePelerin", 20, "pretre", 400, { vol: 20, vit: 7 }, "scepter", 1, "Sceptre du pèlerin", "Pilgrim's sceptre"),
+  W("lanceRivets", 20, "mecanicien", 400, { int: 14, agi: 13 }, "wrench", 1, "Lance-rivets", "Rivet gun"),
+  W("pavois", 48, "paladin", 1100, { vit: 46, fce: 16 }, "shield", 2, "Pavois du gardien", "Guardian's pavise"),
+  W("hacheCarnage", 48, "berserker", 1100, { fce: 50, vit: 12 }, "axe", 2, "Hache du carnage", "Carnage axe"),
+  W("kriss", 48, "assassin", 1100, { agi: 46, fce: 16 }, "dagger", 2, "Kriss serpent", "Serpent kris"),
+  W("arcSylvestre", 48, "ranger", 1100, { agi: 46, vit: 16 }, "bow", 2, "Arc sylvestre", "Sylvan bow"),
+  W("batonCristal", 48, "mage", 1100, { int: 50, vol: 12 }, "staff", 2, "Bâton de cristal", "Crystal staff"),
+  W("fauxOs", 48, "necromancien", 1100, { vol: 32, int: 30 }, "scythe", 2, "Faux d'os", "Bone scythe"),
+  W("etoileMatin", 48, "clerc", 1100, { vol: 46, vit: 16 }, "scepter", 2, "Étoile du matin", "Morning star"),
+  W("batonSaisons", 48, "sage", 1100, { vol: 32, fce: 30 }, "staff", 2, "Bâton des saisons", "Staff of seasons"),
+  W("foreuse", 48, "ingenieur", 1100, { int: 38, agi: 24 }, "wrench", 2, "Foreuse à vapeur", "Steam drill"),
 
   // pour tout le monde, dès les premiers niveaux
   W("kettlebell", 5, null, 120, { fce: 5, vit: 4 }, "kettlebell", 1, "Kettlebell de combat", "Battle kettlebell"),

@@ -2,10 +2,31 @@
    Nouveautés : à l'ouverture de l'appli, une fenêtre annonce la mise à jour
    (une seule fois par mise à jour et par téléphone). La plus récente en tête.
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261226a";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261226a";
+import { i18n } from "./i18n.js?v=20261226b";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261226b";
 
 export const PATCHES = [
+  {
+    id: "2026-12-26b",
+    fr: {
+      title: "14 nouvelles armes, 4 décors et des regards à gagner",
+      items: [
+        "14 nouvelles armes entre les rangs : une au niveau 20 pour chaque voie de départ, une au niveau 48 pour chaque voie du rang 2. Toutes au Comptoir, dans Armes.",
+        "Au menu : Épée du vétéran, Dague du pisteur, Grimoire des runes, Sceptre du pèlerin, Lance-rivets, Pavois du gardien, Hache du carnage, Kriss serpent, Arc sylvestre, Bâton de cristal, Faux d'os, Étoile du matin, Bâton des saisons et Foreuse à vapeur.",
+        "4 nouveaux décors dans Fonds : Plateau des rochers, Ruelle maudite, Arène céleste et Place de l'alchimie.",
+        "5 regards rares à gagner dans le Coffre des cadeaux. Une fois gagnés, ils t'attendent dans Mon héros › Apparence › Yeux."
+      ]
+    },
+    en: {
+      title: "14 new weapons, 4 backgrounds and gazes to win",
+      items: [
+        "14 new weapons between ranks: one at level 20 for each starting path, one at level 48 for each rank-2 path. All at the Counter, in Weapons.",
+        "On the menu: Veteran's sword, Tracker's knife, Rune grimoire, Pilgrim's sceptre, Rivet gun, Guardian's pavise, Carnage axe, Serpent kris, Sylvan bow, Crystal staff, Bone scythe, Morning star, Staff of seasons and Steam drill.",
+        "4 new backgrounds in Backgrounds: Rock plateau, Cursed alley, Sky arena and Alchemy square.",
+        "5 rare gazes to win in the Gift chest. Once won, they wait for you in My hero › Look › Eyes."
+      ]
+    }
+  },
   {
     id: "2026-12-26a",
     fr: {

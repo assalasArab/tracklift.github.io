@@ -10,7 +10,7 @@
    Dessins : pages « maj skin », découpées par _bench/avatar3-build.py
    (art.outfit / art.weapon = nom de la pièce dans js/avatar3-art.js).
    ═══════════════════════════════════════════════════════════ */
-import { SKIN_CATS } from "./skin-cats.js?v=20261226a";
+import { SKIN_CATS } from "./skin-cats.js?v=20261226b";
 
 /** Emplacements d'apparence, et l'emplacement d'équipement que chacun recouvre */
 export const LOOK_SLOTS = [
@@ -63,7 +63,16 @@ export const COSMETIC_BACKGROUNDS = [
   { id: "eclipse", img: "eclipse", color: "#724536", price: 350, fr: "Plaine de l'éclipse", en: "Eclipse plain",
     light: { from: "t", key: "#ff6a40", k: 0.55, shade: "#7a2418", s0: 0.25, s1: 0.55, rim: "#ff6a3a", r: 1 }, fx: ["embers", "ash"] },
   { id: "ciel-infini", img: "ciel-infini", color: "#323353", price: 350, fr: "Ciel infini", en: "Infinite sky",
-    light: { from: "tl", key: "#c8b0ff", k: 0.4, shade: "#3a3480", s0: 0.3, s1: 0.55, rim: "#c9b0ff", r: 1 }, fx: ["stars"] }
+    light: { from: "tl", key: "#c8b0ff", k: 0.4, shade: "#3a3480", s0: 0.3, s1: 0.55, rim: "#c9b0ff", r: 1 }, fx: ["stars"] },
+  // décors du 26/12/2026, inspirés de quatre séries animées (aucun nom, aucun personnage)
+  { id: "plateau-rocheux", img: "plateau-rocheux", color: "#9e948c", price: 350, fr: "Plateau des rochers", en: "Rock plateau",
+    light: { from: "tl", key: "#ffe6b0", k: 0.5, shade: "#7f9ac0", s0: 0, s1: 0.4, rim: "#fff2d0", r: 0.9 }, fx: ["dust"] },
+  { id: "domaine-maudit", img: "domaine-maudit", color: "#3c3744", price: 350, fr: "Ruelle maudite", en: "Cursed alley",
+    light: { from: "t", key: "#c9a0ff", k: 0.35, shade: "#3a2a6a", s0: 0.3, s1: 0.6, rim: "#b88cff", r: 1 } },
+  { id: "arene-celeste", img: "arene-celeste", color: "#c3ac90", price: 350, fr: "Arène céleste", en: "Sky arena",
+    light: { from: "t", key: "#ffd89a", k: 0.55, shade: "#a08a9a", s0: 0, s1: 0.35, rim: "#ffe6b0", r: 1 } },
+  { id: "cite-alchimie", img: "cite-alchimie", color: "#877262", price: 350, fr: "Place de l'alchimie", en: "Alchemy square",
+    light: { from: "tr", key: "#ffc48a", k: 0.5, shade: "#5f7fb8", s0: 0.05, s1: 0.4, rim: "#9fd8ff", r: 1 }, fx: ["sparkles"] }
 ];
 // à changer si un décor est redessiné sous le même nom (sinon les téléphones gardent l'ancien)
 const DECOR_VERSION = "1";
@@ -188,11 +197,29 @@ export const GEAR_ART = {
   railgun: { weapon: "wrench" }, cleMaitresse: { weapon: "wrench" }, lameTitans: { weapon: "lame-titans" },
   // armes dessinées avec Gemini (saison 2)
   hache: { weapon: "hache" }, fendeuse: { weapon: "fendeuse" }, briseMonts: { weapon: "brise-monts" },
-  barre: { weapon: "barre" }, arc: { weapon: "arc" }, arcFaucon: { weapon: "arc-faucon" }
+  barre: { weapon: "barre" }, arc: { weapon: "arc" }, arcFaucon: { weapon: "arc-faucon" },
+  // armes entre les rangs (26 décembre 2026), dessinées seules avec Gemini
+  epeeVeteran: { weapon: "epee-veteran" }, daguePisteur: { weapon: "dague-pisteur" }, grimoireRunes: { weapon: "grimoire-runes" },
+  sceptrePelerin: { weapon: "sceptre-pelerin" }, lanceRivets: { weapon: "lance-rivets" },
+  pavois: { weapon: "pavois" }, hacheCarnage: { weapon: "hache-carnage" }, kriss: { weapon: "kriss" }, arcSylvestre: { weapon: "arc-sylvestre" },
+  batonCristal: { weapon: "baton-cristal" }, fauxOs: { weapon: "faux-os" }, etoileMatin: { weapon: "etoile-matin" },
+  batonSaisons: { weapon: "baton-saisons" }, foreuse: { weapon: "foreuse" }
 };
 
 /** Quand rien d'autre n'est mis : un slip (le personnage n'est jamais tout nu) */
 export const DEFAULT_OUTFIT = "underwear";
+
+/** Regards à gagner au Coffre des cadeaux : pas dans la liste libre de l'Apparence.
+    Gagné : noté dans les achats sous eyes:<id> (js/gift-wheel.js, spinOnce) */
+export const PRIZE_EYES = [
+  { id: "e19", rarity: "legendary", fr: "Regard céleste", en: "Celestial gaze" },
+  { id: "e20", rarity: "epic", fr: "Regard du fléau", en: "Scourge glare" },
+  { id: "e21", rarity: "legendary", fr: "Regard tournoyant", en: "Spinning gaze" },
+  { id: "e22", rarity: "epic", fr: "Regard de l'ermite", en: "Hermit gaze" },
+  { id: "e23", rarity: "epic", fr: "Regard limpide", en: "Clear gaze" }
+];
+export const prizeEye = id => PRIZE_EYES.find(e => e.id === id) || null;
+export const eyesTag = id => `eyes:${id}`;
 
 export const cosmeticById = id => (id ? COSMETICS.find(item => item.id === id) || null : null);
 export const cosmeticsFor = slot => COSMETICS.filter(item => item.slot === slot);

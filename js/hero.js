@@ -8,21 +8,21 @@
    Un objet choisi s'essaie sur le personnage avant de l'acheter.
    Règles du jeu : js/rpg.js ; légendes : js/lore.js.
    ═══════════════════════════════════════════════════════════ */
-import { character, CLASSES, GEAR, SLOTS, isShield, STATS, STAT_INFO, ATTR_INFO, GATES, upcoming, allocate, resetClass, equip, gearTag, className, gearName, CLASS_CHANGE_PRICE } from "./rpg.js?v=20261226a";
-import { emblemSvg, statIcon, gearIcon, BRANCH_COLORS, rarityOf, rarityOfPrice, rarityByKey } from "./rpg-art.js?v=20261226a";
-import { openWheel, wheelState, discounted, wheelOpen, seasonUntil, inSeason } from "./gift-wheel.js?v=20261226a";
-import { figureSvg, sceneFxSvg, FACE_OPTIONS, thumbUrl, auraThumbUrl, accThumbUrl } from "./avatar3.js?v=20261226a";
-import { COSMETIC_BACKGROUNDS, COSMETICS, cosmeticById, lookTag, GEAR_ART, decorUrl } from "./cosmetics.js?v=20261226a";
-import { SKINS, HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261226a";
-import { currentLook, saveLook, ownsLook, wornGear, syncProfileAvatar, nextLookTag } from "./avatar3-ui.js?v=20261226a";
-import { rpgState, saveRpg, openClassChoice } from "./rpg-ui.js?v=20261226a";
-import { GEAR_LORE, LOOK_LORE, DYE_LORE, BRANCH_LORE, MERCHANT, loreText, pickLine } from "./lore.js?v=20261226a";
-import { i18n } from "./i18n.js?v=20261226a";
-import { showToast } from "./utils.js?v=20261226a";
-import { DB } from "./db.js?v=20261226a";
-import { Shop } from "./shop.js?v=20261226a";
-import { Social } from "./social.js?v=20261226a";
-import { openSheet, esc, cap, confirmSheet, reducedMotion, MASCOT } from "./potes-ui.js?v=20261226a";
+import { character, CLASSES, GEAR, SLOTS, isShield, STATS, STAT_INFO, ATTR_INFO, GATES, upcoming, allocate, resetClass, equip, gearTag, className, gearName, CLASS_CHANGE_PRICE } from "./rpg.js?v=20261226b";
+import { emblemSvg, statIcon, gearIcon, BRANCH_COLORS, rarityOf, rarityOfPrice, rarityByKey } from "./rpg-art.js?v=20261226b";
+import { openWheel, wheelState, discounted, wheelOpen, seasonUntil, inSeason } from "./gift-wheel.js?v=20261226b";
+import { figureSvg, sceneFxSvg, FACE_OPTIONS, thumbUrl, auraThumbUrl, accThumbUrl } from "./avatar3.js?v=20261226b";
+import { COSMETIC_BACKGROUNDS, COSMETICS, cosmeticById, lookTag, GEAR_ART, decorUrl, PRIZE_EYES } from "./cosmetics.js?v=20261226b";
+import { SKINS, HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261226b";
+import { currentLook, saveLook, ownsLook, ownsEyes, wornGear, syncProfileAvatar, nextLookTag } from "./avatar3-ui.js?v=20261226b";
+import { rpgState, saveRpg, openClassChoice } from "./rpg-ui.js?v=20261226b";
+import { GEAR_LORE, LOOK_LORE, DYE_LORE, BRANCH_LORE, MERCHANT, loreText, pickLine } from "./lore.js?v=20261226b";
+import { i18n } from "./i18n.js?v=20261226b";
+import { showToast } from "./utils.js?v=20261226b";
+import { DB } from "./db.js?v=20261226b";
+import { Shop } from "./shop.js?v=20261226b";
+import { Social } from "./social.js?v=20261226b";
+import { openSheet, esc, cap, confirmSheet, reducedMotion, MASCOT } from "./potes-ui.js?v=20261226b";
 
 const PS = `<svg class="hx-ps" viewBox="0 0 24 24" aria-hidden="true"><use href="#ps-icon"/></svg>`;
 const ICON = {
@@ -89,6 +89,7 @@ const TEXT = {
     reset: "Tout redistribuer", resetTitle: "Redistribuer tes points ?", resetText: "Tous tes points placés reviennent à placer. C'est gratuit.", resetOk: "Redistribuer",
     mirror: "Miroir", random: "Au hasard",
     styleCats: { hair: "Coupe", eyes: "Yeux", mouth: "Bouche", scar: "Cicatrice", skin: "Peau", dyes: "Teintures" }, noScar: "Sans cicatrice",
+    prizeEyes: "Regards du Coffre", prizeEyesHint: "À gagner dans le Coffre des cadeaux.", prizeEyeLocked: "{name}, à gagner dans le Coffre des cadeaux",
     hairDyes: "Cheveux", eyeDyes: "Yeux", dyeName: { hair: "Cheveux {c}", eyes: "Yeux {c}" },
     none: "Aucune", noneM: "Aucun", companionSoon: "Les premiers compagnons arrivent bientôt au Comptoir.",
     shopName: "Comptoir de la Fonte", merchant: "Le marchand",
@@ -135,6 +136,7 @@ const TEXT = {
     reset: "Reassign everything", resetTitle: "Reassign your points?", resetText: "All your assigned points go back to the pool. It's free.", resetOk: "Reassign",
     mirror: "Mirror", random: "Random",
     styleCats: { hair: "Hair", eyes: "Eyes", mouth: "Mouth", scar: "Scar", skin: "Skin", dyes: "Dyes" }, noScar: "No scar",
+    prizeEyes: "Chest gazes", prizeEyesHint: "Win them in the Gift chest.", prizeEyeLocked: "{name}, win it in the Gift chest",
     hairDyes: "Hair", eyeDyes: "Eyes", dyeName: { hair: "{c} hair", eyes: "{c} eyes" },
     none: "None", noneM: "None", companionSoon: "The first companions arrive at the Counter soon.",
     shopName: "The Iron Counter", merchant: "The merchant",
@@ -557,6 +559,16 @@ export function openHero({ tab = "hero", slot = null, onChange } = {}) {
       const opts = key === "scar" ? [null, ...FACE_OPTIONS.scar] : FACE_OPTIONS[key];
       const label = (opt, i) => (key === "scar" ? (opt ? `${t.styleCats.scar} ${i}` : t.noScar) : `${t.styleCats[key]} ${i + 1}`);
       body = `<div class="hx-faces">${opts.map((opt, i) => `<button type="button" class="hx-face${look[key] === opt ? " is-on" : ""}" data-hx-face="${key}|${opt || ""}" aria-pressed="${look[key] === opt}" aria-label="${esc(label(opt, i))}">${figureSvg({ ...look, [key]: opt, ...(key === "hair" || key === "scar" ? { hat: null, hatArt: null } : {}) }, { view: key === "hair" || key === "scar" ? "head" : "face", size: 72 })}</button>`).join("")}</div>`;
+      // regards du Coffre des cadeaux : à soi, ils se choisissent comme les autres ; sinon grisés, ils ouvrent le coffre
+      if (key === "eyes") {
+        const L = lang();
+        body += `<h4 class="hx-sub">${esc(t.prizeEyes)}</h4>${PRIZE_EYES.some(e => !ownsEyes(e.id)) ? `<p class="hx-hint">${esc(t.prizeEyesHint)}</p>` : ""}<div class="hx-faces">${PRIZE_EYES.map(e => {
+          const own = ownsEyes(e.id);
+          const on = own && look.eyes === e.id;
+          const attr = own ? `data-hx-face="eyes|${e.id}" aria-pressed="${on}"` : "data-hx-wheel";
+          return `<button type="button" class="hx-face${on ? " is-on" : ""}${own ? "" : " is-locked"}" ${attr} aria-label="${esc(own ? e[L] : fill(t.prizeEyeLocked, { name: e[L] }))}">${figureSvg({ ...look, eyes: e.id }, { view: "face", size: 72 })}</button>`;
+        }).join("")}</div>`;
+      }
     } else if (st.styleCat === "skin") {
       body = `<div class="hx-colors">${SKINS.map(c => `<button type="button" class="hx-color${look.skin === c.id ? " is-on" : ""}" style="--c:${c.color}" data-hx-skin="${c.id}" aria-pressed="${look.skin === c.id}" aria-label="${esc(cap(i18n.t(`avatarParts.skin.${c.id}`)))}"></button>`).join("")}</div>`;
     } else {

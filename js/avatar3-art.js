@@ -1392,6 +1392,135 @@ export const ART3 = {
         119,
         167
       ]
+    },
+    "epee-veteran": {
+      "box": [
+        292,
+        414,
+        422,
+        422
+      ],
+      "thumb": true
+    },
+    "dague-pisteur": {
+      "box": [
+        445,
+        646,
+        119,
+        135
+      ],
+      "thumb": true,
+      "front": true
+    },
+    "grimoire-runes": {
+      "box": [
+        427,
+        655,
+        148,
+        90
+      ],
+      "thumb": true,
+      "front": true
+    },
+    "sceptre-pelerin": {
+      "box": [
+        222,
+        357,
+        463,
+        467
+      ],
+      "thumb": true
+    },
+    "lance-rivets": {
+      "box": [
+        267,
+        455,
+        350,
+        341
+      ],
+      "thumb": true
+    },
+    "pavois": {
+      "box": [
+        367,
+        446,
+        215,
+        321
+      ],
+      "thumb": true
+    },
+    "hache-carnage": {
+      "box": [
+        140,
+        313,
+        576,
+        488
+      ],
+      "thumb": true
+    },
+    "kriss": {
+      "box": [
+        446,
+        649,
+        123,
+        127
+      ],
+      "thumb": true,
+      "front": true
+    },
+    "arc-sylvestre": {
+      "box": [
+        164,
+        135,
+        701,
+        741
+      ],
+      "thumb": true
+    },
+    "baton-cristal": {
+      "box": [
+        331,
+        445,
+        352,
+        360
+      ],
+      "thumb": true
+    },
+    "faux-os": {
+      "box": [
+        199,
+        219,
+        644,
+        694
+      ],
+      "thumb": true
+    },
+    "etoile-matin": {
+      "box": [
+        279,
+        413,
+        401,
+        418
+      ],
+      "thumb": true
+    },
+    "baton-saisons": {
+      "box": [
+        313,
+        422,
+        363,
+        392
+      ],
+      "thumb": true
+    },
+    "foreuse": {
+      "box": [
+        280,
+        453,
+        353,
+        320
+      ],
+      "thumb": true
     }
   },
   "hat": {

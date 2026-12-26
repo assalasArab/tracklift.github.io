@@ -11,9 +11,9 @@
    Une « skin » se pose sur l'emplacement de son équipement : elle remplace
    le dessin, les bonus restent ceux de l'équipement.
    ═══════════════════════════════════════════════════════════ */
-import { ART3 } from "./avatar3-art.js?v=20261226a";
-import { SKINS, HAIR_COLORS, EYE_COLORS } from "./avatar-parts.js?v=20261226a";
-import { COSMETIC_BACKGROUNDS, AURAS, cosmeticById, GEAR_ART, DEFAULT_OUTFIT, decorUrl } from "./cosmetics.js?v=20261226a";
+import { ART3 } from "./avatar3-art.js?v=20261226b";
+import { SKINS, HAIR_COLORS, EYE_COLORS } from "./avatar-parts.js?v=20261226b";
+import { COSMETIC_BACKGROUNDS, AURAS, cosmeticById, GEAR_ART, DEFAULT_OUTFIT, decorUrl, PRIZE_EYES } from "./cosmetics.js?v=20261226b";
 
 // à changer chaque fois qu'un dessin existant est remplacé sous le même nom (sinon les téléphones gardent l'ancien)
 const VERSION = "12";
@@ -21,8 +21,9 @@ const a3 = file => `./assets/avatar3/${file}.png?a=${VERSION}`;
 const pick = (list, id, fallback) => (list.find(item => item.id === id) || list.find(item => item.id === fallback) || list[0]);
 let serial = 0;
 
-// yeux gardés pour les skins de regard (bientôt au Comptoir) : pas dans la liste libre
-const HELD_EYES = new Set(["e19", "e20", "e21", "e22", "e23"]);
+// regards à gagner au Coffre des cadeaux (js/cosmetics.js PRIZE_EYES) : pas dans la liste libre
+const HELD_EYES = new Set(PRIZE_EYES.map(e => e.id));
+const ALL_EYES = Object.keys(ART3.eyes || {});
 
 export const FACE_OPTIONS = {
   eyes: Object.keys(ART3.eyes || {}).filter(k => !HELD_EYES.has(k)),
@@ -39,7 +40,8 @@ export function normalizeLook(look) {
   const l = { ...DEFAULT_LOOK, ...(look || {}) };
   // cicatrice : « scar » dans son propre look ; dans le profil public elle voyage dans « face » (clé déjà permise par les règles)
   const scar = l.scar !== undefined ? l.scar : l.face;
-  const option = key => (FACE_OPTIONS[key].includes(l[key]) ? l[key] : FACE_OPTIONS[key].includes(DEFAULT_LOOK[key]) ? DEFAULT_LOOK[key] : FACE_OPTIONS[key][0]);
+  // yeux : un regard gagné au coffre reste valable (il n'est pas dans la liste libre)
+  const option = key => ((key === "eyes" ? ALL_EYES : FACE_OPTIONS[key]).includes(l[key]) ? l[key] : FACE_OPTIONS[key].includes(DEFAULT_LOOK[key]) ? DEFAULT_LOOK[key] : FACE_OPTIONS[key][0]);
   return {
     skin: pick(SKINS, l.skin, DEFAULT_LOOK.skin).id,
     hairColor: pick(HAIR_COLORS, l.hairColor, DEFAULT_LOOK.hairColor).id,
