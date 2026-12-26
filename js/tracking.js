@@ -4,11 +4,11 @@
    profile.goals    { <id>: { kind: "lift" | "weight" | "sessions", exerciseId, target, start, by, at, gone } }
    profile.measures { <AAAA-MM-JJ>: { <mesure>: cm } }
    ═══════════════════════════════════════════════════════════ */
-import { DB, localDayKey } from "./db.js?v=20261226e";
-import { i18n } from "./i18n.js?v=20261226e";
-import { uid, showToast } from "./utils.js?v=20261226e";
-import { mondayOf, weekKeys, isSession, doneSets } from "./history.js?v=20261226e";
-import { openSheet, sheetHead, confirmSheet, esc, sparkline, Bridge } from "./potes-ui.js?v=20261226e";
+import { DB, localDayKey } from "./db.js?v=20261226f";
+import { i18n } from "./i18n.js?v=20261226f";
+import { uid, showToast } from "./utils.js?v=20261226f";
+import { mondayOf, weekKeys, isSession, doneSets } from "./history.js?v=20261226f";
+import { openSheet, sheetHead, confirmSheet, esc, sparkline, Bridge } from "./potes-ui.js?v=20261226f";
 
 const TEXT = {
   fr: {
@@ -17,6 +17,9 @@ const TEXT = {
     exercise: "Exercice", exercisePh: "Cherche un exercice", target: { lift: "Charge visée (kg)", weight: "Poids visé (kg)", sessions: "Nombre de séances" }, by: "Pour le", save: "Enregistrer",
     needExercise: "Choisis un exercice.", needTarget: "Tape un nombre.", needDate: "Choisis une date à venir.", needWeight: "Pèse-toi d'abord une fois.", already: "Tu y es déjà !", maxGoals: "8 objectifs au maximum.",
     liftName: "{name} à {n} kg", weightName: "{n} kg sur la balance", sessionsName: "{n} séances", done: "Atteint !", late: "Date passée", days: "encore {n} jours", day: "encore 1 jour", today: "c'est aujourd'hui", remove: "Supprimer", removeTitle: "Supprimer cet objectif ?", keep: "Garder",
+    measureEmpty: "Pas encore notées", lastOn: "le {date}", onlyYou: "Toi seul les vois",
+    sleepShort: "{h} en moyenne sur 7 nuits", sleepEmpty: "Aucune nuit notée", sleepStep: "Les 14 dernières nuits",
+    goalsAllDone: "Tous atteints ({n}) !", goalsMore: "+{n} autre(s)",
     measures: "Mensurations", measureAdd: "Noter mes mensurations", measureNone: "Bras, taille, cuisses… Note-les de temps en temps pour voir la courbe. Toi seul les vois.",
     measureTitle: "Mensurations", measureStep: "En centimètres, remplis ce que tu veux", parts: { bras: "Bras", poitrine: "Poitrine", taille: "Taille", hanches: "Hanches", cuisse: "Cuisse", mollet: "Mollet", cou: "Cou", epaules: "Épaules" },
     since: "depuis le {date}", invalid: "Entre 10 et 250 cm.", nothing: "Remplis au moins une case.", saved: "C'est noté.",
@@ -30,6 +33,9 @@ const TEXT = {
     exercise: "Exercise", exercisePh: "Search an exercise", target: { lift: "Target load (kg)", weight: "Target weight (kg)", sessions: "Number of workouts" }, by: "By", save: "Save",
     needExercise: "Pick an exercise.", needTarget: "Type a number.", needDate: "Pick a date to come.", needWeight: "Weigh in once first.", already: "You are already there!", maxGoals: "8 goals at most.",
     liftName: "{name} at {n} kg", weightName: "{n} kg on the scale", sessionsName: "{n} workouts", done: "Reached!", late: "Date passed", days: "{n} days left", day: "1 day left", today: "it is today", remove: "Delete", removeTitle: "Delete this goal?", keep: "Keep",
+    measureEmpty: "Not logged yet", lastOn: "on {date}", onlyYou: "Only you can see them",
+    sleepShort: "{h} on average over 7 nights", sleepEmpty: "No night logged", sleepStep: "The last 14 nights",
+    goalsAllDone: "All reached ({n})!", goalsMore: "+{n} more",
     measures: "Measurements", measureAdd: "Log my measurements", measureNone: "Arms, waist, thighs… Log them now and then to see the curve. Only you can see them.",
     measureTitle: "Measurements", measureStep: "In centimetres, fill in what you want", parts: { bras: "Arm", poitrine: "Chest", taille: "Waist", hanches: "Hips", cuisse: "Thigh", mollet: "Calf", cou: "Neck", epaules: "Shoulders" },
     since: "since {date}", invalid: "Between 10 and 250 cm.", nothing: "Fill in at least one box.", saved: "Saved.",
@@ -72,17 +78,16 @@ function goalsHtml() {
   const t = T(), list = goalList();
   const when = g => (g.reached ? t.done : g.days < 0 ? t.late : g.days === 0 ? t.today : g.days === 1 ? t.day : fill(t.days, { n: g.days }));
   const unit = g => (g.kind === "sessions" ? "" : " kg");
-  return `<div class="tk-head"><h2 class="section-title tk-title">${esc(t.goals)}</h2><button type="button" class="btn btn-surface btn-sm" data-goal-add>+ ${esc(t.goalAdd)}</button></div>
-    ${list.length ? `<ul class="qt-list">${list.map(g => `<li class="qt-item${g.reached ? " is-done" : ""}"><div class="qt-text"><p class="qt-name">${esc(goalName(g))}</p>
+  return `${list.length ? `<ul class="qt-list">${list.map(g => `<li class="qt-item${g.reached ? " is-done" : ""}"><div class="qt-text"><p class="qt-name">${esc(goalName(g))}</p>
       <div class="qt-bar" role="progressbar" aria-label="${esc(goalName(g))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(g.share * 100)}"><i style="width:${Math.round(g.share * 100)}%"></i></div>
       <p class="qt-meta">${g.now == null ? "—" : num(g.now)}${unit(g)} → ${num(g.target)}${unit(g)} · ${esc(when(g))}</p></div>
       <button type="button" class="icon-btn tk-x" data-goal-del="${esc(g.id)}" aria-label="${esc(`${t.remove} : ${goalName(g)}`)}">✕</button></li>`).join("")}</ul>` : `<p class="small-meta">${esc(t.goalNone)}</p>`}`;
 }
 
-function openGoalForm(onChange) {
+function openGoalForm(onChange, onClose) {
   const t = T();
   if (goalList().length >= 8) { showToast(t.maxGoals); return; }
-  const { sheet, close } = openSheet();
+  const { sheet, close } = openSheet({ onClose });
   const form = { kind: "lift", exerciseId: null, name: "", query: "", target: "", by: "" };
   const min = localDayKey(Date.now() + 86400000), max = localDayKey(Date.now() + 730 * 86400000);
   const read = () => {
@@ -152,15 +157,14 @@ function measureSeries(part) {
 function measuresHtml() {
   const t = T();
   const rows = PARTS.map(part => ({ part, list: measureSeries(part) })).filter(x => x.list.length);
-  return `<div class="tk-head"><h2 class="section-title tk-title">${esc(t.measures)}</h2><button type="button" class="btn btn-surface btn-sm" data-measure-add>+ ${esc(t.measureAdd)}</button></div>
-    ${rows.length ? `<ul class="tk-measures">${rows.map(({ part, list }) => {
+  return `${rows.length ? `<ul class="tk-measures">${rows.map(({ part, list }) => {
       const first = list[0], last = list[list.length - 1], delta = Math.round((last.v - first.v) * 10) / 10;
       return `<li><div><span>${esc(t.parts[part])}</span><b>${num(last.v)} cm</b>${list.length > 1 ? `<small>${delta > 0 ? "+" : delta < 0 ? "−" : ""}${num(Math.abs(delta))} cm ${esc(fill(t.since, { date: dateText(first.key) }))}</small>` : `<small>${esc(dateText(last.key))}</small>`}</div>${sparkline(list.map((p, i) => ({ t: i, v: p.v })))}</li>`;
     }).join("")}</ul>` : `<p class="small-meta">${esc(t.measureNone)}</p>`}`;
 }
-function openMeasureForm(onChange) {
+function openMeasureForm(onChange, onClose) {
   const t = T(), key = localDayKey(), today = DB.getProfile()?.measures?.[key] || {};
-  const { sheet, close } = openSheet();
+  const { sheet, close } = openSheet({ onClose });
   sheet.innerHTML = `<div class="tl-sheet-inner hl-wrap">${sheetHead(t.measureTitle, t.measureStep)}
     <div class="tk-form">${PARTS.map(part => {
       const last = measureSeries(part).slice(-1)[0];
@@ -239,33 +243,94 @@ function sleepHtml() {
   const values = keys.map(key => nights.get(key) ?? null);
   const known = values.filter(v => v != null);
   const last7 = values.slice(7).filter(v => v != null);
-  if (!known.length) return `<h2 class="section-title tk-title">${esc(t.sleep)}</h2><p class="small-meta">${esc(t.sleepNone)}</p>`;
+  if (!known.length) return `<p class="small-meta">${esc(t.sleepNone)}</p>`;
   const max = Math.max(600, ...known);
   const label = key => new Date(`${key}T12:00:00`).toLocaleDateString(i18n.getLocale(), { weekday: "narrow" });
-  return `<h2 class="section-title tk-title">${esc(t.sleep)}</h2>
-    ${last7.length ? `<p class="tk-sleep-avg"><b>${esc(hm(last7.reduce((a, b) => a + b, 0) / last7.length))}</b> <span>${esc(t.sleepAvg)}</span></p>` : ""}
+  return `${last7.length ? `<p class="tk-sleep-avg"><b>${esc(hm(last7.reduce((a, b) => a + b, 0) / last7.length))}</b> <span>${esc(t.sleepAvg)}</span></p>` : ""}
     <div class="tk-sleep" role="img" aria-label="${esc(keys.map((key, i) => `${dateText(key)} : ${values[i] != null ? hm(values[i]) : "—"}`).join(", "))}">
       ${keys.map((key, i) => `<span class="tk-night${values[i] == null ? " is-none" : ""}"><i style="height:${values[i] == null ? 4 : Math.max(8, Math.round((values[i] / max) * 100))}%"></i><small>${esc(label(key))}</small></span>`).join("")}
     </div>
     <p class="small-meta">${esc(fill(t.sleepNights, { n: known.length }))}</p>`;
 }
 
+/* ─── Lignes à toucher : Mensurations, Sommeil, Objectifs s'ouvrent dans une feuille ─── */
+const ICONS = {
+  measures: `<path d="M3 8.5h18v7H3z"/><path d="M7 8.5v3M11 8.5v4M15 8.5v3M19 8.5v4"/>`,
+  sleep: `<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>`,
+  goals: `<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".9" fill="currentColor"/>`
+};
+const rowHtml = (key, title, sub) => `<button type="button" class="prog-row" data-track-open="${key}">
+    <span class="prog-row-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[key]}</svg></span>
+    <span class="prog-row-text"><b>${esc(title)}</b><small>${esc(sub)}</small></span>
+    <svg class="prog-row-go" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+  </button>`;
+
+function measuresSummary() {
+  const t = T();
+  const rows = PARTS.map(part => ({ part, last: measureSeries(part).slice(-1)[0] })).filter(x => x.last);
+  if (!rows.length) return t.measureEmpty;
+  const lastKey = rows.map(x => x.last.key).sort().slice(-1)[0];
+  return `${rows.slice(0, 2).map(x => `${t.parts[x.part]} ${num(x.last.v)} cm`).join(" · ")} · ${fill(t.lastOn, { date: dateText(lastKey) })}`;
+}
+function sleepSummary() {
+  const t = T();
+  const nights = new Map(DB.getSleepDays().map(d => [d.key, d.sleep]));
+  const last7 = Array.from({ length: 7 }, (_, i) => nights.get(localDayKey(Date.now() - i * 86400000))).filter(v => v != null);
+  return last7.length ? fill(t.sleepShort, { h: hm(last7.reduce((a, b) => a + b, 0) / last7.length) }) : t.sleepEmpty;
+}
+function goalsSummary() {
+  const t = T(), list = goalList();
+  if (!list.length) return t.goalNone;
+  const next = list.find(g => !g.reached);
+  if (!next) return fill(t.goalsAllDone, { n: list.length });
+  const more = list.length > 1 ? ` · ${fill(t.goalsMore, { n: list.length - 1 })}` : "";
+  return `${goalName(next)} · ${Math.round(next.share * 100)} %${more}`;
+}
+
+/** Feuilles détaillées : chaque formulaire revient sur sa feuille une fois fermé */
+function openMeasuresSheet(again) {
+  const t = T();
+  const { sheet } = openSheet();
+  sheet.innerHTML = `<div class="tl-sheet-inner hl-wrap">${sheetHead(t.measures, t.onlyYou)}${measuresHtml()}
+    <button type="button" class="btn btn-primary btn-block mt-12" data-measure-add>+ ${esc(t.measureAdd)}</button></div>`;
+  sheet.querySelector("#tl-sheet-title")?.focus();
+  sheet.querySelector("[data-measure-add]").addEventListener("click", () => openMeasureForm(again, () => openMeasuresSheet(again)));
+}
+function openSleepSheet() {
+  const t = T();
+  const { sheet } = openSheet();
+  sheet.innerHTML = `<div class="tl-sheet-inner hl-wrap">${sheetHead(t.sleep, t.sleepStep)}${sleepHtml()}</div>`;
+  sheet.querySelector("#tl-sheet-title")?.focus();
+}
+function openGoalsSheet(again) {
+  const t = T();
+  const { sheet } = openSheet();
+  sheet.innerHTML = `<div class="tl-sheet-inner hl-wrap">${sheetHead(t.goals, t.goalStep)}${goalsHtml()}
+    <button type="button" class="btn btn-primary btn-block mt-12" data-goal-add>+ ${esc(t.goalAdd)}</button></div>`;
+  sheet.querySelector("#tl-sheet-title")?.focus();
+  sheet.addEventListener("click", async event => {
+    const del = event.target.closest("[data-goal-del]");
+    if (event.target.closest("[data-goal-add]")) openGoalForm(again, () => openGoalsSheet(again));
+    else if (del) { await removeGoal(del.dataset.goalDel, again); openGoalsSheet(again); }
+  });
+}
+
 /* ─── Dans Progression ─────────────────────────────────── */
 const view = { period: "week" };
-export function renderTracking({ goals, measures, muscles, sleep }) {
-  const again = () => renderTracking({ goals, measures, muscles, sleep });
-  if (goals) goals.innerHTML = goalsHtml();
-  if (measures) measures.innerHTML = measuresHtml();
+export function renderTracking({ bodyRows, goalsRow, muscles }) {
+  const t = T();
+  const again = () => renderTracking({ bodyRows, goalsRow, muscles });
+  if (bodyRows) bodyRows.innerHTML = rowHtml("measures", t.measures, measuresSummary()) + rowHtml("sleep", t.sleep, sleepSummary());
+  if (goalsRow) goalsRow.innerHTML = rowHtml("goals", t.goals, goalsSummary());
   if (muscles) muscles.innerHTML = musclesHtml(view);
-  if (sleep) sleep.innerHTML = sleepHtml();
-  for (const el of [goals, measures, muscles]) {
+  for (const el of [bodyRows, goalsRow, muscles]) {
     if (!el || el.dataset.bound) continue;
     el.dataset.bound = "1";
     el.addEventListener("click", event => {
-      const del = event.target.closest("[data-goal-del]"), period = event.target.closest("[data-sets-period]");
-      if (event.target.closest("[data-goal-add]")) openGoalForm(again);
-      else if (event.target.closest("[data-measure-add]")) openMeasureForm(again);
-      else if (del) removeGoal(del.dataset.goalDel, again);
+      const open = event.target.closest("[data-track-open]")?.dataset.trackOpen, period = event.target.closest("[data-sets-period]");
+      if (open === "measures") openMeasuresSheet(again);
+      else if (open === "sleep") openSleepSheet();
+      else if (open === "goals") openGoalsSheet(again);
       else if (period) { view.period = period.dataset.setsPeriod; again(); muscles?.querySelector(`[data-sets-period="${view.period}"]`)?.focus({ preventScroll: true }); }
     });
   }

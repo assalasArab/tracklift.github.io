@@ -2,10 +2,29 @@
    Nouveautés : à l'ouverture de l'appli, une fenêtre annonce la mise à jour
    (une seule fois par mise à jour et par téléphone). La plus récente en tête.
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261226e";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261226e";
+import { i18n } from "./i18n.js?v=20261226f";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261226f";
 
 export const PATCHES = [
+  {
+    id: "2026-12-26f",
+    fr: {
+      title: "Progression rangée en trois onglets",
+      items: [
+        "La page Progrès a trois onglets : Poids, Entraînement et Exercices. Chacun tient presque sur un écran.",
+        "Mensurations, Sommeil et Objectifs s'ouvrent d'une touche, avec un résumé sur la ligne.",
+        "Exercices : la charge max et le volume sont dans un même graphique, on passe de l'un à l'autre."
+      ]
+    },
+    en: {
+      title: "Progress sorted into three tabs",
+      items: [
+        "The Progress page has three tabs: Weight, Training and Exercises. Each one almost fits on one screen.",
+        "Measurements, Sleep and Goals open with one tap, with a summary on the row.",
+        "Exercises: max load and volume share one chart, switch from one to the other."
+      ]
+    }
+  },
   {
     id: "2026-12-26e",
     fr: {

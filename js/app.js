@@ -1,64 +1,64 @@
-import { $, $all, formatDate, formatDuration, showToast, showLoading, openModal, closeModal, loadExerciseImage, applyImageFallback, illustrationHtml, exerciseThumb, uid } from "./utils.js?v=20261226e";
-import { DB, localDayKey } from "./db.js?v=20261226e";
-import { Auth } from "./auth.js?v=20261226e";
-import { i18n } from "./i18n.js?v=20261226e";
-import { EXERCISE_ALIASES } from "./exercise-aliases.js?v=20261226e";
-import { muscleName } from "./muscles.js?v=20261226e";
-import { openCustomExerciseForm } from "./custom-exercise.js?v=20261226e";
-import { getAllMuscleFocus, getAllMusclePortion, getAllContractionTypes, getExerciseById, getSimilarExercises } from "./exercises.js?v=20261226e";
-import { ExerciseDBAPI } from "./exercisedb-api.js?v=20261226e";
-import { buildWorkoutFromExercises, buildWorkoutFromRecentLog, completeCurrentSet, skipCurrentSet, skipCurrentExercise, replaceCurrentExercise, buildSessionLogFromWorkout, getCurrentBlock, getCurrentSet, isWorkoutComplete, findLatestExerciseLog, goToBlock, reopenBlock, updateSet, addDropSet, addDoneSet, addExercise, toggleSuperset, supersetPartner, sessionChanges, applyChanges, setProfileSource, setFeel, setForm } from "./workout.js?v=20261226e";
-import { weightStep, adviceText, feelText, px, wouldGoUp } from "./progression.js?v=20261226e";
-import { openRepRange, repRangeLabel } from "./rep-range.js?v=20261226e";
-import { openWorkoutMap, closeWorkoutMap, refreshWorkoutMap, isWorkoutMapOpen } from "./workout-map.js?v=20261226e";
-import { openLogEditor } from "./log-editor.js?v=20261226e";
-import { openIdeaBox } from "./idea-box.js?v=20261226e";
-import { Health } from "./health.js?v=20261226e";
-import { dailyBackup, openBackups } from "./backups.js?v=20261226e";
-import { maybeShowPatchNotes } from "./patch-notes.js?v=20261226e";
-import { renderWeightChart, weightPeriods } from "./charts.js?v=20261226e";
-import { loadLib, whenLib } from "./libs.js?v=20261226e";
-import { mountNutrition, unmountNutrition } from "./nutrition.js?v=20261226e";
-import { openProgramWizard } from "./program-wizard.js?v=20261226e";
-import { muscleMapHtml, muscleChipsHtml, primaryMusclesLabel } from "./muscle-map.js?v=20261226e";
-import { bodyMapHtml, exerciseInZone, zoneName, zoneRank } from "./body-map.js?v=20261226e";
-import { openIntro } from "./onboarding.js?v=20261226e";
-import { openNotionImport, captureNotionRedirect } from "./notion-import.js?v=20261226e";
-import { computeStreak, STREAK_MILESTONES } from "./streak.js?v=20261226e";
-import { Social } from "./social.js?v=20261226e";
-import { mountPotes, unmountPotes, resetPotesView, bindPotes, editMyAvatar, setInvite, showPotesTab } from "./potes.js?v=20261226e";
-import { avatarSvg } from "./avatar.js?v=20261226e";
-import { Bridge, openSheet } from "./potes-ui.js?v=20261226e";
-import { mountBell, watchLive, renderHomeLine, bindHomeLine } from "./potes-notifs.js?v=20261226e";
-import { renderBilanLine, openBilan } from "./bilan.js?v=20261226e";
-import { renderPersoLine, announceLevel, currentLevel } from "./rpg-ui.js?v=20261226e";
-import { Groups } from "./group-sessions.js?v=20261226e";
-import { headHtml, syncProfileAvatar, migrateLook, restoreLook, heroSummary } from "./avatar3-ui.js?v=20261226e";
-import { openHero } from "./hero.js?v=20261226e";
-import { openWheel } from "./gift-wheel.js?v=20261226e";
-import { pushAllPerfs, publishMyPerfs } from "./potes-perfs.js?v=20261226e";
-import { openFriendPage, openMyProfileAsFriend } from "./potes-friend.js?v=20261226e";
-import { openSettings } from "./potes-settings.js?v=20261226e";
-import { openProgramShare, openProgramPreview, openProgramCompetition, openCommunity } from "./potes-programs.js?v=20261226e";
-import { SharedPrograms } from "./community.js?v=20261226e";
-import { applyTheme, onThemeChange } from "./theme.js?v=20261226e";
-import { Shop, openShop, formatMult } from "./shop.js?v=20261226e";
-import { nextTier as nextBonusTier } from "./flames.js?v=20261226e";
-import { buildSharedItems, findRecord, weekSessions, recordHistory, monthKey, programStats } from "./social-stats.js?v=20261226e";
-import { renderPlates, renderNote, Awake } from "./gym.js?v=20261226e";
-import { openLayer } from "./back.js?v=20261226e";
-import { renderAdventLine, openAdvent, adventOpen } from "./advent.js?v=20261226e";
-import { renderQuestLine, openQuests, setQuestGoal } from "./quests.js?v=20261226e";
-import { openTrophies, announceTrophies } from "./trophies.js?v=20261226e";
-import { renderTracking } from "./tracking.js?v=20261226e";
-import { mealChipsHtml, handleMealClick, mealList } from "./meals.js?v=20261226e";
-import { openShareCard } from "./share-card.js?v=20261226e";
-import { renderYearLine, openYear } from "./year.js?v=20261226e";
-import { autoGift } from "./gift-wheel.js?v=20261226e";
-import { Plans, renderPlanLine, openPlanning, nextItem, whoOf } from "./planning.js?v=20261226e";
-import { Duels } from "./duel.js?v=20261226e";
-import { parseSleep } from "./health-data.js?v=20261226e";
-import { openCreate } from "./plan-create.js?v=20261226e";
+import { $, $all, formatDate, formatDuration, showToast, showLoading, openModal, closeModal, loadExerciseImage, applyImageFallback, illustrationHtml, exerciseThumb, uid } from "./utils.js?v=20261226f";
+import { DB, localDayKey } from "./db.js?v=20261226f";
+import { Auth } from "./auth.js?v=20261226f";
+import { i18n } from "./i18n.js?v=20261226f";
+import { EXERCISE_ALIASES } from "./exercise-aliases.js?v=20261226f";
+import { muscleName } from "./muscles.js?v=20261226f";
+import { openCustomExerciseForm } from "./custom-exercise.js?v=20261226f";
+import { getAllMuscleFocus, getAllMusclePortion, getAllContractionTypes, getExerciseById, getSimilarExercises } from "./exercises.js?v=20261226f";
+import { ExerciseDBAPI } from "./exercisedb-api.js?v=20261226f";
+import { buildWorkoutFromExercises, buildWorkoutFromRecentLog, completeCurrentSet, skipCurrentSet, skipCurrentExercise, replaceCurrentExercise, buildSessionLogFromWorkout, getCurrentBlock, getCurrentSet, isWorkoutComplete, findLatestExerciseLog, goToBlock, reopenBlock, updateSet, addDropSet, addDoneSet, addExercise, toggleSuperset, supersetPartner, sessionChanges, applyChanges, setProfileSource, setFeel, setForm } from "./workout.js?v=20261226f";
+import { weightStep, adviceText, feelText, px, wouldGoUp } from "./progression.js?v=20261226f";
+import { openRepRange, repRangeLabel } from "./rep-range.js?v=20261226f";
+import { openWorkoutMap, closeWorkoutMap, refreshWorkoutMap, isWorkoutMapOpen } from "./workout-map.js?v=20261226f";
+import { openLogEditor } from "./log-editor.js?v=20261226f";
+import { openIdeaBox } from "./idea-box.js?v=20261226f";
+import { Health } from "./health.js?v=20261226f";
+import { dailyBackup, openBackups } from "./backups.js?v=20261226f";
+import { maybeShowPatchNotes } from "./patch-notes.js?v=20261226f";
+import { renderWeightChart, weightPeriods } from "./charts.js?v=20261226f";
+import { loadLib, whenLib } from "./libs.js?v=20261226f";
+import { mountNutrition, unmountNutrition } from "./nutrition.js?v=20261226f";
+import { openProgramWizard } from "./program-wizard.js?v=20261226f";
+import { muscleMapHtml, muscleChipsHtml, primaryMusclesLabel } from "./muscle-map.js?v=20261226f";
+import { bodyMapHtml, exerciseInZone, zoneName, zoneRank } from "./body-map.js?v=20261226f";
+import { openIntro } from "./onboarding.js?v=20261226f";
+import { openNotionImport, captureNotionRedirect } from "./notion-import.js?v=20261226f";
+import { computeStreak, STREAK_MILESTONES } from "./streak.js?v=20261226f";
+import { Social } from "./social.js?v=20261226f";
+import { mountPotes, unmountPotes, resetPotesView, bindPotes, editMyAvatar, setInvite, showPotesTab } from "./potes.js?v=20261226f";
+import { avatarSvg } from "./avatar.js?v=20261226f";
+import { Bridge, openSheet } from "./potes-ui.js?v=20261226f";
+import { mountBell, watchLive, renderHomeLine, bindHomeLine } from "./potes-notifs.js?v=20261226f";
+import { renderBilanLine, openBilan } from "./bilan.js?v=20261226f";
+import { renderPersoLine, announceLevel, currentLevel } from "./rpg-ui.js?v=20261226f";
+import { Groups } from "./group-sessions.js?v=20261226f";
+import { headHtml, syncProfileAvatar, migrateLook, restoreLook, heroSummary } from "./avatar3-ui.js?v=20261226f";
+import { openHero } from "./hero.js?v=20261226f";
+import { openWheel } from "./gift-wheel.js?v=20261226f";
+import { pushAllPerfs, publishMyPerfs } from "./potes-perfs.js?v=20261226f";
+import { openFriendPage, openMyProfileAsFriend } from "./potes-friend.js?v=20261226f";
+import { openSettings } from "./potes-settings.js?v=20261226f";
+import { openProgramShare, openProgramPreview, openProgramCompetition, openCommunity } from "./potes-programs.js?v=20261226f";
+import { SharedPrograms } from "./community.js?v=20261226f";
+import { applyTheme, onThemeChange } from "./theme.js?v=20261226f";
+import { Shop, openShop, formatMult } from "./shop.js?v=20261226f";
+import { nextTier as nextBonusTier } from "./flames.js?v=20261226f";
+import { buildSharedItems, findRecord, weekSessions, recordHistory, monthKey, programStats } from "./social-stats.js?v=20261226f";
+import { renderPlates, renderNote, Awake } from "./gym.js?v=20261226f";
+import { openLayer } from "./back.js?v=20261226f";
+import { renderAdventLine, openAdvent, adventOpen } from "./advent.js?v=20261226f";
+import { renderQuestLine, openQuests, setQuestGoal } from "./quests.js?v=20261226f";
+import { openTrophies, announceTrophies } from "./trophies.js?v=20261226f";
+import { renderTracking } from "./tracking.js?v=20261226f";
+import { mealChipsHtml, handleMealClick, mealList } from "./meals.js?v=20261226f";
+import { openShareCard } from "./share-card.js?v=20261226f";
+import { renderYearLine, openYear } from "./year.js?v=20261226f";
+import { autoGift } from "./gift-wheel.js?v=20261226f";
+import { Plans, renderPlanLine, openPlanning, nextItem, whoOf } from "./planning.js?v=20261226f";
+import { Duels } from "./duel.js?v=20261226f";
+import { parseSleep } from "./health-data.js?v=20261226f";
+import { openCreate } from "./plan-create.js?v=20261226f";
 
 // Retour de la page d'autorisation Notion (#notion_auth=…) : lu avant tout, puis l'URL est nettoyée
 let notionReturn = captureNotionRedirect();
@@ -384,6 +384,24 @@ $("#email-signin-btn").addEventListener("click", handleEmailSignIn);
     setPerfProgramId(event.target.value);
     renderPerfCard();
   });
+
+  // Progression : trois catégories (Poids · Entraînement · Exercices), flèches du clavier entre les onglets
+  const progTabs = $all("[data-prog-tab]");
+  progTabs.forEach((tab, index) => {
+    tab.addEventListener("click", () => setProgressTab(tab.dataset.progTab));
+    tab.addEventListener("keydown", event => {
+      const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+      if (!step) return;
+      event.preventDefault();
+      const next = progTabs[(index + step + progTabs.length) % progTabs.length];
+      setProgressTab(next.dataset.progTab);
+      next.focus();
+    });
+  });
+  $all("[data-ex-chart]").forEach(btn => btn.addEventListener("click", () => {
+    progressExChart = btn.dataset.exChart;
+    renderProgressCharts();
+  }));
 
   $("#open-launcher-btn").addEventListener("click", openLauncher);
   $("#open-planning-btn").addEventListener("click", () => openPlanningSheet());
@@ -1718,7 +1736,7 @@ function openWeeklyBilan() {
 /* Scan morpho : module chargé seulement quand on l'ouvre (il ne ralentit pas le démarrage) */
 async function openMorphoScan() {
   try {
-    const { openMorpho } = await import("./morpho.js?v=20261226e");
+    const { openMorpho } = await import("./morpho.js?v=20261226f");
     openMorpho({
       load: () => DB.getMorpho(),
       save: result => DB.saveMorpho(result),
@@ -3211,11 +3229,38 @@ function renderWeightProgress() {
   out.classList.toggle("hidden", !text);
 }
 
-function renderProgress() {
-  renderPerfCard();
-  renderWeightProgress();
-  renderTracking({ goals: $("#goals-card"), measures: $("#measures-card"), muscles: $("#muscles-card"), sleep: $("#sleep-card") });
+/* Progression en trois catégories : seule celle affichée est dessinée (les graphiques ont besoin d'être visibles) */
+let progressTab = "body";
+let progressExChart = "max";
+const PROGRESS_TABS = ["body", "training", "exercises"];
 
+function setProgressTab(tab) {
+  if (!PROGRESS_TABS.includes(tab)) return;
+  progressTab = tab;
+  renderProgress();
+}
+
+function renderProgress() {
+  for (const tab of PROGRESS_TABS) {
+    const on = tab === progressTab;
+    const button = $(`[data-prog-tab="${tab}"]`);
+    button?.classList.toggle("active", on);
+    button?.setAttribute("aria-selected", String(on));
+    button?.setAttribute("tabindex", on ? "0" : "-1");
+    $(`#prog-pane-${tab}`)?.classList.toggle("hidden", !on);
+  }
+  if (progressTab === "body") {
+    renderWeightProgress();
+    renderTracking({ bodyRows: $("#body-rows") });
+  } else if (progressTab === "training") {
+    renderPerfCard();
+    renderTracking({ goalsRow: $("#goals-row"), muscles: $("#muscles-card") });
+  } else {
+    renderProgressExercises();
+  }
+}
+
+function renderProgressExercises() {
   const usedIds = getUsedExerciseIds();
 
   // un seul exercice suivi à la fois : le plus pratiqué par défaut
@@ -3343,20 +3388,33 @@ function renderProgressCharts() {
     }
   };
 
-  if (!window.Chart) { whenLib("chart", renderProgressCharts); return; }
-  progressChartInstances.exercise = new Chart(document.getElementById("chart-exercise").getContext("2d"), {
-    type: "line",
-    data: { labels, datasets: weightDatasets },
-    options: chartOpts
+  // un seul graphique à la fois : charge max ou volume
+  const showVolume = progressExChart === "volume";
+  $all("[data-ex-chart]").forEach(btn => {
+    const on = btn.dataset.exChart === progressExChart;
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-checked", String(on));
   });
-
-  progressChartInstances.volume = new Chart(document.getElementById("chart-volume").getContext("2d"), {
-    type: "bar",
-    data: { labels, datasets: volumeDatasets },
-    options: { ...chartOpts, scales: { ...chartOpts.scales, y: { ...chartOpts.scales.y, beginAtZero: true } } }
-  });
+  $all("[data-ex-pane]").forEach(pane => pane.classList.toggle("hidden", pane.dataset.exPane !== progressExChart));
+  const note = $("#ex-chart-note");
+  if (note) note.textContent = showVolume ? `${t("totalVolume")} · ${t("totalVolumeFormula")}` : t("maxWeightBySession");
 
   statsCard.innerHTML = activeIds.map(id => winCardHtml(id, Object.values(exerciseData[id]))).join("");
+
+  if (!window.Chart) { whenLib("chart", renderProgressCharts); return; }
+  if (!showVolume) {
+    progressChartInstances.exercise = new Chart(document.getElementById("chart-exercise").getContext("2d"), {
+      type: "line",
+      data: { labels, datasets: weightDatasets },
+      options: chartOpts
+    });
+  } else {
+    progressChartInstances.volume = new Chart(document.getElementById("chart-volume").getContext("2d"), {
+      type: "bar",
+      data: { labels, datasets: volumeDatasets },
+      options: { ...chartOpts, scales: { ...chartOpts.scales, y: { ...chartOpts.scales.y, beginAtZero: true } } }
+    });
+  }
 }
 
 /** « +10 kg sur Développé couché depuis le 29 sept. » : le progrès en une phrase, avec la mascotte */

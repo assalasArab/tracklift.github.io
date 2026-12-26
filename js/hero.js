@@ -8,21 +8,21 @@
    Un objet choisi s'essaie sur le personnage avant de l'acheter.
    Règles du jeu : js/rpg.js ; légendes : js/lore.js.
    ═══════════════════════════════════════════════════════════ */
-import { character, CLASSES, GEAR, SLOTS, isShield, STATS, STAT_INFO, ATTR_INFO, GATES, upcoming, allocate, resetClass, equip, gearTag, className, gearName, CLASS_CHANGE_PRICE } from "./rpg.js?v=20261226e";
-import { emblemSvg, statIcon, gearIcon, BRANCH_COLORS, rarityOf, rarityOfPrice, rarityByKey } from "./rpg-art.js?v=20261226e";
-import { openWheel, wheelState, discounted, wheelOpen, seasonUntil, inSeason, caseNameOf } from "./gift-wheel.js?v=20261226e";
-import { figureSvg, sceneFxSvg, FACE_OPTIONS, thumbUrl, auraThumbUrl, accThumbUrl } from "./avatar3.js?v=20261226e";
-import { COSMETIC_BACKGROUNDS, COSMETICS, cosmeticById, lookTag, GEAR_ART, decorUrl, PRIZE_EYES } from "./cosmetics.js?v=20261226e";
-import { SKINS, HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261226e";
-import { currentLook, saveLook, ownsLook, ownsEyes, wornGear, syncProfileAvatar, nextLookTag } from "./avatar3-ui.js?v=20261226e";
-import { rpgState, saveRpg, openClassChoice } from "./rpg-ui.js?v=20261226e";
-import { GEAR_LORE, LOOK_LORE, DYE_LORE, BRANCH_LORE, MERCHANT, loreText, pickLine } from "./lore.js?v=20261226e";
-import { i18n } from "./i18n.js?v=20261226e";
-import { showToast } from "./utils.js?v=20261226e";
-import { DB } from "./db.js?v=20261226e";
-import { Shop } from "./shop.js?v=20261226e";
-import { Social } from "./social.js?v=20261226e";
-import { openSheet, esc, cap, confirmSheet, reducedMotion, MASCOT } from "./potes-ui.js?v=20261226e";
+import { character, CLASSES, GEAR, SLOTS, isShield, STATS, STAT_INFO, ATTR_INFO, GATES, upcoming, allocate, resetClass, equip, gearTag, className, gearName, CLASS_CHANGE_PRICE } from "./rpg.js?v=20261226f";
+import { emblemSvg, statIcon, gearIcon, BRANCH_COLORS, rarityOf, rarityOfPrice, rarityByKey } from "./rpg-art.js?v=20261226f";
+import { openWheel, wheelState, discounted, wheelOpen, seasonUntil, inSeason, caseNameOf } from "./gift-wheel.js?v=20261226f";
+import { figureSvg, sceneFxSvg, FACE_OPTIONS, thumbUrl, auraThumbUrl, accThumbUrl } from "./avatar3.js?v=20261226f";
+import { COSMETIC_BACKGROUNDS, COSMETICS, cosmeticById, lookTag, GEAR_ART, decorUrl, PRIZE_EYES } from "./cosmetics.js?v=20261226f";
+import { SKINS, HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261226f";
+import { currentLook, saveLook, ownsLook, ownsEyes, wornGear, syncProfileAvatar, nextLookTag } from "./avatar3-ui.js?v=20261226f";
+import { rpgState, saveRpg, openClassChoice } from "./rpg-ui.js?v=20261226f";
+import { GEAR_LORE, LOOK_LORE, DYE_LORE, BRANCH_LORE, MERCHANT, loreText, pickLine } from "./lore.js?v=20261226f";
+import { i18n } from "./i18n.js?v=20261226f";
+import { showToast } from "./utils.js?v=20261226f";
+import { DB } from "./db.js?v=20261226f";
+import { Shop } from "./shop.js?v=20261226f";
+import { Social } from "./social.js?v=20261226f";
+import { openSheet, esc, cap, confirmSheet, reducedMotion, MASCOT } from "./potes-ui.js?v=20261226f";
 
 const PS = `<svg class="hx-ps" viewBox="0 0 24 24" aria-hidden="true"><use href="#ps-icon"/></svg>`;
 const ICON = {

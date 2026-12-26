@@ -4,10 +4,10 @@
    et les notifications. Rien ne part tant qu'on n'a pas appuyé
    sur « Enregistrer » ; fermer sans enregistrer est signalé.
    ═══════════════════════════════════════════════════════════ */
-import { showToast } from "./utils.js?v=20261226e";
-import { Social, NOTIF_TYPES } from "./social.js?v=20261226e";
-import { SHARE_KEYS, BOARD_KEYS } from "./social-stats.js?v=20261226e";
-import { t, tn, esc, openSheet, sheetHead, Bridge } from "./potes-ui.js?v=20261226e";
+import { showToast } from "./utils.js?v=20261226f";
+import { Social, NOTIF_TYPES } from "./social.js?v=20261226f";
+import { SHARE_KEYS, BOARD_KEYS } from "./social-stats.js?v=20261226f";
+import { t, tn, esc, openSheet, sheetHead, Bridge } from "./potes-ui.js?v=20261226f";
 
 const SENSITIVE = ["weight", "nutrition"];
 

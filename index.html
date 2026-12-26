@@ -17,7 +17,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js" integrity="sha384-sEVIly94UBRLKWdkYoPpSG7GD/e79YHMrxVyZaOk712Ga7+EAw6w1EFi+xBzBdd+" crossorigin="anonymous"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js" integrity="sha384-EkqK+ezBWJuvO3hfrSx2iVqr3YQbhmnzn8kPhOpBZ+0GMVU5oGSgptwIu8D84HjE" crossorigin="anonymous"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js" integrity="sha384-M481iNZJtbpypKgvlvZ+78Giq0BsewFLk5r2k+MOcGXlwKCc27DQRZ+WCV/zpmpC" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="./styles.css?v=20261226e">
+  <link rel="stylesheet" href="./styles.css?v=20261226f">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -356,40 +356,50 @@
           </div>
         </div>
 
-        <div id="perf-card" class="card perf-card mb-12"></div>
-
-        <div id="goals-card" class="card mb-12"></div>
-
-        <div class="card mb-12">
-          <label class="label" data-i18n="trackExercise">suivre un exercice</label>
-          <input id="progress-exercise-search" class="input" type="text" placeholder="rechercher un exercice..." data-i18n-placeholder="searchExercisePlaceholder">
+        <!-- trois catégories, une seule affichée : moins de défilement -->
+        <div class="seg-tabs seg-tabs-3 prog-tabs" role="tablist" aria-label="Catégories" data-i18n-aria="progTabsLabel">
+          <button type="button" role="tab" id="prog-tab-body" class="seg-tab active" aria-selected="true" aria-controls="prog-pane-body" data-prog-tab="body" data-i18n="progTabBody">Poids</button>
+          <button type="button" role="tab" id="prog-tab-training" class="seg-tab" aria-selected="false" aria-controls="prog-pane-training" tabindex="-1" data-prog-tab="training" data-i18n="progTabTraining">Entraînement</button>
+          <button type="button" role="tab" id="prog-tab-exercises" class="seg-tab" aria-selected="false" aria-controls="prog-pane-exercises" tabindex="-1" data-prog-tab="exercises" data-i18n="progTabExercises">Exercices</button>
         </div>
 
-        <div id="progress-exercise-chips" class="exercise-chips"></div>
-
-        <div id="exercise-stats-card" class="win-wrap" aria-live="polite"></div>
-        <div class="card mb-12">
-          <h2 class="section-title mb-12" style="font-size: 20px;" data-i18n="maxWeightBySession">charge maximale par seance</h2>
-          <canvas id="chart-exercise" height="220"></canvas>
-        </div>
-        <div class="card mb-12">
-          <h2 class="section-title mb-12" style="font-size: 20px;" data-i18n="totalVolume">volume total</h2>
-          <p class="small-meta mb-12" data-i18n="totalVolumeFormula">series × reps × charge</p>
-          <canvas id="chart-volume" height="220"></canvas>
-        </div>
-        <div id="muscles-card" class="card mb-12"></div>
-        <div class="card mb-12">
-          <h2 class="section-title mb-12" style="font-size: 20px;" data-i18n="bodyWeight">poids corporel</h2>
-          <div class="weight-periods" role="radiogroup" data-i18n-aria="weightPeriodLabel" aria-label="Période">
-            <button type="button" class="weight-chip active" role="radio" aria-checked="true" data-weight-period="day" data-i18n="weightPerDay">Chaque pesée</button>
-            <button type="button" class="weight-chip" role="radio" aria-checked="false" data-weight-period="week" data-i18n="weightPerWeek">Semaine</button>
-            <button type="button" class="weight-chip" role="radio" aria-checked="false" data-weight-period="month" data-i18n="weightPerMonth">Mois</button>
+        <div id="prog-pane-body" class="prog-pane" role="tabpanel" aria-labelledby="prog-tab-body">
+          <div class="card mb-12">
+            <h2 class="section-title mb-12" style="font-size: 20px;" data-i18n="bodyWeight">poids corporel</h2>
+            <div class="weight-periods" role="radiogroup" data-i18n-aria="weightPeriodLabel" aria-label="Période">
+              <button type="button" class="weight-chip active" role="radio" aria-checked="true" data-weight-period="day" data-i18n="weightPerDay">Chaque pesée</button>
+              <button type="button" class="weight-chip" role="radio" aria-checked="false" data-weight-period="week" data-i18n="weightPerWeek">Semaine</button>
+              <button type="button" class="weight-chip" role="radio" aria-checked="false" data-weight-period="month" data-i18n="weightPerMonth">Mois</button>
+            </div>
+            <p id="weight-avg" class="weight-avg" aria-live="polite"></p>
+            <canvas id="chart-weight" height="200"></canvas>
           </div>
-          <p id="weight-avg" class="weight-avg" aria-live="polite"></p>
-          <canvas id="chart-weight" height="200"></canvas>
+          <div id="body-rows" class="prog-rows mb-12"></div>
         </div>
-        <div id="measures-card" class="card mb-12"></div>
-        <div id="sleep-card" class="card mb-12"></div>
+
+        <div id="prog-pane-training" class="prog-pane hidden" role="tabpanel" aria-labelledby="prog-tab-training">
+          <div id="perf-card" class="card perf-card mb-12"></div>
+          <div id="goals-row" class="prog-rows mb-12"></div>
+          <div id="muscles-card" class="card mb-12"></div>
+        </div>
+
+        <div id="prog-pane-exercises" class="prog-pane hidden" role="tabpanel" aria-labelledby="prog-tab-exercises">
+          <div class="card mb-12">
+            <label class="label" for="progress-exercise-search" data-i18n="trackExercise">suivre un exercice</label>
+            <input id="progress-exercise-search" class="input" type="text" placeholder="rechercher un exercice..." data-i18n-placeholder="searchExercisePlaceholder">
+            <div id="progress-exercise-chips" class="exercise-chips prog-chips"></div>
+          </div>
+          <div id="exercise-stats-card" class="win-wrap" aria-live="polite"></div>
+          <div class="card mb-12">
+            <div class="weight-periods" role="radiogroup" aria-label="Graphique" data-i18n-aria="exChartLabel">
+              <button type="button" class="weight-chip active" role="radio" aria-checked="true" data-ex-chart="max" data-i18n="exChartMax">Charge max</button>
+              <button type="button" class="weight-chip" role="radio" aria-checked="false" data-ex-chart="volume" data-i18n="exChartVolume">Volume</button>
+            </div>
+            <p id="ex-chart-note" class="weight-avg"></p>
+            <div data-ex-pane="max"><canvas id="chart-exercise" height="220"></canvas></div>
+            <div data-ex-pane="volume" class="hidden"><canvas id="chart-volume" height="220"></canvas></div>
+          </div>
+        </div>
       </section>
 
       <section id="view-workout" class="view">
@@ -703,7 +713,7 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=20261226e"></script>
+  <script type="module" src="./js/app.js?v=20261226f"></script>
   <div id="modal-manage-exercises" class="modal hidden">
     <div class="modal-card">
       <div class="modal-head">
