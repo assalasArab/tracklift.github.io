@@ -2,10 +2,27 @@
    Nouveautés : à l'ouverture de l'appli, une fenêtre annonce la mise à jour
    (une seule fois par mise à jour et par téléphone). La plus récente en tête.
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261226f";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261226f";
+import { i18n } from "./i18n.js?v=20261226g";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261226g";
 
 export const PATCHES = [
+  {
+    id: "2026-12-26g",
+    fr: {
+      title: "Chaque série notée, et annulable",
+      items: [
+        "Après chaque série, une carte reste affichée jusqu'à la suivante, même quand le repos est fini : touche le numéro de la rep où c'est devenu dur (ou ✓ si c'était facile jusqu'au bout).",
+        "Appui par erreur sur « Série validée » ? Le bouton Annuler de cette carte remet la série en cours. À la fin de la séance, « Annuler la dernière série » fait pareil."
+      ]
+    },
+    en: {
+      title: "Every set rated, and undoable",
+      items: [
+        "After each set, a card stays on screen until the next one, even when the rest is over: tap the rep number where it got hard (or ✓ if it was easy to the end).",
+        "Tapped « Set done » by mistake? The Undo button on that card makes it the current set again. At the end of the session, « Undo the last set » does the same."
+      ]
+    }
+  },
   {
     id: "2026-12-26f",
     fr: {

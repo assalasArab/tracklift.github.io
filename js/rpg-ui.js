@@ -4,15 +4,15 @@
    10 et 30. La fenêtre du héros est dans js/hero.js ;
    les calculs sont dans js/rpg.js.
    ═══════════════════════════════════════════════════════════ */
-import { character, CLASSES, STAT_INFO, chooseClass, gearTag, className, CLASS_CHANGE_PRICE } from "./rpg.js?v=20261226f";
-import { emblemSvg, BRANCH_COLORS } from "./rpg-art.js?v=20261226f";
-import { BRANCH_LORE, loreText } from "./lore.js?v=20261226f";
-import { i18n } from "./i18n.js?v=20261226f";
-import { showToast } from "./utils.js?v=20261226f";
-import { DB } from "./db.js?v=20261226f";
-import { Shop } from "./shop.js?v=20261226f";
-import { openSheet, esc, confirmSheet } from "./potes-ui.js?v=20261226f";
-import { openHero } from "./hero.js?v=20261226f";
+import { character, CLASSES, STAT_INFO, chooseClass, gearTag, className, CLASS_CHANGE_PRICE } from "./rpg.js?v=20261226g";
+import { emblemSvg, BRANCH_COLORS } from "./rpg-art.js?v=20261226g";
+import { BRANCH_LORE, loreText } from "./lore.js?v=20261226g";
+import { i18n } from "./i18n.js?v=20261226g";
+import { showToast } from "./utils.js?v=20261226g";
+import { DB } from "./db.js?v=20261226g";
+import { Shop } from "./shop.js?v=20261226g";
+import { openSheet, esc, confirmSheet } from "./potes-ui.js?v=20261226g";
+import { openHero } from "./hero.js?v=20261226g";
 
 const CHEVRON = `<svg class="pl-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>`;
 

@@ -9,7 +9,7 @@
    - Ressenti : set.easy = reps faites avant que ça devienne dur (= reps : facile jusqu'au bout).
    - Propreté : exercice.form = "fix" → même charge, on soigne le mouvement avant de monter.
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261226f";
+import { i18n } from "./i18n.js?v=20261226g";
 
 const DAY = 86400000;
 export const BREAK_DAYS = 21;
@@ -221,6 +221,7 @@ const TEXT = {
     feelHint: "Glisse jusqu'à la rep où ça a commencé à piquer",
     feelAt: "Dur à partir de la rep {n}",
     feelEasy: "Facile jusqu'au bout",
+    feelNotYet: "Pas encore noté : glisse ou touche le numéro de la rep",
     feelSaved: "Ressenti noté",
     formQ: "Mouvement propre ?",
     formHint: "Sinon, on garde la charge la prochaine fois pour le soigner.",
@@ -261,6 +262,7 @@ const TEXT = {
     feelHint: "Slide to the rep where it started to burn",
     feelAt: "Hard from rep {n}",
     feelEasy: "Easy to the end",
+    feelNotYet: "Not set yet: slide or tap the rep number",
     feelSaved: "Feeling saved",
     formQ: "Clean movement?",
     formHint: "If not, the weight stays the same next time so you can clean it up.",

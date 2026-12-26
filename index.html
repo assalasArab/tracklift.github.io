@@ -17,7 +17,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js" integrity="sha384-sEVIly94UBRLKWdkYoPpSG7GD/e79YHMrxVyZaOk712Ga7+EAw6w1EFi+xBzBdd+" crossorigin="anonymous"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js" integrity="sha384-EkqK+ezBWJuvO3hfrSx2iVqr3YQbhmnzn8kPhOpBZ+0GMVU5oGSgptwIu8D84HjE" crossorigin="anonymous"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js" integrity="sha384-M481iNZJtbpypKgvlvZ+78Giq0BsewFLk5r2k+MOcGXlwKCc27DQRZ+WCV/zpmpC" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="./styles.css?v=20261226f">
+  <link rel="stylesheet" href="./styles.css?v=20261226g">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -489,10 +489,19 @@
               <button id="rest-skip-btn" class="btn btn-surface btn-sm" data-i18n="skipRest">passer</button>
             </div>
             <button id="rest-drop-btn" class="btn btn-surface btn-sm rest-drop hidden" data-i18n="dropAdd">+ série secondaire</button>
+          </div>
+          <!-- la série qu'on vient de valider : sa difficulté, et l'annuler si on a appuyé par erreur.
+               Reste affichée jusqu'à la série suivante, même quand le repos est fini ou passé. -->
+          <div id="set-check" class="set-check hidden" role="group" aria-labelledby="set-check-title">
+            <div class="set-check-head">
+              <span id="set-check-title" class="set-check-title"></span>
+              <button id="set-undo-btn" type="button" class="set-undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span data-i18n="undoSet">Annuler</span></button>
+            </div>
             <div id="rest-feel" class="rest-feel hidden">
               <label id="rest-feel-q" class="rest-feel-q" for="rest-feel-range">À quelle rep c'est devenu dur ?</label>
               <input id="rest-feel-range" class="rest-feel-range is-untouched" type="range" min="1" max="11" step="1" value="11">
-              <div class="rest-feel-scale" aria-hidden="true"><span id="rest-feel-first">1</span><span id="rest-feel-value" class="rest-feel-value"></span><span id="rest-feel-last">fin</span></div>
+              <div id="rest-feel-ticks" class="rest-feel-ticks" aria-hidden="true"></div>
+              <p id="rest-feel-value" class="rest-feel-value"></p>
             </div>
             <div id="rest-form" class="rest-form hidden" role="group" aria-labelledby="rest-form-q">
               <div class="rest-form-text"><b id="rest-form-q">Mouvement propre ?</b><span id="rest-form-hint"></span></div>
@@ -713,7 +722,7 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=20261226f"></script>
+  <script type="module" src="./js/app.js?v=20261226g"></script>
   <div id="modal-manage-exercises" class="modal hidden">
     <div class="modal-card">
       <div class="modal-head">
