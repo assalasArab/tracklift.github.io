@@ -2,16 +2,16 @@
    « Ton année » : un résumé en pages, du 20 décembre au 31 janvier.
    Calculé dans le téléphone depuis l'historique ; jamais de poids du corps dedans.
    ═══════════════════════════════════════════════════════════ */
-import { DB } from "./db.js?v=20261226b";
-import { i18n } from "./i18n.js?v=20261226b";
-import { Shop } from "./shop.js?v=20261226b";
-import { levelOf } from "./rpg.js?v=20261226b";
-import { computeStreak } from "./streak.js?v=20261226b";
-import { digest, recordsBetween, doneSets } from "./history.js?v=20261226b";
-import { heroSummary, headHtml } from "./avatar3-ui.js?v=20261226b";
-import { className } from "./rpg.js?v=20261226b";
-import { openShareCard } from "./share-card.js?v=20261226b";
-import { openSheet, esc, Bridge, reducedMotion } from "./potes-ui.js?v=20261226b";
+import { DB } from "./db.js?v=20261226c";
+import { i18n } from "./i18n.js?v=20261226c";
+import { Shop } from "./shop.js?v=20261226c";
+import { levelOf } from "./rpg.js?v=20261226c";
+import { computeStreak } from "./streak.js?v=20261226c";
+import { digest, recordsBetween, doneSets } from "./history.js?v=20261226c";
+import { heroSummary, headHtml } from "./avatar3-ui.js?v=20261226c";
+import { className } from "./rpg.js?v=20261226c";
+import { openShareCard } from "./share-card.js?v=20261226c";
+import { openSheet, esc, Bridge, reducedMotion } from "./potes-ui.js?v=20261226c";
 
 const TEXT = {
   fr: {

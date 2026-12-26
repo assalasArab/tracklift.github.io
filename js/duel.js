@@ -5,26 +5,26 @@
    à récupérer après le dimanche (duel:<id> dans la liste des achats).
    duels/<lundi>_<uidA>_<uidB> (firestore.rules) : un seul duel par paire et par semaine.
    ═══════════════════════════════════════════════════════════ */
-import { firestore } from "./firebase-config.js?v=20261226b";
-import { DB, localDayKey } from "./db.js?v=20261226b";
-import { Social, pairId } from "./social.js?v=20261226b";
-import { i18n } from "./i18n.js?v=20261226b";
-import { showToast } from "./utils.js?v=20261226b";
-import { mondayOf, weekKeys, doneSets } from "./history.js?v=20261226b";
-import { openSheet, sheetHead, esc, personAvatar, nameOf } from "./potes-ui.js?v=20261226b";
+import { firestore } from "./firebase-config.js?v=20261226c";
+import { DB, localDayKey } from "./db.js?v=20261226c";
+import { Social, pairId } from "./social.js?v=20261226c";
+import { i18n } from "./i18n.js?v=20261226c";
+import { showToast } from "./utils.js?v=20261226c";
+import { mondayOf, weekKeys, doneSets } from "./history.js?v=20261226c";
+import { esc, personAvatar, nameOf } from "./potes-ui.js?v=20261226c";
 
 export const DUEL_WIN = 30, DUEL_TIE = 15;
 const TEXT = {
   fr: {
-    title: "Duel de la semaine", intro: "Un contre un avec un pote. Chacun est comparé à lui-même : tes séries de la semaine face à ta moyenne des 4 semaines d'avant. Gagner rapporte {win} points spé.",
-    launch: "Lancer un duel", pick: "Contre qui ?", none: "Tous tes potes ont déjà un duel cette semaine.", noFriends: "Ajoute des potes pour lancer un duel.",
+    title: "Duel de la semaine", intro: "Chacun contre sa propre moyenne des 4 dernières semaines : un débutant peut battre un costaud. Gagner : +{win} points spé.",
+    pick: "Défier un pote", noFriends: "Ajoute des potes pour lancer un duel.",
     vs: "Toi contre {name}", waitThem: "En attente de {name}", invited: "{name} te lance un duel", accept: "Accepter", refuse: "Refuser", cancel: "Annuler",
     left: "Encore {n} jours", leftOne: "Dernier jour", me: "Toi", last: "Semaine dernière", won: "Gagné !", lost: "Perdu", tie: "Égalité", get: "Récupérer +{n}", got: "Récupéré",
     how: "{sets} séries cette semaine, ta moyenne : {avg}", sent: "Duel lancé !", toast: "+{n} points spé : duel {result} !", error: "Pas enregistré : vérifie ta connexion.", newDuel: "{name} te lance un duel cette semaine"
   },
   en: {
-    title: "Weekly duel", intro: "One against one with a friend. Each of you is compared to yourself: your sets this week against your average of the 4 weeks before. Winning gives {win} spec points.",
-    launch: "Start a duel", pick: "Against whom?", none: "All your friends already have a duel this week.", noFriends: "Add friends to start a duel.",
+    title: "Weekly duel", intro: "Each of you against your own average of the last 4 weeks: a beginner can beat a strong lifter. Winning: +{win} spec points.",
+    pick: "Challenge a friend", noFriends: "Add friends to start a duel.",
     vs: "You vs {name}", waitThem: "Waiting for {name}", invited: "{name} challenges you to a duel", accept: "Accept", refuse: "Decline", cancel: "Cancel",
     left: "{n} days left", leftOne: "Last day", me: "You", last: "Last week", won: "Won!", lost: "Lost", tie: "Tie", get: "Collect +{n}", got: "Collected",
     how: "{sets} sets this week, your average: {avg}", sent: "Duel started!", toast: "+{n} spec points: duel {result}!", error: "Not saved: check your connection.", newDuel: "{name} challenges you to a duel this week"
@@ -104,16 +104,23 @@ export function duelCardHtml() {
   const duelHtml = d => {
     const them = other(d), name = nameOf(profileOf(them));
     if (d.status === "pending") return d.to === Social.uid
-      ? `<li class="du-item is-invite">${personAvatar(profileOf(them), 36)}<p>${esc(fill(t.invited, { name }))}</p><div class="du-actions"><button type="button" class="btn btn-sm qt-claim" data-du="accept" data-id="${esc(d.id)}">${esc(t.accept)}</button><button type="button" class="btn btn-surface btn-sm" data-du="delete" data-id="${esc(d.id)}">${esc(t.refuse)}</button></div></li>`
-      : `<li class="du-item">${personAvatar(profileOf(them), 36)}<p>${esc(fill(t.waitThem, { name }))}</p><div class="du-actions"><button type="button" class="hero-other" data-du="delete" data-id="${esc(d.id)}">${esc(t.cancel)}</button></div></li>`;
+      ? `<li class="du-item is-invite">${personAvatar(profileOf(them), 36)}<p>${esc(fill(t.invited, { name }))}</p><div class="du-actions"><button type="button" class="btn btn-sm qt-claim" data-du="accept" data-id="${esc(d.id)}" data-k="du-acc-${esc(d.id)}">${esc(t.accept)}</button><button type="button" class="btn btn-surface btn-sm" data-du="delete" data-id="${esc(d.id)}" data-k="du-ref-${esc(d.id)}">${esc(t.refuse)}</button></div></li>`
+      : `<li class="du-item">${personAvatar(profileOf(them), 36)}<p>${esc(fill(t.waitThem, { name }))}</p><div class="du-actions"><button type="button" class="hero-other" data-du="delete" data-id="${esc(d.id)}" data-k="du-can-${esc(d.id)}">${esc(t.cancel)}</button></div></li>`;
     const mine = duelScore(week), a = Number(d.scores?.[Social.uid] ?? mine.pct), b = Number(d.scores?.[them]) || 0, max = Math.max(100, a, b);
     return `<li class="du-item is-on"><p class="du-vs">${esc(fill(t.vs, { name }))}</p>${bar(t.me, a, max, a >= b ? " is-lead" : "")}${bar(name, b, max, b > a ? " is-lead" : "")}<p class="small-meta">${esc(fill(t.how, { sets: num(mine.sets), avg: num(mine.avg) }))}</p></li>`;
   };
-  return `<section class="card pt-card gs-card" aria-labelledby="du-title">
-    <div class="gs-head"><h2 id="du-title" class="pt-card-title">${esc(t.title)}</h2><button type="button" class="btn btn-ghost btn-sm" data-du="new">${esc(t.launch)}</button></div>
-    <p class="pt-text">${esc(fill(t.intro, { win: DUEL_WIN }))}</p>
+  // défier un pote : on touche son avatar, le duel part tout de suite (on peut l'annuler)
+  const busy = new Set(now.map(other));
+  const free = [...Social.friends.values()].filter(f => f.profile && !busy.has(f.uid));
+  const pick = free.length
+    ? `<p class="hl-kicker">${esc(t.pick)}</p><ul class="du-friends">${free.map(f => `<li><button type="button" class="du-friend" data-du="challenge" data-to="${esc(f.uid)}" data-k="du-to-${esc(f.uid)}"${sending.has(f.uid) ? " disabled" : ""}>${personAvatar(f.profile, 44)}<span>${esc(nameOf(f.profile))}</span></button></li>`).join("")}</ul>`
+    : Social.friends.size ? "" : `<p class="small-meta">${esc(t.noFriends)}</p>`;
+  return `<section class="card pt-card gs-card du-card" aria-labelledby="du-title">
+    <h2 id="du-title" class="pt-card-title">${esc(t.title)}</h2>
+    <p class="pt-text du-hint">${esc(fill(t.intro, { win: DUEL_WIN }))}</p>
     ${now.length ? `<p class="hl-kicker">${esc(left === 1 ? t.leftOne : fill(t.left, { n: left }))}</p><ul class="du-list">${now.map(duelHtml).join("")}</ul>` : ""}
-    ${old.length ? `<p class="hl-kicker">${esc(t.last)}</p><ul class="du-list">${old.map(d => { const r = result(d); return `<li class="du-item">${personAvatar(profileOf(other(d)), 36)}<p>${esc(nameOf(profileOf(other(d))))} · <b>${esc(t[r])}</b></p><div class="du-actions"><button type="button" class="btn btn-sm qt-claim" data-du="claim" data-id="${esc(d.id)}">${esc(fill(t.get, { n: r === "won" ? DUEL_WIN : DUEL_TIE }))}</button></div></li>`; }).join("")}</ul>` : ""}
+    ${old.length ? `<p class="hl-kicker">${esc(t.last)}</p><ul class="du-list">${old.map(d => { const r = result(d); return `<li class="du-item">${personAvatar(profileOf(other(d)), 36)}<p>${esc(nameOf(profileOf(other(d))))} · <b>${esc(t[r])}</b></p><div class="du-actions"><button type="button" class="btn btn-sm qt-claim" data-du="claim" data-id="${esc(d.id)}" data-k="du-get-${esc(d.id)}">${esc(fill(t.get, { n: r === "won" ? DUEL_WIN : DUEL_TIE }))}</button></div></li>`; }).join("")}</ul>` : ""}
+    ${pick}
   </section>`;
 }
 
@@ -123,7 +130,7 @@ export async function handleDuelClick(event) {
   if (!btn) return false;
   const t = T(), act = btn.dataset.du, d = list.find(x => x.id === btn.dataset.id);
   try {
-    if (act === "new") openPick();
+    if (act === "challenge") await challenge(btn.dataset.to);
     else if (act === "accept" && d) { await firestore.doc(`duels/${d.id}`).update({ status: "on" }); }
     else if (act === "delete" && d) { await firestore.doc(`duels/${d.id}`).delete(); }
     else if (act === "claim" && d && claimable(d) && !claimed(d)) {
@@ -137,26 +144,17 @@ export async function handleDuelClick(event) {
   return true;
 }
 
-function openPick() {
+const sending = new Set();
+async function challenge(to) {
   const t = T(), week = weekOf();
-  const busy = new Set(list.filter(d => d.week === week).map(other));
-  const friends = [...Social.friends.values()].filter(f => f.profile && !busy.has(f.uid));
-  const { sheet, close } = openSheet({ small: true, labelledBy: "tl-sheet-title" });
-  sheet.innerHTML = `<div class="tl-sheet-inner">${sheetHead(t.pick, t.title)}
-    ${friends.length ? `<ul class="gs-pick">${friends.map(f => `<li><button type="button" class="gs-friend du-pick" data-du-to="${esc(f.uid)}">${personAvatar(f.profile, 34)}<span>${esc(nameOf(f.profile))}</span></button></li>`).join("")}</ul>`
-      : `<p class="pt-text">${esc(Social.friends.size ? t.none : t.noFriends)}</p>`}</div>`;
-  sheet.querySelector("#tl-sheet-title")?.focus();
-  sheet.addEventListener("click", async event => {
-    const b = event.target.closest("[data-du-to]");
-    if (!b) return;
-    const to = b.dataset.duTo;
-    try {
-      await firestore.doc(`duels/${week}_${pairId(Social.uid, to)}`).set({ from: Social.uid, to, members: [Social.uid, to], week, status: "pending", scores: {}, createdAt: Date.now() });
-      showToast(t.sent);
-      close();
-    } catch (err) {
-      console.warn("[TrackLift] duel :", err?.code || err);
-      showToast(t.error);
-    }
-  });
+  if (!to || sending.has(to) || !Social.friends.has(to) || list.some(d => d.week === week && other(d) === to)) return;
+  sending.add(to);
+  emit();
+  try {
+    await firestore.doc(`duels/${week}_${pairId(Social.uid, to)}`).set({ from: Social.uid, to, members: [Social.uid, to], week, status: "pending", scores: {}, createdAt: Date.now() });
+    showToast(t.sent);
+  } finally {
+    sending.delete(to);
+    emit();
+  }
 }

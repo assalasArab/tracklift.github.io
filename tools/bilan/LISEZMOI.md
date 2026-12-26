@@ -1,6 +1,6 @@
 # Bilan de la semaine par e-mail : mise en place
 
-Chaque dimanche vers 7 h (heure de Paris), GitHub lance `send.mjs`. Il prépare le bilan de chaque utilisateur qui a coché « Par e-mail » dans l'appli (menu → Bilan de la semaine), puis l'envoie depuis ton adresse Gmail.
+Toutes les heures, GitHub lance `send.mjs`. Chaque utilisateur qui a coché « Par e-mail » dans l'appli (menu → Bilan de la semaine) reçoit son bilan le jour et vers l'heure qu'il a choisis (dimanche 7 h, heure de Paris, par défaut), envoyé depuis ton adresse Gmail.
 
 C'est gratuit et ça ne demande pas le forfait payant de Firebase. Tant que les 3 secrets ci-dessous ne sont pas ajoutés, rien n'est envoyé.
 
@@ -38,14 +38,14 @@ Dans `js/bilan-config.js`, passe `BILAN_EMAIL_READY` à `true`, puis publie. L'i
 1. Dans l'appli, coche « Par e-mail » (menu → Bilan de la semaine).
 2. Sur GitHub, onglet **Actions** → **Bilan de la semaine** → **Run workflow**.
 3. Laisse « oui » pour un essai : rien n'est envoyé, et le journal affiche seulement des nombres (combien de bilans sont prêts).
-4. Relance avec « non » pour envoyer pour de vrai le bilan du dernier dimanche. Un bilan n'est jamais envoyé deux fois à la même personne.
+4. Relance avec « non » pour envoyer pour de vrai le dernier bilan de chacun. Un bilan n'est jamais envoyé deux fois à la même personne.
 
 ## Bon à savoir
 
 - **Qui reçoit quoi** : seulement les utilisateurs qui ont coché « Par e-mail », à l'adresse de leur compte Google (jamais une adresse tapée à la main). Chaque e-mail part à une seule personne : personne ne voit l'adresse des autres.
 - **Ta boîte Gmail** : les bilans envoyés apparaissent dans tes « Messages envoyés ». Gmail limite l'envoi à environ 500 e-mails par jour.
 - **Journaux publics** : le dépôt est public, donc les journaux GitHub aussi. Le programme n'y écrit aucune adresse, aucun nom et aucun identifiant, seulement des nombres.
-- **Pause automatique de GitHub** : si le dépôt ne reçoit aucune modification pendant 60 jours, GitHub met en pause les tâches du dimanche. Pour les relancer : onglet **Actions** → **Bilan de la semaine** → **Enable workflow**.
+- **Pause automatique de GitHub** : si le dépôt ne reçoit aucune modification pendant 60 jours, GitHub met en pause les envois automatiques. Pour les relancer : onglet **Actions** → **Bilan de la semaine** → **Enable workflow**.
 - **Tout arrêter** : supprime le mot de passe d'application (étape 1), ou désactive la tâche dans l'onglet **Actions**.
 - **Aperçu sur ton ordinateur**, sans rien installer : exporte tes données depuis l'appli (menu → Exporter mes données), puis lance
   `node tools/bilan/send.mjs --apercu <fichier exporté>.json`. Le fichier `bilan-apercu.html` montre l'e-mail tel qu'il serait envoyé.

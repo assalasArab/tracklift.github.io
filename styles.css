@@ -4567,7 +4567,37 @@ body.workout-map-open.in-workout .main { padding-bottom: calc(120px + env(safe-a
 .du-row i b { display: block; height: 100%; border-radius: inherit; background: var(--accent2); }
 .du-row.is-lead i b { background: var(--bar-orange); }
 .du-row em { font-style: normal; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
-button.du-pick { width: 100%; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+/* Planning et duel utilisables directement dans la page Potes (26/12/2026) */
+.pn-inline .gs-head { margin-bottom: 4px; }
+.pn-modes { margin: 0; flex-wrap: nowrap; gap: 6px; }
+.pn-modes .weight-chip { min-height: 36px; padding: 6px 12px; font-size: 14px; }
+.pn-hint, .du-hint { margin: 0 0 12px; font-size: 14px; color: var(--text2); }
+.pn-inline .pn-list { max-height: none; overflow: visible; }
+.pn-inline .pn-nav { margin-top: 0; }
+.pn-sub-first { margin-top: 4px; }
+.pn-item { padding: 12px 14px; }
+.pn-row { display: flex; align-items: center; gap: 10px; }
+.pn-sum { position: relative; flex: 1; min-width: 0; display: block; padding: 2px 30px 2px 0; border: 0; border-radius: var(--radius-sm); background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.pn-sum > span { display: block; }
+.pn-sum .pn-title { font-size: 20px; }
+.pn-sum:focus-visible { outline: 3px solid var(--p-orange); outline-offset: 4px; }
+.pn-chev { position: absolute; right: 2px; top: 50%; width: 22px; height: 22px; margin-top: -11px; fill: none; stroke: var(--text2); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 180ms var(--ease-out); }
+.pn-item.is-open .pn-chev { transform: rotate(180deg); }
+.pn-go { flex: none; min-height: 40px; }
+.pn-propose { margin-top: 12px; }
+.pn-propose-label { display: block; font-size: 14px; font-weight: 600; color: var(--accent-ink); }
+.du-card .pt-card-title { margin-bottom: 4px; }
+.du-friends { list-style: none; margin: 0; padding: 2px 2px 6px; display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; overscroll-behavior-x: contain; }
+.du-friends li { flex: none; scroll-snap-align: start; }
+.du-friend { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 78px; padding: 10px 4px 8px; border: 0; border-radius: var(--radius); background: var(--surface2); font: inherit; font-size: 13px; font-weight: 600; color: var(--text); cursor: pointer; transition: transform 120ms var(--ease-out); }
+.du-friend span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.du-friend:active { transform: scale(0.96); }
+.du-friend:disabled { opacity: 0.5; cursor: default; }
+.du-friend:focus-visible { outline: 3px solid var(--p-orange); outline-offset: 2px; }
+/* Bilan : jour et heure choisis */
+.bl-days { gap: 6px; margin-bottom: 12px; }
+.bl-days .weight-chip { min-height: 40px; padding: 6px 12px; text-transform: capitalize; }
+.bl-hour { max-width: 160px; }
 .pq-av { position: relative; flex: none; display: inline-flex; }
 .pq-live { position: absolute; right: 0; bottom: 1px; width: 13px; height: 13px; border-radius: 50%; background: #3fb24a; box-shadow: 0 0 0 2.5px var(--surface); }
 .tk-sleep-avg { margin: 0 0 10px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }

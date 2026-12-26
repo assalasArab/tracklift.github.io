@@ -1,13 +1,12 @@
-# Bilan de la semaine par e-mail, chaque dimanche vers 7 h (Paris).
-# Deux horaires car GitHub compte en heure UTC : 5 h UTC = 7 h l'été, 6 h UTC = 7 h l'hiver.
-# Le programme vérifie l'heure de Paris et n'envoie jamais deux fois le même bilan.
+# Bilan de la semaine par e-mail, le jour et vers l'heure que chacun a choisis dans l'appli
+# (dimanche 7 h, heure de Paris, par défaut). GitHub passe toutes les heures ; le programme
+# n'envoie qu'à ceux dont c'est l'heure, et jamais deux fois le même bilan.
 # Mise en place : tools/bilan/LISEZMOI.md
 name: Bilan de la semaine
 
 on:
   schedule:
-    - cron: "0 5 * * 0"
-    - cron: "0 6 * * 0"
+    - cron: "7 * * * *"
   workflow_dispatch:
     inputs:
       essai:

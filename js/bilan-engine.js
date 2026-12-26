@@ -4,7 +4,7 @@
    des e-mails (tools/bilan/send.mjs, sous Node).
 
    Règles (d'après newsletter/BRIEF_newsletter_muscu.md) :
-   - le bilan d'un dimanche couvre les 7 jours d'avant (dimanche → samedi) ;
+   - le bilan couvre les 7 jours d'avant le jour choisi (dimanche par défaut : dimanche → samedi) ;
    - une séance se compare seulement à la même séance (même programme, même nom) :
      « Pull » et « Pull inversé » ne sont jamais mélangés ;
    - séries comptées : faites, hors échauffement, avec des répétitions ;
@@ -26,10 +26,20 @@ const iso = (y, m, d) => new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, 
 export function dayOf(ts) { const p = parisTime(ts); return iso(p.y, p.m, p.d); }
 export function shiftDay(day, n) { const [y, m, d] = day.split("-").map(Number); return iso(y, m, d + n); }
 
-/** Le bilan le plus récent : celui du dernier dimanche (aujourd'hui si on est dimanche) */
-export function bilanWeek(now = Date.now()) {
+/** Jour (0 = dimanche … 6 = samedi) et heure de Paris du bilan, choisis dans l'appli ; dimanche 7 h par défaut */
+export function bilanWhen(prefs) {
+  const day = Number.isInteger(prefs?.day) && prefs.day >= 0 && prefs.day <= 6 ? prefs.day : 0;
+  const hour = Number.isInteger(prefs?.hour) && prefs.hour >= 0 && prefs.hour <= 23 ? prefs.hour : 7;
+  return { day, hour };
+}
+/** Le bilan le plus récent : celui du dernier jour choisi, passé l'heure choisie.
+    `sunday` = le jour du bilan (le nom date du temps où c'était toujours le dimanche) */
+export function bilanWeek(now = Date.now(), when = {}) {
+  const { day, hour } = bilanWhen(when);
   const p = parisTime(now);
-  const sunday = iso(p.y, p.m, p.d - p.wd);
+  let back = (p.wd - day + 7) % 7;
+  if (back === 0 && p.h < hour) back = 7;
+  const sunday = iso(p.y, p.m, p.d - back);
   return { sunday, from: shiftDay(sunday, -7), to: shiftDay(sunday, -1) };
 }
 /** dimanche du bilan qui contient ce jour */
@@ -87,8 +97,8 @@ function compare(cur, prev) {
  * Calcule le bilan de la semaine.
  * logs : séances enregistrées ({ date, sessionName, programId, exercises: [{ exerciseId, exerciseName, sets }] })
  */
-export function buildBilan(logs, now = Date.now()) {
-  const week = bilanWeek(now);
+export function buildBilan(logs, now = Date.now(), when = {}) {
+  const week = bilanWeek(now, when);
   const oldest = shiftDay(week.from, -LOOKBACK_DAYS);
   const all = (logs || [])
     .filter(log => log && Number.isFinite(Number(log.date)) && hasWork(log))
@@ -194,7 +204,7 @@ const TEXT = {
     subject: "Ta progression de la semaine — {date}",
     intro: "Voici ton bilan du {from} au {to}.",
     introEmpty: "Aucune séance notée du {from} au {to}.",
-    emptyHelp: "Pour avoir ton bilan dimanche prochain : lance une séance dans TrackLift et valide chaque série avec son poids et ses répétitions. Les séries d'échauffement ne comptent pas.",
+    emptyHelp: "Pour avoir ton bilan la semaine prochaine : lance une séance dans TrackLift et valide chaque série avec son poids et ses répétitions. Les séries d'échauffement ne comptent pas.",
     times: "faite {n} fois cette semaine, la dernière compte",
     cols: { exercise: "Exercice", top: "Top set", volume: "Volume", trend: "Tendance" },
     trend: { up: "Hausse", plateau: "Plateau", watch: "À surveiller", ref: "Référence" },
@@ -222,7 +232,7 @@ const TEXT = {
     },
     endUp: "Tu avances : garde ce rythme. Bonne semaine d'entraînement !",
     endFlat: "Chaque séance notée compte. Bonne semaine d'entraînement !",
-    endEmpty: "Une séance cette semaine, et on repart. À dimanche prochain !",
+    endEmpty: "Une séance cette semaine, et on repart. À la semaine prochaine !",
     openApp: "Ouvrir TrackLift",
     why: "Tu reçois ce bilan parce que tu l'as demandé dans TrackLift. Pour l'arrêter : menu → Bilan de la semaine → décoche « Par e-mail ».",
     reps: "{n} rép.",
@@ -236,7 +246,7 @@ const TEXT = {
     subject: "Your progress this week — {date}",
     intro: "Here is your summary from {from} to {to}.",
     introEmpty: "No workout logged from {from} to {to}.",
-    emptyHelp: "To get your summary next Sunday: start a workout in TrackLift and confirm each set with its weight and reps. Warm-up sets don't count.",
+    emptyHelp: "To get your summary next week: start a workout in TrackLift and confirm each set with its weight and reps. Warm-up sets don't count.",
     times: "done {n} times this week, the last one counts",
     cols: { exercise: "Exercise", top: "Top set", volume: "Volume", trend: "Trend" },
     trend: { up: "Up", plateau: "Plateau", watch: "Watch", ref: "Baseline" },
@@ -264,7 +274,7 @@ const TEXT = {
     },
     endUp: "You're moving forward: keep it up. Have a good training week!",
     endFlat: "Every logged workout counts. Have a good training week!",
-    endEmpty: "One workout this week and you're back on track. See you next Sunday!",
+    endEmpty: "One workout this week and you're back on track. See you next week!",
     openApp: "Open TrackLift",
     why: "You get this summary because you asked for it in TrackLift. To stop it: menu → Weekly summary → untick “By email”.",
     reps: "{n} reps",

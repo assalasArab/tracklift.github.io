@@ -2,10 +2,31 @@
    Nouveautés : à l'ouverture de l'appli, une fenêtre annonce la mise à jour
    (une seule fois par mise à jour et par téléphone). La plus récente en tête.
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261226b";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261226b";
+import { i18n } from "./i18n.js?v=20261226c";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261226c";
 
 export const PATCHES = [
+  {
+    id: "2026-12-26c",
+    fr: {
+      title: "Planning et duel dans Potes, bilan à ton heure",
+      items: [
+        "Le planning s'utilise directement dans la page Potes : touche un jour, réponds aux invitations, prévois une séance, sans ouvrir de fenêtre.",
+        "Touche une séance pour voir ses options (agenda, décaler, modifier). Le jour même, « Démarrer » est juste à côté.",
+        "Duel de la semaine : touche l'avatar d'un pote pour le défier tout de suite. Tu peux annuler tant qu'il n'a pas répondu.",
+        "Bilan de la semaine : choisis le jour et l'heure où tu le reçois, dans l'appli comme par e-mail (menu › Bilan de la semaine)."
+      ]
+    },
+    en: {
+      title: "Planner and duel in Friends, summary on your schedule",
+      items: [
+        "The planner works right in the Friends page: tap a day, answer invitations, plan a workout, no window to open.",
+        "Tap a workout to see its options (calendar, move, edit). On the day, “Start” is right next to it.",
+        "Weekly duel: tap a friend's avatar to challenge them right away. You can cancel until they answer.",
+        "Weekly summary: pick the day and time you get it, in the app and by email (menu › Weekly summary)."
+      ]
+    }
+  },
   {
     id: "2026-12-26b",
     fr: {

@@ -9,14 +9,14 @@
    Remplace les séances de groupe (js/group-sessions.js : les anciennes restent visibles jusqu'à leur fin).
    Le calendrier montre aussi les séances faites. « Ajouter à mon agenda » : un fichier .ics, le téléphone fait le rappel.
    ═══════════════════════════════════════════════════════════ */
-import { firestore } from "./firebase-config.js?v=20261226b";
-import { DB, localDayKey } from "./db.js?v=20261226b";
-import { Social } from "./social.js?v=20261226b";
-import { i18n } from "./i18n.js?v=20261226b";
-import { uid as newId, showToast } from "./utils.js?v=20261226b";
-import { Groups } from "./group-sessions.js?v=20261226b";
-import { isSession } from "./history.js?v=20261226b";
-import { openSheet, sheetHead, confirmSheet, esc, personAvatar, nameOf, Bridge } from "./potes-ui.js?v=20261226b";
+import { firestore } from "./firebase-config.js?v=20261226c";
+import { DB, localDayKey } from "./db.js?v=20261226c";
+import { Social } from "./social.js?v=20261226c";
+import { i18n } from "./i18n.js?v=20261226c";
+import { uid as newId, showToast } from "./utils.js?v=20261226c";
+import { Groups } from "./group-sessions.js?v=20261226c";
+import { isSession } from "./history.js?v=20261226c";
+import { openSheet, sheetHead, confirmSheet, esc, personAvatar, nameOf, Bridge } from "./potes-ui.js?v=20261226c";
 
 export const PLAN_BONUS = 15;
 const MAX_OTHERS = 3, MAX_INVITES = 5, KEEP_DAYS = 14;
@@ -33,8 +33,8 @@ const TEXT = {
     repeat: "Chaque semaine, ce jour-là", repeatNo: "Pas avec des potes : prévois une séance à la fois.", who: "Avec qui ? (jusqu'à {n})", noFriends: "Rejoins la partie Potes pour inviter des potes.",
     save: "Enregistrer", saving: "Enregistrement…", saved: "C'est prévu !", again: "Tes potes devront répondre à nouveau.", needTitle: "Dis ce que tu fais.", needWhen: "Choisis un jour et une heure.", past: "Ce moment est déjà passé.", error: "Pas enregistré : vérifie ta connexion.", tooMany: "{n} potes au maximum.",
     line: "Planning", lineNext: "{when} {time} : {title}", lineWith: " avec {names}", lineInvites: "{n} invitation", lineInvitesMany: "{n} invitations", lineEmpty: "Prévois tes séances de la semaine",
-    card: "Planning", cardText: "Prévois une séance, invite tes potes : ils répondent « J'y vais », « Peut-être » ou « Non ». +{n} points spé pour chaque pote qui vient.", open: "Ouvrir le planning", upcoming: "À venir avec tes potes",
-    newInvite: "{name} t'invite : {title}, {when} à {time}", toAnswer: "à répondre", cal: "Séance TrackLift", calTitle: "{title} (TrackLift)"
+    card: "Planning", cardText: "Invite tes potes : +{n} points spé pour chaque pote qui vient.", startToday: "Démarrer",
+    newInvite: "{name} t'invite : {title}, {when} à {time}", cal: "Séance TrackLift", calTitle: "{title} (TrackLift)"
   },
   en: {
     title: "Planner", add: "Plan a workout", week: "Week", month: "Month", prev: "Previous week", next: "Next week", prevM: "Previous month", nextM: "Next month",
@@ -48,8 +48,8 @@ const TEXT = {
     repeat: "Every week, that day", repeatNo: "Not with friends: plan one workout at a time.", who: "With whom? (up to {n})", noFriends: "Join the Friends area to invite friends.",
     save: "Save", saving: "Saving…", saved: "It's planned!", again: "Your friends will have to answer again.", needTitle: "Say what you'll do.", needWhen: "Pick a day and a time.", past: "That time has already passed.", error: "Not saved: check your connection.", tooMany: "{n} friends at most.",
     line: "Planner", lineNext: "{when} {time}: {title}", lineWith: " with {names}", lineInvites: "{n} invitation", lineInvitesMany: "{n} invitations", lineEmpty: "Plan your workouts for the week",
-    card: "Planner", cardText: "Plan a workout, invite your friends: they answer “I'm in”, “Maybe” or “No”. +{n} spec points for each friend who comes.", open: "Open the planner", upcoming: "Coming up with your friends",
-    newInvite: "{name} invites you: {title}, {when} at {time}", toAnswer: "to answer", cal: "TrackLift workout", calTitle: "{title} (TrackLift)"
+    card: "Planner", cardText: "Invite your friends: +{n} spec points for each friend who comes.", startToday: "Start",
+    newInvite: "{name} invites you: {title}, {when} at {time}", cal: "TrackLift workout", calTitle: "{title} (TrackLift)"
   }
 };
 const lang = () => (i18n.getLanguage() === "en" ? "en" : "fr");
@@ -232,166 +232,222 @@ export function renderPlanLine(el, { onOpen } = {}) {
   el.querySelector("[data-pn-open]").addEventListener("click", () => onOpen?.());
 }
 
-/** La carte de la page Potes */
-export function planCardHtml() {
-  const t = T(), today = localDayKey();
-  const upcoming = list.filter(p => p.day >= today).sort((a, b) => a.day.localeCompare(b.day) || a.time.localeCompare(b.time)).slice(0, 3);
-  return `<section class="card pt-card gs-card" aria-labelledby="pn-card-title">
-    <div class="gs-head"><h2 id="pn-card-title" class="pt-card-title">${esc(t.card)}</h2><button type="button" class="btn btn-ghost btn-sm" data-pn-open>${esc(t.open)}</button></div>
-    <p class="pt-text">${esc(fill(t.cardText, { n: PLAN_BONUS }))}</p>
-    ${upcoming.length ? `<p class="hl-kicker">${esc(t.upcoming)}</p><ul class="pn-mini">${upcoming.map(p => `<li><b>${esc(cap(dayName(p.day)))} · ${esc(p.time)}</b> ${esc(p.title)}${p.owner !== Social.uid && !p.answers?.[Social.uid] ? ` <i class="pn-new">${esc(t.toAnswer)}</i>` : ""}</li>`).join("")}</ul>` : ""}
-  </section>`;
+/* ─── Le planning : dans la carte de la page Potes ou dans sa fenêtre (même affichage) ─── */
+const view = { mode: "week", day: null, month: null, open: "", prop: {} };
+const dk = key => ` data-k="${esc(key)}"`;
+function ensureDay(day = null) {
+  if (day) view.day = day;
+  if (!view.day) view.day = localDayKey();
+  if (!view.month || day) view.month = view.day.slice(0, 7);
 }
+const sharedItem = p => ({ kind: "shared", id: p.id, title: p.title, time: p.time, place: p.place || "", day: p.day, raw: p });
 
-/* ─── La fenêtre du planning ───────────────────────────── */
-const view = { mode: "week", day: null, month: null };
-export function openPlanning({ day = null, onStart, onChange } = {}) {
+function avatarsHtml(p) {
   const t = T();
-  view.day = day || localDayKey();
-  view.month = view.day.slice(0, 7);
-  const { sheet, close } = openSheet({ onClose: () => { off?.(); onChange?.(); } });
-  const avatars = p => (p.members || []).map(u => {
+  return (p.members || []).map(u => {
     const a = p.answers?.[u];
     const badge = a === "yes" ? "✓" : a === "maybe" ? "?" : a === "no" ? "✕" : "…";
     const label = `${u === Social.uid ? t.me : nameOf(profileOf(u))} : ${a ? t[a] : "…"}`;
     return `<li class="pn-who is-${a || "wait"}" title="${esc(label)}">${personAvatar(profileOf(u), 30)}<span class="sr-only">${esc(label)}</span><i aria-hidden="true">${badge}</i></li>`;
   }).join("");
-  const actionBtn = (act, item, label, cls = "btn btn-surface btn-sm") => `<button type="button" class="${cls}" data-pn="${act}" data-id="${esc(item.id)}" data-kind="${item.kind}" data-day="${item.day}">${esc(label)}</button>`;
-  const itemHtml = item => {
-    const today = item.day === localDayKey();
-    const p = item.raw;
-    if (item.kind === "legacy") {
-      const members = (p.members || []).map(u => `<li class="pn-who${Number(p.done?.[u]) ? " is-yes" : ""}">${personAvatar(profileOf(u), 30)}<span class="sr-only">${esc(nameOf(profileOf(u)))}</span></li>`).join("");
-      return `<li class="pn-item"><p class="pn-time">${esc(t.legacy)}</p><p class="pn-title">${esc(item.title)}</p><ul class="pn-whos">${members}</ul></li>`;
-    }
-    const isOwner = item.kind === "mine" || p.owner === Social.uid;
-    const myAnswer = item.kind === "shared" ? p.answers?.[Social.uid] : "yes";
-    const proposals = item.kind === "shared" ? Object.entries(p.propose || {}).filter(([u, v]) => u !== Social.uid && timeOk(v) && v !== p.time) : [];
-    const answer = item.kind === "shared" && !isOwner ? `<div class="pn-answer" role="radiogroup" aria-label="${esc(item.title)}">${["yes", "maybe", "no"].map(a => `<button type="button" class="weight-chip${myAnswer === a ? " active" : ""}" role="radio" aria-checked="${myAnswer === a}" data-pn="answer" data-a="${a}" data-id="${esc(item.id)}">${esc(t[a])}</button>`).join("")}</div>` : "";
-    const mineProp = item.kind === "shared" && !isOwner ? p.propose?.[Social.uid] : null;
-    const propose = item.kind === "shared" && !isOwner ? `<details class="pn-propose"${mineProp ? " open" : ""}><summary>${esc(t.propose)}</summary><div class="pn-propose-row"><input class="input" type="time" step="300" value="${esc(mineProp || p.time)}" data-propose-for="${esc(item.id)}" aria-label="${esc(t.propose)}"><button type="button" class="btn btn-surface btn-sm" data-pn="propose" data-id="${esc(item.id)}">${esc(t.proposeSend)}</button></div></details>` : "";
-    const takes = isOwner && proposals.length ? `<ul class="pn-props">${proposals.map(([u, v]) => `<li>${esc(fill(t.proposed, { name: nameOf(profileOf(u)), time: v }))} <button type="button" class="btn btn-surface btn-sm" data-pn="take" data-id="${esc(item.id)}" data-time="${esc(v)}">${esc(fill(t.take, { time: v }))}</button></li>`).join("")}</ul>` : "";
-    const actions = [
-      today && myAnswer !== "no" ? actionBtn("start", item, t.start, "btn btn-primary btn-sm pn-go") : "",
-      actionBtn("agenda", item, t.agenda),
-      isOwner ? actionBtn(item.weekly ? "skip" : "move", item, item.weekly ? t.skip : t.move) : "",
-      isOwner ? actionBtn("edit", item, t.edit) : "",
-      isOwner ? actionBtn("remove", item, t.remove, "hero-other pn-del") : actionBtn("leave", item, t.leave, "hero-other pn-del")
-    ].join("");
-    return `<li class="pn-item${item.kind === "shared" && !myAnswer ? " is-invite" : ""}">
-      <p class="pn-time">${esc(item.time)}${item.weekly ? ` · ${esc(t.weekly)}` : ""}${item.kind === "shared" && !isOwner ? ` · ${esc(fill(t.invitedBy, { name: nameOf(profileOf(p.owner)) }))}` : ""}</p>
-      <p class="pn-title">${esc(item.title)}</p>${item.place ? `<p class="pn-place">${esc(item.place)}</p>` : ""}
-      ${item.kind === "shared" ? `<ul class="pn-whos">${avatars(p)}</ul>` : ""}
-      ${answer}${propose}${takes}<div class="pn-actions">${actions}</div></li>`;
-  };
-  const marks = key => {
-    const done = doneOn(key).length > 0, planned = itemsOn(key).some(x => x.kind !== "shared" || x.raw.answers?.[Social.uid] !== "no");
-    return `${done ? `<i class="pn-dot is-done"></i>` : ""}${planned ? `<i class="pn-dot is-plan"></i>` : ""}`;
-  };
-  const dayBtn = (key, label, extra = "") => `<button type="button" class="pn-day${key === view.day ? " is-on" : ""}${key === localDayKey() ? " is-today" : ""}${extra}" data-pn-day="${key}" aria-pressed="${key === view.day}" aria-label="${esc(cap(dayName(key)))}">${label}<span class="pn-marks" aria-hidden="true">${marks(key)}</span></button>`;
-  const weekHtml = () => {
-    const monday = mondayKey(view.day);
-    const days = Array.from({ length: 7 }, (_, i) => keyAt(monday, i));
-    return `<div class="pn-nav"><button type="button" class="icon-btn" data-pn-shift="-7" aria-label="${esc(t.prev)}">‹</button><b>${esc(dateOf(monday).toLocaleDateString(i18n.getLocale(), { day: "numeric", month: "long" }))} – ${esc(dateOf(days[6]).toLocaleDateString(i18n.getLocale(), { day: "numeric", month: "long" }))}</b><button type="button" class="icon-btn" data-pn-shift="7" aria-label="${esc(t.next)}">›</button></div>
+}
+const actionBtn = (act, item, label, cls = "btn btn-surface btn-sm") => `<button type="button" class="${cls}" data-pn="${act}" data-id="${esc(item.id)}" data-kind="${item.kind}" data-day="${item.day}"${dk(`pn-${act}-${item.id}-${item.day}`)}>${esc(label)}</button>`;
+
+/** Une séance : la ligne (on la touche pour voir les options), « Démarrer » le jour même, la réponse aux invitations */
+function itemHtml(item, { withDay = false } = {}) {
+  const t = T();
+  const p = item.raw;
+  if (item.kind === "legacy") {
+    const members = (p.members || []).map(u => `<li class="pn-who${Number(p.done?.[u]) ? " is-yes" : ""}">${personAvatar(profileOf(u), 30)}<span class="sr-only">${esc(nameOf(profileOf(u)))}</span></li>`).join("");
+    return `<li class="pn-item"><p class="pn-time">${esc(t.legacy)}</p><p class="pn-title">${esc(item.title)}</p><ul class="pn-whos">${members}</ul></li>`;
+  }
+  const today = item.day === localDayKey();
+  const isOwner = item.kind === "mine" || p.owner === Social.uid;
+  const myAnswer = item.kind === "shared" ? p.answers?.[Social.uid] : "yes";
+  const key = `${item.id}|${item.day}${withDay ? "|i" : ""}`;
+  const open = view.open === key;
+  const proposals = item.kind === "shared" ? Object.entries(p.propose || {}).filter(([u, v]) => u !== Social.uid && timeOk(v) && v !== p.time) : [];
+  const answer = item.kind === "shared" && !isOwner ? `<div class="pn-answer" role="radiogroup" aria-label="${esc(item.title)}">${["yes", "maybe", "no"].map(a => `<button type="button" class="weight-chip${myAnswer === a ? " active" : ""}" role="radio" aria-checked="${myAnswer === a}" data-pn="answer" data-a="${a}" data-id="${esc(item.id)}"${dk(`pn-a-${a}-${item.id}${withDay ? "-i" : ""}`)}>${esc(t[a])}</button>`).join("")}</div>` : "";
+  const mineProp = item.kind === "shared" && !isOwner ? p.propose?.[Social.uid] : null;
+  const propId = `pn-prop-${item.id}${withDay ? "-i" : ""}`;
+  const propose = item.kind === "shared" && !isOwner ? `<div class="pn-propose"><label class="pn-propose-label" for="${esc(propId)}">${esc(t.propose)}</label><div class="pn-propose-row"><input id="${esc(propId)}" class="input" type="time" step="300" value="${esc(view.prop[item.id] || mineProp || p.time)}" data-propose-for="${esc(item.id)}"><button type="button" class="btn btn-surface btn-sm" data-pn="propose" data-id="${esc(item.id)}"${dk(`pn-propose-${item.id}`)}>${esc(t.proposeSend)}</button></div></div>` : "";
+  const takes = isOwner && proposals.length ? `<ul class="pn-props">${proposals.map(([u, v]) => `<li>${esc(fill(t.proposed, { name: nameOf(profileOf(u)), time: v }))} <button type="button" class="btn btn-surface btn-sm" data-pn="take" data-id="${esc(item.id)}" data-time="${esc(v)}"${dk(`pn-take-${item.id}-${v}`)}>${esc(fill(t.take, { time: v }))}</button></li>`).join("")}</ul>` : "";
+  const actions = [
+    actionBtn("agenda", item, t.agenda),
+    isOwner ? actionBtn(item.weekly ? "skip" : "move", item, item.weekly ? t.skip : t.move) : "",
+    isOwner ? actionBtn("edit", item, t.edit) : "",
+    isOwner ? actionBtn("remove", item, t.remove, "hero-other pn-del") : actionBtn("leave", item, t.leave, "hero-other pn-del")
+  ].join("");
+  const when = [withDay ? cap(dayName(item.day)) : "", item.time, item.weekly ? t.weekly : "", item.kind === "shared" && !isOwner ? fill(t.invitedBy, { name: nameOf(profileOf(p.owner)) }) : ""].filter(Boolean).join(" · ");
+  const go = today && myAnswer !== "no" && !withDay ? actionBtn("start", item, t.startToday, "btn btn-primary btn-sm pn-go") : "";
+  return `<li class="pn-item${item.kind === "shared" && !myAnswer ? " is-invite" : ""}${open ? " is-open" : ""}">
+      <div class="pn-row"><button type="button" class="pn-sum" data-pn-toggle="${esc(key)}" aria-expanded="${open}"${dk(`pn-t-${key}`)}>
+        <span class="pn-time">${esc(when)}</span><span class="pn-title">${esc(item.title)}</span>${item.place ? `<span class="pn-place">${esc(item.place)}</span>` : ""}
+        <svg class="pn-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>${go}</div>
+      ${item.kind === "shared" ? `<ul class="pn-whos">${avatarsHtml(p)}</ul>` : ""}
+      ${answer}${takes}${open ? `${propose}<div class="pn-actions">${actions}</div>` : ""}</li>`;
+}
+
+function marks(key) {
+  const done = doneOn(key).length > 0, planned = itemsOn(key).some(x => x.kind !== "shared" || x.raw.answers?.[Social.uid] !== "no");
+  return `${done ? `<i class="pn-dot is-done"></i>` : ""}${planned ? `<i class="pn-dot is-plan"></i>` : ""}`;
+}
+const dayBtn = (key, label) => `<button type="button" class="pn-day${key === view.day ? " is-on" : ""}${key === localDayKey() ? " is-today" : ""}" data-pn-day="${key}" aria-pressed="${key === view.day}" aria-label="${esc(cap(dayName(key)))}"${dk(`pn-d-${key}`)}>${label}<span class="pn-marks" aria-hidden="true">${marks(key)}</span></button>`;
+function weekHtml() {
+  const t = T();
+  const monday = mondayKey(view.day);
+  const days = Array.from({ length: 7 }, (_, i) => keyAt(monday, i));
+  const short = key => dateOf(key).toLocaleDateString(i18n.getLocale(), { day: "numeric", month: "short" }).replace(".", "");
+  return `<div class="pn-nav"><button type="button" class="icon-btn" data-pn-shift="-7" aria-label="${esc(t.prev)}"${dk("pn-prev")}>‹</button><b>${esc(short(monday))} – ${esc(short(days[6]))}</b><button type="button" class="icon-btn" data-pn-shift="7" aria-label="${esc(t.next)}"${dk("pn-next")}>›</button></div>
       <div class="pn-week">${days.map(key => dayBtn(key, `<small>${esc(dateOf(key).toLocaleDateString(i18n.getLocale(), { weekday: "short" }).replace(".", ""))}</small><b>${dateOf(key).getDate()}</b>`)).join("")}</div>`;
-  };
-  const monthHtml = () => {
-    const [y, m] = view.month.split("-").map(Number);
-    const first = `${view.month}-01`;
-    const start = mondayKey(first);
-    const count = new Date(y, m, 0).getDate();
-    const cells = Math.ceil(((weekday(first) + 6) % 7 + count) / 7) * 7;
-    const heads = Array.from({ length: 7 }, (_, i) => dateOf(keyAt(start, i)).toLocaleDateString(i18n.getLocale(), { weekday: "narrow" }));
-    const title = new Date(y, m - 1, 15).toLocaleDateString(i18n.getLocale(), { month: "long", year: "numeric" });
-    return `<div class="pn-nav"><button type="button" class="icon-btn" data-pn-month="-1" aria-label="${esc(t.prevM)}">‹</button><b>${esc(cap(title))}</b><button type="button" class="icon-btn" data-pn-month="1" aria-label="${esc(t.nextM)}">›</button></div>
+}
+function monthHtml() {
+  const t = T();
+  const [y, m] = view.month.split("-").map(Number);
+  const first = `${view.month}-01`;
+  const start = mondayKey(first);
+  const count = new Date(y, m, 0).getDate();
+  const cells = Math.ceil(((weekday(first) + 6) % 7 + count) / 7) * 7;
+  const heads = Array.from({ length: 7 }, (_, i) => dateOf(keyAt(start, i)).toLocaleDateString(i18n.getLocale(), { weekday: "narrow" }));
+  const title = new Date(y, m - 1, 15).toLocaleDateString(i18n.getLocale(), { month: "long", year: "numeric" });
+  return `<div class="pn-nav"><button type="button" class="icon-btn" data-pn-month="-1" aria-label="${esc(t.prevM)}"${dk("pn-prev-m")}>‹</button><b>${esc(cap(title))}</b><button type="button" class="icon-btn" data-pn-month="1" aria-label="${esc(t.nextM)}"${dk("pn-next-m")}>›</button></div>
       <div class="pn-month">${heads.map(h => `<span class="pn-head" aria-hidden="true">${esc(h)}</span>`).join("")}${Array.from({ length: cells }, (_, i) => {
         const key = keyAt(start, i);
         return key.slice(0, 7) === view.month ? dayBtn(key, `<b>${dateOf(key).getDate()}</b>`) : `<span class="pn-out" aria-hidden="true"></span>`;
       }).join("")}</div>`;
-  };
-  const draw = () => {
-    const invites = Plans.pending();
-    const items = itemsOn(view.day), done = doneOn(view.day);
-    sheet.innerHTML = `<div class="tl-sheet-inner hl-wrap">${sheetHead(t.title, cap(dayName(view.day)))}
-      <div class="tk-chips" role="radiogroup" aria-label="${esc(t.title)}"><button type="button" class="weight-chip${view.mode === "week" ? " active" : ""}" role="radio" aria-checked="${view.mode === "week"}" data-pn-mode="week">${esc(t.week)}</button><button type="button" class="weight-chip${view.mode === "month" ? " active" : ""}" role="radio" aria-checked="${view.mode === "month"}" data-pn-mode="month">${esc(t.month)}</button></div>
-      ${invites.length ? `<h3 class="hl-title tk-sub">${esc(t.invites)}</h3><ul class="pn-list">${invites.map(p => itemHtml({ kind: "shared", id: p.id, title: p.title, time: p.time, place: p.place || "", day: p.day, raw: p }).replace('<p class="pn-time">', `<p class="pn-time">${esc(cap(dayName(p.day)))} · `)).join("")}</ul>` : ""}
+}
+const modesHtml = () => {
+  const t = T();
+  return `<div class="tk-chips pn-modes" role="radiogroup" aria-label="${esc(t.title)}">${["week", "month"].map(m => `<button type="button" class="weight-chip${view.mode === m ? " active" : ""}" role="radio" aria-checked="${view.mode === m}" data-pn-mode="${m}"${dk(`pn-m-${m}`)}>${esc(t[m])}</button>`).join("")}</div>`;
+};
+function bodyHtml() {
+  const t = T();
+  const invites = Plans.pending().sort((a, b) => a.day.localeCompare(b.day) || a.time.localeCompare(b.time));
+  const waiting = new Set(invites.map(p => p.id));
+  const items = itemsOn(view.day).filter(x => !(x.kind === "shared" && waiting.has(x.id))), done = doneOn(view.day);
+  return `${invites.length ? `<h3 class="hl-title tk-sub pn-sub-first">${esc(t.invites)}</h3><ul class="pn-list">${invites.map(p => itemHtml(sharedItem(p), { withDay: true })).join("")}</ul>` : ""}
       ${view.mode === "week" ? weekHtml() : monthHtml()}
       <h3 class="hl-title tk-sub">${esc(cap(dayName(view.day)))}</h3>
       ${done.length ? `<ul class="pn-done">${done.map(log => `<li><i aria-hidden="true">✓</i>${esc(log.sessionName || t.done)}<small>${esc(fill(t.minutes, { n: Math.max(1, Math.round((Number(log.durationMs) || 0) / 60000)) }))}</small></li>`).join("")}</ul>` : ""}
-      ${items.length ? `<ul class="pn-list">${items.map(itemHtml).join("")}</ul>` : done.length ? "" : `<p class="small-meta">${esc(t.nothing)}</p>`}
-      <button type="button" class="btn btn-primary btn-block mt-12" data-pn="new">+ ${esc(t.add)}</button></div>`;
+      ${items.length ? `<ul class="pn-list">${items.map(item => itemHtml(item)).join("")}</ul>` : done.length ? "" : `<p class="small-meta">${esc(t.nothing)}</p>`}
+      <button type="button" class="btn btn-primary btn-block mt-12" data-pn="new"${dk("pn-new")}>+ ${esc(t.add)}</button>`;
+}
+
+/** La carte de la page Potes : le planning directement utilisable */
+export function planCardHtml() {
+  const t = T();
+  ensureDay();
+  return `<section class="card pt-card gs-card pn-inline" aria-labelledby="pn-card-title">
+    <div class="gs-head"><h2 id="pn-card-title" class="pt-card-title">${esc(t.card)}</h2>${modesHtml()}</div>
+    <p class="pt-text pn-hint">${esc(fill(t.cardText, { n: PLAN_BONUS }))}</p>
+    ${bodyHtml()}
+  </section>`;
+}
+
+/** Ce qu'on tape dans « Proposer une autre heure » survit aux rafraîchissements */
+export function handlePlanInput(event) {
+  const input = event.target.closest?.("[data-propose-for]");
+  if (input) view.prop[input.dataset.proposeFor] = input.value;
+}
+
+/** Les clics du planning ; vrai si traité.
+    ctx : redraw() après un changement d'affichage, reopen() après une autre fenêtre, close(), onStart(titre) */
+async function planAction(event, ctx) {
+  const t = T();
+  const mode = event.target.closest("[data-pn-mode]"), dayB = event.target.closest("[data-pn-day]");
+  const shift = event.target.closest("[data-pn-shift]"), month = event.target.closest("[data-pn-month]");
+  const toggle = event.target.closest("[data-pn-toggle]");
+  if (mode) { view.mode = mode.dataset.pnMode; view.month = view.day.slice(0, 7); ctx.redraw(); return true; }
+  if (dayB) { view.day = dayB.dataset.pnDay; view.open = ""; if (view.mode === "month") view.mode = "week"; ctx.redraw(); return true; }
+  if (shift) { view.day = keyAt(view.day, Number(shift.dataset.pnShift)); view.open = ""; ctx.redraw(); return true; }
+  if (month) {
+    const [y, m] = view.month.split("-").map(Number);
+    const d = new Date(y, m - 1 + Number(month.dataset.pnMonth), 1);
+    view.month = `${d.getFullYear()}-${two(d.getMonth() + 1)}`;
+    ctx.redraw();
+    return true;
+  }
+  if (toggle) { view.open = view.open === toggle.dataset.pnToggle ? "" : toggle.dataset.pnToggle; ctx.redraw(); return true; }
+  const btn = event.target.closest("[data-pn]");
+  if (!btn) return false;
+  const act = btn.dataset.pn, id = btn.dataset.id;
+  const item = id ? [...itemsOn(btn.dataset.day || view.day), ...Plans.pending().map(sharedItem)].find(x => x.id === id) : null;
+  const shared = id && list.find(p => p.id === id);
+  try {
+    if (act === "new") { openForm({ day: view.day, onDone: ctx.reopen }); return true; }
+    if (act === "answer" && shared) { await firestore.doc(`plans/${id}`).update({ [`answers.${Social.uid}`]: btn.dataset.a }); return true; }
+    if (act === "propose" && shared) {
+      const value = btn.closest(".pn-propose")?.querySelector("[data-propose-for]")?.value;
+      if (!timeOk(value)) { showToast(t.needWhen); return true; }
+      await firestore.doc(`plans/${id}`).update({ [`propose.${Social.uid}`]: value });
+      delete view.prop[id];
+      showToast(t.proposeSent);
+      return true;
+    }
+    if (act === "take" && shared) { await firestore.doc(`plans/${id}`).update({ time: btn.dataset.time, answers: { [Social.uid]: "yes" }, propose: {}, updatedAt: Date.now() }); return true; }
+    if (!item) return true;
+    if (act === "start") { ctx.close?.(); ctx.onStart?.(item.title); return true; }
+    if (act === "agenda") { downloadIcs(item); return true; }
+    if (act === "edit") { openForm({ item, onDone: ctx.reopen }); return true; }
+    if (act === "skip" && item.kind === "mine") { savePersonal(id, { skip: { ...(item.raw.skip || {}), [item.day]: true } }); view.open = ""; ctx.redraw(); return true; }
+    if (act === "move") {
+      const next = keyAt(item.day, 1);
+      if (item.kind === "mine") savePersonal(id, { day: next });
+      else await firestore.doc(`plans/${id}`).update({ day: next, answers: { [Social.uid]: "yes" }, propose: {}, updatedAt: Date.now() });
+      view.day = next;
+      view.open = `${id}|${next}`;
+      ctx.redraw();
+      return true;
+    }
+    if (act === "remove" || act === "leave") {
+      const ok = await confirmSheet({ title: act === "remove" ? t.removeTitle : t.leaveTitle, text: t.sure, confirmLabel: act === "remove" ? t.remove : t.leave, cancelLabel: t.stay });
+      if (ok) {
+        view.open = "";
+        if (item.kind === "mine") savePersonal(id, { gone: true });
+        else if (act === "remove") await firestore.doc(`plans/${id}`).delete();
+        else await firestore.doc(`plans/${id}`).update({ members: (shared?.members || []).filter(u => u !== Social.uid) });
+      }
+      ctx.reopen();
+      return true;
+    }
+  } catch (err) {
+    console.warn("[TrackLift] planning :", err?.code || err);
+    showToast(t.error);
+  }
+  return true;
+}
+
+/** Clics de la carte Potes ; vrai si traité */
+export function handlePlanClick(event) {
+  if (!event.target.closest(".pn-inline")) return Promise.resolve(false);
+  return planAction(event, { redraw: emit, reopen: emit, onStart: title => Bridge.startPlan?.(title) });
+}
+
+/* ─── La fenêtre du planning (accueil, menu) ───────────── */
+export function openPlanning({ day = null, onStart, onChange } = {}) {
+  const t = T();
+  ensureDay(day || localDayKey());
+  const { sheet, close } = openSheet({ onClose: () => { off?.(); onChange?.(); } });
+  const draw = () => {
+    sheet.innerHTML = `<div class="tl-sheet-inner hl-wrap">${sheetHead(t.title, cap(dayName(view.day)))}${modesHtml()}${bodyHtml()}</div>`;
   };
-  const redraw = focus => {
+  // garde la place et le bouton touché à travers le rafraîchissement
+  const redraw = () => {
     if (!sheet.isConnected) return;
     const top = sheet.scrollTop;
-    const opened = [...sheet.querySelectorAll("details[open] [data-propose-for]")].map(el => el.dataset.proposeFor);
+    const active = document.activeElement;
+    const key = sheet.contains(active) ? (active.id ? `#${active.id}` : active.dataset?.k ? `[data-k="${active.dataset.k}"]` : "") : "";
     draw();
-    opened.forEach(id => { const d = sheet.querySelector(`[data-propose-for="${id}"]`)?.closest("details"); if (d) d.open = true; });
     sheet.scrollTop = top;
-    if (focus) sheet.querySelector(focus)?.focus({ preventScroll: true });
+    if (key) sheet.querySelector(key)?.focus({ preventScroll: true });
   };
-  const off = Plans.onChange(() => { if (!sheet.contains(document.activeElement) || !document.activeElement.matches("input")) redraw(focusKey && `[data-pn="${focusKey}"][data-id="${focusId}"]`); });
-  let focusKey = "", focusId = "";
+  const off = Plans.onChange(() => { if (!sheet.contains(document.activeElement) || !document.activeElement.matches("input")) redraw(); });
   // le formulaire et les confirmations prennent la place du planning : il revient ensuite au même jour
   const reopen = () => setTimeout(() => { if (!document.querySelector(".tl-sheet")) openPlanning({ day: view.day, onStart, onChange }); }, 0);
   draw();
   sheet.querySelector("#tl-sheet-title")?.focus();
-
-  sheet.addEventListener("click", async event => {
-    const mode = event.target.closest("[data-pn-mode]"), dayB = event.target.closest("[data-pn-day]");
-    const shift = event.target.closest("[data-pn-shift]"), month = event.target.closest("[data-pn-month]");
-    if (mode) { view.mode = mode.dataset.pnMode; view.month = view.day.slice(0, 7); return redraw(`[data-pn-mode="${view.mode}"]`); }
-    if (dayB) { view.day = dayB.dataset.pnDay; if (view.mode === "month") view.mode = "week"; return redraw(`[data-pn-day="${view.day}"]`); }
-    if (shift) { view.day = keyAt(view.day, Number(shift.dataset.pnShift)); return redraw(`[data-pn-shift="${shift.dataset.pnShift}"]`); }
-    if (month) {
-      const [y, m] = view.month.split("-").map(Number);
-      const d = new Date(y, m - 1 + Number(month.dataset.pnMonth), 1);
-      view.month = `${d.getFullYear()}-${two(d.getMonth() + 1)}`;
-      return redraw(`[data-pn-month="${month.dataset.pnMonth}"]`);
-    }
-    const btn = event.target.closest("[data-pn]");
-    if (!btn) return;
-    const act = btn.dataset.pn, id = btn.dataset.id;
-    focusKey = act === "answer" ? "" : act;
-    focusId = id || "";
-    const item = id ? [...itemsOn(btn.dataset.day || view.day), ...Plans.pending().map(p => ({ kind: "shared", id: p.id, title: p.title, time: p.time, place: p.place || "", day: p.day, raw: p }))].find(x => x.id === id) : null;
-    const shared = id && list.find(p => p.id === id);
-    try {
-      if (act === "new") return openForm({ day: view.day, onDone: reopen });
-      if (act === "answer" && shared) { await firestore.doc(`plans/${id}`).update({ [`answers.${Social.uid}`]: btn.dataset.a }); return; }
-      if (act === "propose" && shared) {
-        const value = sheet.querySelector(`[data-propose-for="${id}"]`)?.value;
-        if (!timeOk(value)) return showToast(t.needWhen);
-        await firestore.doc(`plans/${id}`).update({ [`propose.${Social.uid}`]: value });
-        return showToast(t.proposeSent);
-      }
-      if (act === "take" && shared) { await firestore.doc(`plans/${id}`).update({ time: btn.dataset.time, answers: { [Social.uid]: "yes" }, propose: {}, updatedAt: Date.now() }); return; }
-      if (!item) return;
-      if (act === "start") { close(); onStart?.(item.title); return; }
-      if (act === "agenda") return downloadIcs(item);
-      if (act === "edit") return openForm({ item, onDone: reopen });
-      if (act === "skip" && item.kind === "mine") { savePersonal(id, { skip: { ...(item.raw.skip || {}), [item.day]: true } }); return redraw(); }
-      if (act === "move") {
-        const next = keyAt(item.day, 1);
-        if (item.kind === "mine") savePersonal(id, { day: next });
-        else await firestore.doc(`plans/${id}`).update({ day: next, answers: { [Social.uid]: "yes" }, propose: {}, updatedAt: Date.now() });
-        view.day = next;
-        return redraw();
-      }
-      if (act === "remove" || act === "leave") {
-        const ok = await confirmSheet({ title: act === "remove" ? t.removeTitle : t.leaveTitle, text: t.sure, confirmLabel: act === "remove" ? t.remove : t.leave, cancelLabel: t.stay });
-        if (ok) {
-          if (item.kind === "mine") savePersonal(id, { gone: true });
-          else if (act === "remove") await firestore.doc(`plans/${id}`).delete();
-          else await firestore.doc(`plans/${id}`).update({ members: (shared?.members || []).filter(u => u !== Social.uid) });
-        }
-        return reopen();
-      }
-    } catch (err) {
-      console.warn("[TrackLift] planning :", err?.code || err);
-      showToast(t.error);
-    }
-  });
+  sheet.addEventListener("input", handlePlanInput);
+  sheet.addEventListener("click", event => { planAction(event, { redraw, reopen, close, onStart }); });
 }
 
 /* ─── Prévoir / modifier une séance ────────────────────── */

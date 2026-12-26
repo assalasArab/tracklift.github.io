@@ -4,11 +4,11 @@
    profile.goals    { <id>: { kind: "lift" | "weight" | "sessions", exerciseId, target, start, by, at, gone } }
    profile.measures { <AAAA-MM-JJ>: { <mesure>: cm } }
    ═══════════════════════════════════════════════════════════ */
-import { DB, localDayKey } from "./db.js?v=20261226b";
-import { i18n } from "./i18n.js?v=20261226b";
-import { uid, showToast } from "./utils.js?v=20261226b";
-import { mondayOf, weekKeys, isSession, doneSets } from "./history.js?v=20261226b";
-import { openSheet, sheetHead, confirmSheet, esc, sparkline, Bridge } from "./potes-ui.js?v=20261226b";
+import { DB, localDayKey } from "./db.js?v=20261226c";
+import { i18n } from "./i18n.js?v=20261226c";
+import { uid, showToast } from "./utils.js?v=20261226c";
+import { mondayOf, weekKeys, isSession, doneSets } from "./history.js?v=20261226c";
+import { openSheet, sheetHead, confirmSheet, esc, sparkline, Bridge } from "./potes-ui.js?v=20261226c";
 
 const TEXT = {
   fr: {
