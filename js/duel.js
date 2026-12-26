@@ -5,13 +5,13 @@
    à récupérer après le dimanche (duel:<id> dans la liste des achats).
    duels/<lundi>_<uidA>_<uidB> (firestore.rules) : un seul duel par paire et par semaine.
    ═══════════════════════════════════════════════════════════ */
-import { firestore } from "./firebase-config.js?v=20261226d";
-import { DB, localDayKey } from "./db.js?v=20261226d";
-import { Social, pairId } from "./social.js?v=20261226d";
-import { i18n } from "./i18n.js?v=20261226d";
-import { showToast } from "./utils.js?v=20261226d";
-import { mondayOf, weekKeys, doneSets } from "./history.js?v=20261226d";
-import { esc, personAvatar, nameOf } from "./potes-ui.js?v=20261226d";
+import { firestore } from "./firebase-config.js?v=20261226e";
+import { DB, localDayKey } from "./db.js?v=20261226e";
+import { Social, pairId } from "./social.js?v=20261226e";
+import { i18n } from "./i18n.js?v=20261226e";
+import { showToast } from "./utils.js?v=20261226e";
+import { mondayOf, weekKeys, doneSets } from "./history.js?v=20261226e";
+import { esc, personAvatar, nameOf } from "./potes-ui.js?v=20261226e";
 
 export const DUEL_WIN = 30, DUEL_TIE = 15;
 const TEXT = {

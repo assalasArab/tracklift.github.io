@@ -10,7 +10,7 @@
    Dessins : pages « maj skin », découpées par _bench/avatar3-build.py
    (art.outfit / art.weapon = nom de la pièce dans js/avatar3-art.js).
    ═══════════════════════════════════════════════════════════ */
-import { SKIN_CATS } from "./skin-cats.js?v=20261226d";
+import { SKIN_CATS } from "./skin-cats.js?v=20261226e";
 
 /** Emplacements d'apparence, et l'emplacement d'équipement que chacun recouvre */
 export const LOOK_SLOTS = [
@@ -169,6 +169,10 @@ export const COSMETICS = [
   // skins ajoutés avec l'outil de réglage (js/skin-cats.js) : gagnés au coffre
   ...(SKIN_CATS.extra || []).map(({ weight, ...item }) => ({ price: 0, wheel: true, rarity: "epic", ...item }))
 ];
+// 26 décembre : auras et décors payants ne s'achètent plus, ils se gagnent dans les caisses (js/gift-wheel.js) ;
+// ceux déjà achetés restent (achat noté comme un skin gagné : look:<id>)
+for (const c of COSMETICS) if (c.slot === "aura") c.wheel = true;
+for (const b of COSMETIC_BACKGROUNDS) if (b.price) b.wheel = true;
 // nom et rareté changés avec l'outil de réglage (js/skin-cats.js « edit »)
 for (const [id, edit] of Object.entries(SKIN_CATS.edit || {})) {
   const item = COSMETICS.find(c => c.id === id);

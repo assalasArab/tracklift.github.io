@@ -9,7 +9,7 @@
    - Ressenti : set.easy = reps faites avant que ça devienne dur (= reps : facile jusqu'au bout).
    - Propreté : exercice.form = "fix" → même charge, on soigne le mouvement avant de monter.
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261226d";
+import { i18n } from "./i18n.js?v=20261226e";
 
 const DAY = 86400000;
 export const BREAK_DAYS = 21;

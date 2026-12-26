@@ -14,20 +14,20 @@
      eyes:<id>    regard gagné (yeux e19–e23, js/cosmetics.js PRIZE_EYES)
      un achat payé avec un bon porte coupon: <id du tour>
    ═══════════════════════════════════════════════════════════ */
-import { firestore } from "./firebase-config.js?v=20261226d";
-import { DB } from "./db.js?v=20261226d";
-import { Shop } from "./shop.js?v=20261226d";
-import { Social } from "./social.js?v=20261226d";
-import { i18n } from "./i18n.js?v=20261226d";
-import { COSMETICS, cosmeticById, lookTag, prizeEye, eyesTag } from "./cosmetics.js?v=20261226d";
-import { SKIN_CATS } from "./skin-cats.js?v=20261226d";
-import { HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261226d";
-import { figureSvg, pieceUrl, thumbUrl } from "./avatar3.js?v=20261226d";
-import { rarityByKey } from "./rpg-art.js?v=20261226d";
-import { xpForLevel, MAX_LEVEL, STATS, findClass, pathTo } from "./rpg.js?v=20261226d";
-import { ownsLook, ownsEyes, currentLook, saveLook, wornGear, syncProfileAvatar, lookCount, nextLookTag } from "./avatar3-ui.js?v=20261226d";
-import { openHero } from "./hero.js?v=20261226d";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261226d";
+import { firestore } from "./firebase-config.js?v=20261226e";
+import { DB } from "./db.js?v=20261226e";
+import { Shop } from "./shop.js?v=20261226e";
+import { Social } from "./social.js?v=20261226e";
+import { i18n } from "./i18n.js?v=20261226e";
+import { COSMETICS, COSMETIC_BACKGROUNDS, cosmeticById, lookTag, prizeEye, eyesTag, decorUrl } from "./cosmetics.js?v=20261226e";
+import { SKIN_CATS } from "./skin-cats.js?v=20261226e";
+import { HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261226e";
+import { figureSvg, pieceUrl, thumbUrl, auraThumbUrl } from "./avatar3.js?v=20261226e";
+import { rarityByKey } from "./rpg-art.js?v=20261226e";
+import { xpForLevel, MAX_LEVEL, STATS, findClass, pathTo } from "./rpg.js?v=20261226e";
+import { ownsLook, ownsEyes, currentLook, saveLook, wornGear, syncProfileAvatar, lookCount, nextLookTag } from "./avatar3-ui.js?v=20261226e";
+import { openHero } from "./hero.js?v=20261226e";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261226e";
 
 /* ─── Les saisons : chacune a sa roue (100 parts en tout, la taille d'une case = sa chance) ───
    Dates en heure du téléphone. Une saison terminée : ses costumes ne se gagnent plus,
@@ -156,34 +156,88 @@ export const seasonUntil = (short = false) => { const u = currentSeason()?.until
 // chances réglées avec l'outil (js/skin-cats.js : edit[skin].weight, lots[clé]) ; 0 = plus dans le coffre
 const seasonWheel = () => {
   const wheel = (currentSeason() || SEASONS[SEASONS.length - 1]).wheel;
-  const extra = (SKIN_CATS.extra || []).filter(x => !wheel.some(seg => seg.item === x.id)).map(x => ({ key: x.id, kind: "costume", item: x.id, weight: x.weight ?? 1 }));
+  const extra = [...(SKIN_CATS.extra || []).map(x => ({ key: x.id, kind: "costume", item: x.id, weight: x.weight ?? 1 })), ...CASE_EXTRAS()]
+    .filter(x => !wheel.some(seg => seg.item === x.item));
   const weightOf = seg => (seg.kind === "costume" ? SKIN_CATS.edit?.[seg.item]?.weight : SKIN_CATS.lots?.[seg.key]) ?? seg.weight;
   return [...wheel, ...extra].map(seg => ({ ...seg, weight: Math.max(0, Number(weightOf(seg)) || 0) })).filter(seg => seg.weight > 0);
 };
+/** 26 décembre : les auras et les décors payants ne s'achètent plus, ils se gagnent dans les caisses
+    (ceux déjà achetés restent). Chance : aura épique 1, légendaire 0,8, mythique 0,5 ; décor peint 1, dégradé 1,5 */
+function CASE_EXTRAS() {
+  return [
+    ...COSMETICS.filter(c => c.slot === "aura").map(c => ({ key: c.id, kind: "costume", item: c.id, weight: { epic: 1, legendary: 0.8, mythic: 0.5 }[c.rarity] ?? 0.8 })),
+    ...COSMETIC_BACKGROUNDS.filter(b => b.price).map(b => ({ key: `bg-${b.id}`, kind: "bg", item: b.id, weight: b.img ? 1 : 1.5 }))
+  ];
+}
 /** L'objet se gagne-t-il au coffre de la saison en cours ? */
 export const inSeason = id => !!currentSeason() && seasonWheel().some(seg => seg.item === id);
 
-/* ─── Les coffres par catégorie (Jeux vidéo, Comics… : js/skin-cats.js) ───
-   Les lots (points, bons, teinture) sont dans tous ; un skin rangé dans une catégorie se gagne
-   dans son coffre, les autres dans le coffre classique. Un coffre à ouvrir sert pour n'importe lequel. */
-const chestsOf = id => SKIN_CATS.of?.[id] || [];
-const chestWheel = chest => seasonWheel().filter(seg => seg.kind !== "costume" || (chest ? chestsOf(seg.item).includes(chest) : !chestsOf(seg.item).length));
-/** Les coffres qui ont au moins un skin (le classique en premier) */
-export const chestList = () => [{ id: "" }, ...(SKIN_CATS.chests || [])].filter(c => chestWheel(c.id).some(seg => seg.kind === "costume"));
+/* ─── Les caisses à thème (26 décembre) ───
+   Chaque skin, aura ou décor est rangé dans une caisse ; points, bons, teintures et regards sont dans toutes.
+   Un coffre à ouvrir sert pour n'importe quelle caisse. Le rangement de l'outil de réglage (SKIN_CATS.of) passe avant ;
+   un objet rangé nulle part se gagne dans toutes les caisses. */
+export const CASES = [
+  { id: "anime", fr: "Caisse Animé", en: "Anime case", color: "#f4b6c2" },
+  { id: "jeux", fr: "Caisse Jeux vidéo", en: "Video game case", color: "#a9cbe8" },
+  { id: "comics", fr: "Caisse Super-héros", en: "Superhero case", color: "#f6d06b" }
+];
+const THEMES = {
+  anime: [
+    "costume-infini", "costume-nuages", "costume-aura", "costume-survet-eleve", "costume-faucon-blanc", "costume-voyageur", "costume-disciple",
+    "costume-vengeur", "costume-prodige", "costume-berserker", "costume-pirate", "costume-alchimiste", "costume-faucheur", "costume-goule",
+    "costume-prince", "costume-chasseur-vert", "costume-bretteur",
+    "skin-epee-fourreau", "skin-rapiere", "skin-lame-jade", "skin-lame-croissant", "skin-lame-de-fer",
+    "comp-renard", "comp-renne", "comp-chat-volant", "comp-esprit-violet",
+    "aura-flamme", "aura-foudre", "aura-vent",
+    "cerisiers", "dojo-montagne", "toits-ville", "navire", "plateau-rocheux", "domaine-maudit", "arene-celeste", "cite-alchimie", "eclipse", "aube"
+  ],
+  jeux: [
+    "costume-heros-bois", "costume-heros-temps", "costume-confrerie", "costume-roi-dechu", "costume-physicien", "costume-aigle", "costume-spartan",
+    "costume-porte-cle", "costume-abysse", "costume-paladin-sacre", "costume-rage", "costume-demon", "costume-loup-blanc",
+    "bonnet-heros", "capuche-aigle", "casque-spartan", "chapeau-berzerk",
+    "skin-lame-legende", "skin-bouclier-royaume", "skin-lame-roi", "skin-cle-lumiere", "skin-lame-abysse",
+    "comp-fee-bleue", "comp-drone", "comp-aigle", "comp-jarre", "comp-griffon", "comp-chat-bouffon", "comp-dragon", "comp-fee-lumiere",
+    "comp-loup-feu", "comp-chevalier-spectre",
+    "aura-givre", "aura-fumee",
+    "foret-ruines", "temple-sacre", "citadelle-glace", "abime", "foret", "arene"
+  ],
+  comics: [
+    "costume-acier", "costume-chauve-souris", "costume-eclair", "costume-invincible", "costume-rouge-gorge", "costume-noir",
+    "aura-energie", "aura-vapeur",
+    "ville-nuit", "station", "ciel-infini", "crepuscule"
+  ]
+};
+const THEME_OF = Object.fromEntries(Object.entries(THEMES).flatMap(([chest, ids]) => ids.map(id => [id, chest])));
+const casesOf = id => (SKIN_CATS.of?.[id]?.length ? SKIN_CATS.of[id] : THEME_OF[id] ? [THEME_OF[id]] : []);
+const themed = seg => seg.kind === "costume" || seg.kind === "bg";
+const chestWheel = chest => seasonWheel().filter(seg => !themed(seg) || !casesOf(seg.item).length || casesOf(seg.item).includes(chest));
+/** Les caisses qui ont au moins un objet (celles de l'outil de réglage à la suite) */
+export const chestList = () => [...CASES, ...(SKIN_CATS.chests || []).filter(c => !CASES.some(x => x.id === c.id))]
+  .filter(c => chestWheel(c.id).some(seg => themed(seg) && casesOf(seg.item).includes(c.id)));
 const validChest = id => (chestList().some(c => c.id === id) ? id : chestList()[0]?.id ?? "");
-/** Le coffre où se gagne un skin ("" : le classique) */
-export const chestOf = id => validChest(chestsOf(id).find(c => chestList().some(x => x.id === c)) || "");
+/** Nom de la caisse où se gagne un objet ("" s'il n'y en a pas) */
+export const caseNameOf = id => { const c = chestList().find(x => x.id === chestOf(id)); return c ? c[lang()] || c.fr : ""; };
+/** La caisse où se gagne un objet (skin, aura, décor) */
+export const chestOf = id => validChest(casesOf(id).find(c => chestList().some(x => x.id === c)) || "");
 let CHEST = "";
 // le coffre affiché
 const WHEEL = () => chestWheel(CHEST);
 const TOTAL = () => WHEEL().reduce((n, x) => n + x.weight, 0);
 const MAX_SPINS = 10;
+/** Ouvrir plusieurs coffres d'un coup : un peu plus de chances d'objet (skin, aura, décor, regard) */
+export const MULTI = [1, 3, 5, 10];
+export const MULTI_BONUS = { 1: 0, 3: 0.1, 5: 0.15, 10: 0.25 };
+const RARE_KINDS = new Set(["costume", "bg", "eyes"]);
+const weightWith = (seg, bonus) => seg.weight * (bonus && RARE_KINDS.has(seg.kind) ? 1 + bonus : 1);
 /** Prix d'un tour acheté avec les points spé (en plus des codes cadeaux) */
 export const SPIN_PRICE = 70;
 
 const TEXT = {
   fr: {
-    kicker: "Comptoir de la Fonte", title: "Coffre des cadeaux", close: "Fermer", chestsLabel: "Choisir le coffre", chestMain: "Classique",
+    kicker: "Comptoir de la Fonte", title: "Coffre des cadeaux", close: "Fermer", chestsLabel: "Choisir la caisse", chestMain: "Classique",
+    caseCount: "{n} objets", openLabel: "Ouvrir des coffres", openOne: "Ouvrir 1 coffre", openMany: "Ouvrir {n} coffres", free: "Offert", purse: "points spé",
+    bonus: "chances d'objet plus {n} %", bonusShort: "+{n} % d'objets",
+    haulTitle: "Tes {n} lots", haulNewOne: "1 nouvel objet", haulNew: "{n} nouveaux objets", haulPs: "+{n} points spé", haulNone: "Pas de nouvel objet cette fois.", dupBack: "Doublon : +{n}",
     closedTitle: "Le coffre est vide", closedText: "Cette collection est terminée : une nouvelle arrive bientôt au Comptoir. Tes costumes et tes bons restent à toi.",
     kept: "Tes {n} coffres sont gardés pour la prochaine collection.", keptOne: "Ton coffre est gardé pour la prochaine collection.",
     codeLabel: "Code cadeau", codeHolder: "Ex. : FONTE-2026", validate: "Valider", checking: "Vérification…",
@@ -203,16 +257,17 @@ const TEXT = {
     },
     spins: "{n} coffres à ouvrir", spinsOne: "1 coffre à ouvrir", spinsNone: "Aucun coffre : entre un code ou achète un coffre.", buySpin: "Acheter un coffre", buyShort: "Il te manque {n} points spé pour un coffre.",
     spin: "Ouvrir le coffre", spinning: "Le coffre s'ouvre…", again: "Ouvrir encore",
-    win: "Tu gagnes", odds: "Dans ce coffre", card: { ps: "Points spé", coupon: "Bon de réduction" }, cancel: "Annuler",
+    win: "Tu gagnes", odds: "Dans cette caisse", card: { ps: "Points spé", coupon: "Bon de réduction" }, cancel: "Annuler",
     forgeTitle: "La Forge", forgeText: "Fonds 3 skins de même rareté : tu reçois un skin de la rareté au-dessus, au hasard parmi ceux du coffre que tu n'as pas encore. Les 3 skins fondus disparaissent de ton sac.",
     forgeTab: { epic: "Épique → Légendaire", legendary: "Légendaire → Mythique" },
     forgeNone: "Tu n'as aucun skin de rareté {r} pour l'instant.", forgeFew: "Il te faut 3 skins de rareté {r} : tu en as {n}.",
     forgeFull: "Tu as déjà tous les skins de rareté {r} du coffre : rien à forger.", forgeBtn: "Fondre 3 skins ({n}/3)",
     forgeWarn: "Les 3 skins choisis vont disparaître de ton sac.", forgeConfirm: "Oui, les fondre", worn: "Porté",
-    forgeDetail: "Forgé avec 3 de tes skins. Il t'attend dans Mon héros › Apparence.", oddsSum: "Chance d'avoir un skin : {n} %",
+    forgeDetail: "Forgé avec 3 de tes skins. Il t'attend dans Mon héros › Apparence.", oddsSum: "Chance d'avoir un objet (skin, aura, décor, regard) : {n} %",
     seg: { ps: "+{n} points spé", coupon: "Bon de réduction −{n} %", dye: "Teinture offerte" },
     detail: {
       costume: "Nouveau costume ! Il t'attend dans Mon héros › Apparence.",
+      aura: "Nouvelle aura ! Elle t'attend dans Mon héros › Apparence.", bg: "Nouveau décor ! Il t'attend dans Mon héros › Apparence.",
       costumeDup: "Déjà à toi : le marchand te rend le prix du coffre ({n} points spé).", costumeDupFree: "Déjà à toi : pas de doublon, ce coffre était offert.", dyeDupFree: "Tu as déjà toutes les teintures : ce coffre offert ne donne rien de plus.",
       ps: "Ajoutés à ta réserve, et ils comptent pour ton niveau.",
       coupon: "À utiliser au moment d'acheter à la Boutique.",
@@ -221,11 +276,14 @@ const TEXT = {
       eyes: "Nouveau regard ! Il t'attend dans Mon héros › Apparence › Yeux.",
       eyesDup: "Déjà à toi : le marchand te rend le prix du coffre ({n} points spé)."
     },
-    see: { costume: "Essayer mon costume", eyes: "Essayer mon regard", dye: "Voir ma teinture", coupon: "Aller à la Boutique", ps: "Voir mon héros" },
+    see: { aura: "Essayer mon aura", bg: "Essayer mon décor", costume: "Essayer mon costume", eyes: "Essayer mon regard", dye: "Voir ma teinture", coupon: "Aller à la Boutique", ps: "Voir mon héros" },
     costumeShare: "Costumes"
   },
   en: {
-    kicker: "The Iron Counter", title: "Gift chest", close: "Close", chestsLabel: "Choose the chest", chestMain: "Classic",
+    kicker: "The Iron Counter", title: "Gift chest", close: "Close", chestsLabel: "Choose the case", chestMain: "Classic",
+    caseCount: "{n} items", openLabel: "Open chests", openOne: "Open 1 chest", openMany: "Open {n} chests", free: "Free", purse: "spec points",
+    bonus: "item chance plus {n}%", bonusShort: "+{n}% items",
+    haulTitle: "Your {n} prizes", haulNewOne: "1 new item", haulNew: "{n} new items", haulPs: "+{n} spec points", haulNone: "No new item this time.", dupBack: "Duplicate: +{n}",
     closedTitle: "The chest is empty", closedText: "This collection is over: a new one is coming soon to the Counter. Your costumes and coupons stay yours.",
     kept: "Your {n} chests are kept for the next collection.", keptOne: "Your chest is kept for the next collection.",
     codeLabel: "Gift code", codeHolder: "E.g. IRON-2026", validate: "Confirm", checking: "Checking…",
@@ -245,16 +303,17 @@ const TEXT = {
     },
     spins: "{n} chests to open", spinsOne: "1 chest to open", spinsNone: "No chest: enter a code or buy a chest.", buySpin: "Buy a chest", buyShort: "You need {n} more spec points for a chest.",
     spin: "Open the chest", spinning: "The chest is opening…", again: "Open another",
-    win: "You win", odds: "In this chest", card: { ps: "Spec points", coupon: "Voucher" }, cancel: "Cancel",
+    win: "You win", odds: "In this case", card: { ps: "Spec points", coupon: "Voucher" }, cancel: "Cancel",
     forgeTitle: "The Forge", forgeText: "Melt 3 skins of the same rarity: you get a skin of the rarity above, at random among the chest's skins you don't have yet. The 3 melted skins leave your bag.",
     forgeTab: { epic: "Epic → Legendary", legendary: "Legendary → Mythic" },
     forgeNone: "You have no {r} skin yet.", forgeFew: "You need 3 {r} skins: you have {n}.",
     forgeFull: "You already have every {r} skin in the chest: nothing to forge.", forgeBtn: "Melt 3 skins ({n}/3)",
     forgeWarn: "The 3 chosen skins will leave your bag.", forgeConfirm: "Yes, melt them", worn: "Worn",
-    forgeDetail: "Forged from 3 of your skins. It's waiting in My hero › Look.", oddsSum: "Chance of a skin: {n} %",
+    forgeDetail: "Forged from 3 of your skins. It's waiting in My hero › Look.", oddsSum: "Chance of an item (skin, aura, background, gaze): {n}%",
     seg: { ps: "+{n} spec points", coupon: "−{n} % voucher", dye: "Free dye" },
     detail: {
       costume: "New costume! It's waiting in My hero › Look.",
+      aura: "New aura! It's waiting in My hero › Look.", bg: "New background! It's waiting in My hero › Look.",
       costumeDup: "Already yours: the merchant gives back the chest price ({n} spec points).", costumeDupFree: "Already yours: no duplicate, this chest was free.", dyeDupFree: "You already have every dye: this free chest gives nothing more.",
       ps: "Added to your reserve, and they count for your level.",
       coupon: "Use it when buying at the Shop.",
@@ -263,7 +322,7 @@ const TEXT = {
       eyes: "New gaze! It's waiting in My hero › Look › Eyes.",
       eyesDup: "Already yours: the merchant gives back the chest price ({n} spec points)."
     },
-    see: { costume: "Try my costume", eyes: "Try my gaze", dye: "See my dye", coupon: "Go to the Shop", ps: "See my hero" },
+    see: { aura: "Try my aura", bg: "Try my background", costume: "Try my costume", eyes: "Try my gaze", dye: "See my dye", coupon: "Go to the Shop", ps: "See my hero" },
     costumeShare: "Costumes"
   }
 };
@@ -391,20 +450,22 @@ function grantSplitShield() {
    Ce qu'on reçoit : au hasard (chances du coffre) parmi les skins de la rareté au-dessus du coffre en cours
    qu'on n'a pas encore. Noté forge:<id> { forge: { used: [3 ids], got } } + look:<got> ; les skins fondus ne sont plus à soi. */
 export const FORGE_UP = { epic: "legendary", legendary: "mythic" };
+// les auras se gagnent dans les caisses mais ne passent pas à la Forge
+const forgeSkin = c => !!c && c.slot !== "aura";
 /** Les skins du coffre (toutes saisons) qu'on a, d'une rareté */
-export const forgeable = rarity => COSMETICS.filter(c => c.wheel && c.rarity === rarity && lookCount(c.id) > 0);
+export const forgeable = rarity => COSMETICS.filter(c => c.wheel && forgeSkin(c) && c.rarity === rarity && lookCount(c.id) > 0);
 /** Ce que la Forge peut donner pour cette rareté */
-export const forgePool = rarity => seasonWheel().filter(seg => seg.kind === "costume" && cosmeticById(seg.item)?.rarity === FORGE_UP[rarity] && lookCount(seg.item) <= 0);
+export const forgePool = rarity => seasonWheel().filter(seg => seg.kind === "costume" && forgeSkin(cosmeticById(seg.item)) && cosmeticById(seg.item)?.rarity === FORGE_UP[rarity] && lookCount(seg.item) <= 0);
 export function forge(ids) {
   if (!wheelOpen() || !Array.isArray(ids) || ids.length !== 3 || new Set(ids).size !== 3) return null;
   const items = ids.map(id => cosmeticById(id));
-  if (items.some(item => !item?.wheel || lookCount(item.id) <= 0)) return null;
+  if (items.some(item => !item?.wheel || !forgeSkin(item) || lookCount(item.id) <= 0)) return null;
   const rarity = items[0].rarity;
   if (!FORGE_UP[rarity] || items.some(item => item.rarity !== rarity)) return null;
   const pool = forgePool(rarity);
   if (!pool.length) return null;
   const total = pool.reduce((n, seg) => n + seg.weight, 0);
-  let r = randomInt(total * 1000) / 1000;
+  let r = randomInt(Math.round(total * 1000)) / 1000;
   let seg = pool[pool.length - 1];
   for (const x of pool) { r -= x.weight; if (r < 0) { seg = x; break; } }
   const at = Date.now();
@@ -415,7 +476,7 @@ export function forge(ids) {
   const off = {};
   for (const item of items) if (look[item.slot] === item.id) off[item.slot] = null;
   if (Object.keys(off).length) saveLook(off);
-  const reel = seasonWheel().filter(x => x.kind === "costume" && cosmeticById(x.item)?.rarity === FORGE_UP[rarity]);
+  const reel = seasonWheel().filter(x => x.kind === "costume" && forgeSkin(cosmeticById(x.item)) && cosmeticById(x.item)?.rarity === FORGE_UP[rarity]);
   return { seg, gift: { kind: "costume", seg: seg.key, item: seg.item, forged: true }, reel };
 }
 
@@ -431,16 +492,17 @@ function heroGift(data, locked = !!data.uid) {
 }
 
 /* ─── Un tour de roue : le gain est tiré puis enregistré ─── */
-function pick() {
+function pick(bonus = 0) {
   const wheel = WHEEL();
-  let r = randomInt(TOTAL() * 1000) / 1000;
-  for (const seg of wheel) { r -= seg.weight; if (r < 0) return seg; }
+  const total = wheel.reduce((n, seg) => n + weightWith(seg, bonus), 0);
+  let r = randomInt(Math.max(1, Math.round(total * 1000))) / 1000;
+  for (const seg of wheel) { r -= weightWith(seg, bonus); if (r < 0) return seg; }
   return wheel[0];
 }
-/** paid : ce tour vient d'être acheté (un doublon rend alors son prix) */
-export function spinOnce({ paid = false } = {}) {
+/** paid : ce tour vient d'être acheté (un doublon rend alors son prix) ; bonus : ouverture multiple */
+export function spinOnce({ paid = false, bonus = 0 } = {}) {
   if (!wheelOpen() || wheelState().spins <= 0) return null;
-  const seg = pick();
+  const seg = pick(bonus);
   const at = Date.now();
   const id = `wheel:${at.toString(36)}${randomInt(1e6).toString(36)}`;
   const extra = [];
@@ -454,6 +516,10 @@ export function spinOnce({ paid = false } = {}) {
     const item = cosmeticById(seg.item);
     if (ownsLook(item.id, item.price)) gift = { kind: "costume", seg: seg.key, item: item.id, dup: true, refund: paid ? SPIN_PRICE : 0 };
     else { gift = { kind: "costume", seg: seg.key, item: item.id }; extra.push({ id: nextLookTag(item.id), price: 0, at, from: "wheel" }); }
+  } else if (seg.kind === "bg") {
+    const bg = COSMETIC_BACKGROUNDS.find(b => b.id === seg.item);
+    if (ownsLook(bg.id, bg.price)) gift = { kind: "bg", seg: seg.key, item: bg.id, dup: true, refund: paid ? SPIN_PRICE : 0 };
+    else { gift = { kind: "bg", seg: seg.key, item: bg.id }; extra.push({ id: nextLookTag(bg.id), price: 0, at, from: "wheel" }); }
   } else {
     const dyes = [...HAIR_COLORS.map(c => ["hairColor", c.id]), ...EYE_COLORS.map(c => ["eyeColor", c.id])]
       .filter(([key, color]) => priceOf(key, color) && !Shop.owned(key, color));
@@ -467,12 +533,27 @@ export function spinOnce({ paid = false } = {}) {
   return { seg, gift };
 }
 
+/** Ouvre n coffres d'un coup (les paid derniers achetés à l'instant) ; null si rien n'a pu s'ouvrir */
+export function openMany(n, paid = 0) {
+  const bonus = MULTI_BONUS[n] || 0;
+  const out = [];
+  for (let i = 0; i < n; i += 1) {
+    const res = spinOnce({ paid: i < paid, bonus });
+    if (!res) break;
+    out.push(res);
+  }
+  return out.length ? out : null;
+}
+
 /* ─── Le coffre : des cartes qui défilent et s'arrêtent sur le gain ──────── */
 const STAR = `<path d="M0-9c.7 4.4 3.6 7.3 8 8-4.4.7-7.3 3.6-8 8-.7-4.4-3.6-7.3-8-8 4.4-.7 7.3-3.6 8-8z"/>`;
+const PS = `<svg class="hx-ps" viewBox="0 0 24 24" aria-hidden="true"><use href="#ps-icon"/></svg>`;
 const POTION = `<path d="M-3-9h6v5c3.7 1.4 6 4.6 6 8.1a9 9 0 0 1-18 0c0-3.5 2.3-6.7 6-8.1z"/>`;
 // rareté des lots sans dessin (points, bons, teinture) : la couleur de leur carte
 const LOT_RARITY = { ps50: "common", coupon20: "common", ps100: "uncommon", dye: "uncommon", coupon40: "rare", ps250: "rare" };
-const segRarity = seg => rarityByKey(seg.kind === "costume" ? cosmeticById(seg.item)?.rarity : seg.kind === "eyes" ? prizeEye(seg.eyes)?.rarity : LOT_RARITY[seg.key] || "common");
+const bgById = id => COSMETIC_BACKGROUNDS.find(b => b.id === id);
+const segRarity = seg => rarityByKey(seg.kind === "costume" ? cosmeticById(seg.item)?.rarity : seg.kind === "eyes" ? prizeEye(seg.eyes)?.rarity
+  : seg.kind === "bg" ? (bgById(seg.item)?.img ? "epic" : "rare") : LOT_RARITY[seg.key] || "common");
 const RARITY_ORDER = ["mythic", "legendary", "epic", "rare", "uncommon", "common"];
 
 function cardArt(seg) {
@@ -480,7 +561,13 @@ function cardArt(seg) {
   if (seg.kind === "coupon") return `<span class="gw-ticket gc-ticket" aria-hidden="true">−${seg.pct}%</span>`;
   if (seg.kind === "dye") return `<svg class="gc-icon gc-potion" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false">${POTION}</svg>`;
   if (seg.kind === "eyes") return `<span class="gc-face">${figureSvg({ ...currentLook(), eyes: seg.eyes }, { view: "face", size: 80 })}</span>`;
+  if (seg.kind === "bg") {
+    const bg = bgById(seg.item);
+    const css = bg.img ? `url(${decorUrl(bg.img, true)}) center bottom / cover no-repeat ${bg.color}` : bg.stops ? `linear-gradient(180deg, ${bg.stops.join(", ")})` : bg.color;
+    return `<span class="gc-decor" style="background:${css}" aria-hidden="true"></span>`;
+  }
   const art = cosmeticById(seg.item).art;
+  if (art.aura) return `<img class="gc-img gc-aura" src="${auraThumbUrl(art.aura)}" alt="" decoding="async">`;
   const src = art.outfit ? pieceUrl("outfit", art.outfit) : art.hat ? pieceUrl("hat", art.hat) : art.companion ? pieceUrl("companion", art.companion) : thumbUrl("weapon", art.weapon);
   return `<img class="gc-img" src="${src}" alt="" decoding="async">`;
 }
@@ -509,6 +596,7 @@ function segLabel(seg) {
   if (seg.kind === "coupon") return fill(t.seg.coupon, { n: seg.pct });
   if (seg.kind === "dye") return t.seg.dye;
   if (seg.kind === "eyes") return prizeEye(seg.eyes)?.[lang()] || "";
+  if (seg.kind === "bg") return bgById(seg.item)?.[lang()] || "";
   return cosmeticById(seg.item)[lang()];
 }
 
@@ -518,13 +606,13 @@ export function openWheel({ onChange, onClose, item = null } = {}) {
   CHEST = validChest(item ? chestOf(item) : CHEST);
   const { sheet } = openSheet({ onClose });
   sheet.classList.add("hx", "gw");
-  const st = { spinning: false, result: null, msg: null, forge: { from: "epic", picked: [], confirm: false } };
+  const st = { spinning: false, result: null, multi: null, msg: null, forge: { from: "epic", picked: [], confirm: false } };
   const changed = () => { onChange?.(); syncProfileAvatar(); };
 
   /** Contenu du coffre : chaque lot avec sa chance, du plus rare au plus courant */
   const contents = () => {
     const t = T();
-    const share = WHEEL().filter(s => s.kind === "costume").reduce((n, s) => n + s.weight, 0);
+    const share = WHEEL().filter(s => RARE_KINDS.has(s.kind)).reduce((n, s) => n + s.weight, 0);
     const list = [...WHEEL()].sort((x, y) => RARITY_ORDER.indexOf(segRarity(x).key) - RARITY_ORDER.indexOf(segRarity(y).key) || x.weight - y.weight);
     return `<section class="gc-contents" aria-labelledby="gc-contents-title">
       <h3 id="gc-contents-title" class="gc-h">${esc(t.odds)}</h3>
@@ -534,11 +622,19 @@ export function openWheel({ onChange, onClose, item = null } = {}) {
     </section>`;
   };
 
-  /** Les onglets des coffres (rien s'il n'y a que le classique) */
+  /** Les caisses à thème : une carte chacune, avec son objet le plus rare en image */
   const chestTabs = () => {
     const list = chestList();
-    if (list.length < 2) return "";
-    return `<div class="hx-chips gw-chests" role="radiogroup" aria-label="${esc(T().chestsLabel)}">${list.map(c => `<button type="button" role="radio" class="hx-chip" aria-checked="${c.id === CHEST}" data-gw-chest="${esc(c.id)}">${esc(c.id ? c[lang()] || c.fr : T().chestMain)}</button>`).join("")}</div>`;
+    if (!list.length) return "";
+    const t = T();
+    return `<div class="gw-cases" role="radiogroup" aria-label="${esc(t.chestsLabel)}">${list.map(c => {
+      const items = chestWheel(c.id).filter(seg => themed(seg) && casesOf(seg.item).includes(c.id));
+      const cover = [...items].sort((x, y) => RARITY_ORDER.indexOf(segRarity(x).key) - RARITY_ORDER.indexOf(segRarity(y).key))[0];
+      const name = c[lang()] || c.fr;
+      return `<button type="button" role="radio" class="gw-case" aria-checked="${c.id === CHEST}" data-gw-chest="${esc(c.id)}" style="--case:${c.color || "#d9e4c8"}">
+        <span class="gw-case-art" aria-hidden="true">${cover ? cardArt(cover) : ""}</span>
+        <b class="gw-case-name">${esc(name)}</b><small class="gw-case-count">${esc(fill(t.caseCount, { n: items.length }))}</small></button>`;
+    }).join("")}</div>`;
   };
 
   sheet.innerHTML = `
@@ -588,11 +684,20 @@ export function openWheel({ onChange, onClose, item = null } = {}) {
     $(".gw-spins").textContent = (st.spinning ? t.spinning : spins === 1 ? t.spinsOne : spins ? fill(t.spins, { n: spins }) : t.spinsNone) + (st.spinning || !seasonUntil() ? "" : ` · ${seasonUntil()}`);
     $(".gw-spins").classList.toggle("is-lit", spins > 0 && !st.spinning);
     const r = st.result;
-    const see = r ? (r.gift.kind === "costume" && !r.gift.dup ? "costume" : r.gift.kind === "eyes" && !r.gift.dup ? "eyes" : r.gift.kind === "dye" && !r.gift.dup ? "dye" : r.gift.kind === "coupon" ? "coupon" : "ps") : null;
+    const g = r?.gift;
+    const see = g ? (g.kind === "costume" && !g.dup ? (cosmeticById(g.item)?.slot === "aura" ? "aura" : "costume") : g.kind === "bg" && !g.dup ? "bg"
+      : g.kind === "eyes" && !g.dup ? "eyes" : g.kind === "dye" && !g.dup ? "dye" : g.kind === "coupon" ? "coupon" : "ps") : null;
+    const opts = MULTI.map(n => {
+      const cost = Math.max(0, n - spins) * SPIN_PRICE;
+      const ok = balance >= cost;
+      const bonus = Math.round((MULTI_BONUS[n] || 0) * 100);
+      const label = [fill(n === 1 ? t.openOne : t.openMany, { n }), cost ? `${cost} ${t.purse}` : t.free, bonus ? fill(t.bonus, { n: bonus }) : ""].filter(Boolean).join(", ");
+      return `<button type="button" class="gw-open${n === 1 ? " is-one" : ""}" data-gw-open="${n}" aria-label="${esc(label)}"${ok ? "" : " disabled"}>
+        <b>×${n}</b><span class="gw-open-price">${cost ? `${PS}${cost}` : esc(t.free)}</span>${bonus ? `<small>${esc(fill(t.bonusShort, { n: bonus }))}</small>` : ""}</button>`;
+    }).join("");
     $(".gw-actions").innerHTML = st.spinning ? "" : `
-      ${spins > 0 ? `<button type="button" class="btn btn-primary btn-block" data-gw-spin>${esc(r ? t.again : t.spin)} · ${spins}</button>`
-        : balance >= SPIN_PRICE ? `<button type="button" class="btn btn-primary btn-block gw-buy" data-gw-buy>${esc(t.buySpin)}<span><svg class="hx-ps" viewBox="0 0 24 24" aria-hidden="true"><use href="#ps-icon"/></svg>${SPIN_PRICE}</span></button>`
-        : `<p class="gw-short">${esc(fill(t.buyShort, { n: SPIN_PRICE - balance }))}</p>`}
+      <div class="gw-multi" role="group" aria-label="${esc(t.openLabel)}">${opts}</div>
+      ${!spins && balance < SPIN_PRICE ? `<p class="gw-short">${esc(fill(t.buyShort, { n: SPIN_PRICE - balance }))}</p>` : ""}
       ${see ? `<button type="button" class="btn btn-surface btn-block" data-gw-see="${see}">${esc(t.see[see])}</button>` : ""}`;
   };
 
@@ -608,7 +713,13 @@ export function openWheel({ onChange, onClose, item = null } = {}) {
       rarity = rarityByKey(item.rarity);
       name = item[L];
       art = `<div class="gw-prize-fig">${figureSvg({ ...currentLook(), [item.slot]: item.id }, { view: "full", size: 112, frame: true, gear: wornGear(), label: name })}</div>`;
-      detail = gift.forged ? t.forgeDetail : gift.dup ? (gift.refund ? fill(t.detail.costumeDup, { n: gift.refund }) : t.detail.costumeDupFree) : t.detail.costume;
+      detail = gift.forged ? t.forgeDetail : gift.dup ? (gift.refund ? fill(t.detail.costumeDup, { n: gift.refund }) : t.detail.costumeDupFree) : item.slot === "aura" ? t.detail.aura : t.detail.costume;
+    } else if (gift.kind === "bg") {
+      const bg = bgById(gift.item);
+      rarity = segRarity({ kind: "bg", item: gift.item });
+      name = bg[L];
+      art = `<div class="gw-prize-fig">${figureSvg({ ...currentLook(), bg: bg.id }, { view: "full", size: 112, frame: true, scene: bg.id, gear: wornGear(), label: name })}</div>`;
+      detail = gift.dup ? (gift.refund ? fill(t.detail.costumeDup, { n: gift.refund }) : t.detail.costumeDupFree) : t.detail.bg;
     } else if (gift.kind === "eyes") {
       const eye = prizeEye(gift.eyes);
       rarity = rarityByKey(eye?.rarity);
@@ -652,6 +763,18 @@ export function openWheel({ onChange, onClose, item = null } = {}) {
       </article>`;
   };
 
+  /** Ouverture multiple : tous les lots, le plus rare en premier (il est aussi montré en grand) */
+  const multiHtml = list => {
+    const t = T();
+    const ps = list.reduce((n, r) => n + (r.gift.kind === "ps" ? r.gift.ps : 0) + (r.gift.dup ? r.gift.refund || 0 : 0), 0);
+    const fresh = list.filter(r => RARE_KINDS.has(r.gift.kind) && !r.gift.dup).length;
+    return `<section class="gw-haul" aria-labelledby="gw-haul-title">
+      <h3 id="gw-haul-title" class="gc-h">${esc(fill(t.haulTitle, { n: list.length }))}</h3>
+      <p class="gw-haul-sum">${esc([fresh ? fill(fresh === 1 ? t.haulNewOne : t.haulNew, { n: fresh }) : "", ps ? fill(t.haulPs, { n: ps }) : ""].filter(Boolean).join(" · ") || t.haulNone)}</p>
+      <div class="gc-grid gw-haul-grid">${list.map((r, i) => `<div class="gw-haul-cell${r.gift.dup ? " is-dup" : ""}" style="--i:${i}">${card(r.seg)}${r.gift.dup ? `<span class="gw-dup">${esc(r.gift.refund ? fill(t.dupBack, { n: r.gift.refund }) : t.dupFreeName)}</span>` : ""}</div>`).join("")}</div>
+    </section>`;
+  };
+
   /** La Forge : choisir 3 skins de même rareté, confirmer, puis la bande révèle le skin forgé */
   const renderForge = () => {
     const box = $(".gc-forge-body");
@@ -687,7 +810,7 @@ export function openWheel({ onChange, onClose, item = null } = {}) {
     reel.classList.remove("is-rolling");
     reel.classList.add("is-done");
     $("[data-gc-win]")?.classList.add("is-win");
-    $(".gw-result").innerHTML = st.result ? prizeHtml(st.result) : "";
+    $(".gw-result").innerHTML = st.result ? prizeHtml(st.result) + (st.multi ? multiHtml(st.multi) : "") : "";
     renderBar();
     renderForge();
     $(".gw-prize-name")?.focus({ preventScroll: true });
@@ -700,9 +823,23 @@ export function openWheel({ onChange, onClose, item = null } = {}) {
     const res = spinOnce({ paid });
     if (!res) { renderBar(); return; }
     st.result = res;
+    st.multi = null;
     st.spinning = true;
     changed();
     roll(res.seg);
+  };
+  /** Plusieurs coffres : la bande s'arrête sur le plus beau lot, puis tous les lots s'affichent */
+  const spinMany = (n, paid) => {
+    if (st.spinning) return;
+    const list = openMany(n, paid);
+    if (!list) { renderBar(); return; }
+    const score = r => RARITY_ORDER.indexOf(segRarity(r.seg).key) + (r.gift.dup ? 10 : 0);
+    const sorted = [...list].sort((x, y) => score(x) - score(y));
+    st.result = sorted[0];
+    st.multi = sorted;
+    st.spinning = true;
+    changed();
+    roll(sorted[0].seg);
   };
 
   /** La bande défile et s'arrête sur le gain (déjà tiré) : carte WIN_AT ; pick remplit le reste */
@@ -766,7 +903,7 @@ export function openWheel({ onChange, onClose, item = null } = {}) {
   });
 
   sheet.addEventListener("click", event => {
-    if (!wheelOpen() && event.target.closest("[data-gw-spin], [data-gw-buy], [data-gw-chest], [data-gc-from], [data-gc-pick], [data-gc-forge], [data-gc-forge-go]")) return;
+    if (!wheelOpen() && event.target.closest("[data-gw-open], [data-gw-chest], [data-gc-from], [data-gc-pick], [data-gc-forge], [data-gc-forge-go]")) return;
     // changer de coffre : la bande et le contenu suivent
     const chestBtn = event.target.closest("[data-gw-chest]");
     if (chestBtn) {
@@ -801,6 +938,7 @@ export function openWheel({ onChange, onClose, item = null } = {}) {
       st.forge = { from: st.forge.from, picked: [], confirm: false };
       if (!res) { renderForge(); return; }
       st.result = res;
+      st.multi = null;
       st.spinning = true;
       changed();
       renderForge();
@@ -808,18 +946,22 @@ export function openWheel({ onChange, onClose, item = null } = {}) {
       roll(res.seg, () => res.reel[randomInt(res.reel.length)]);
       return;
     }
-    if (event.target.closest("[data-gw-spin]")) { spin(); return; }
-    // acheter un tour puis le jouer tout de suite
-    if (event.target.closest("[data-gw-buy]")) {
-      if (st.spinning || wheelState().spins > 0 || Shop.wallet().balance < SPIN_PRICE) return;
-      if (!DB.addPurchase({ id: `spin:${Date.now().toString(36)}${randomInt(1e6).toString(36)}`, price: SPIN_PRICE, at: Date.now(), spins: 1 })) return;
-      changed();
-      spin(true);
+    // ouvrir 1, 3, 5 ou 10 coffres : les coffres offerts d'abord, le reste s'achète avec les points spé
+    const openBtn = event.target.closest("[data-gw-open]");
+    if (openBtn) {
+      const n = Number(openBtn.dataset.gwOpen);
+      if (st.spinning || !MULTI.includes(n)) return;
+      const need = Math.max(0, n - wheelState().spins);
+      if (Shop.wallet().balance < need * SPIN_PRICE) return;
+      if (need && !DB.addPurchase({ id: `spin:${Date.now().toString(36)}${randomInt(1e6).toString(36)}`, price: need * SPIN_PRICE, at: Date.now(), spins: need })) return;
+      if (need) changed();
+      if (n === 1) spin(need > 0);
+      else { reel.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" }); spinMany(n, need); }
       return;
     }
     const see = event.target.closest("[data-gw-see]");
     if (see) {
-      const tab = { costume: "look", eyes: "look", dye: "look", coupon: "shop", ps: "hero" }[see.dataset.gwSee] || "hero";
+      const tab = { costume: "look", aura: "look", bg: "look", eyes: "look", dye: "look", coupon: "shop", ps: "hero" }[see.dataset.gwSee] || "hero";
       openHero({ tab, onChange });
     }
   });

@@ -8,21 +8,21 @@
    Un objet choisi s'essaie sur le personnage avant de l'acheter.
    Règles du jeu : js/rpg.js ; légendes : js/lore.js.
    ═══════════════════════════════════════════════════════════ */
-import { character, CLASSES, GEAR, SLOTS, isShield, STATS, STAT_INFO, ATTR_INFO, GATES, upcoming, allocate, resetClass, equip, gearTag, className, gearName, CLASS_CHANGE_PRICE } from "./rpg.js?v=20261226d";
-import { emblemSvg, statIcon, gearIcon, BRANCH_COLORS, rarityOf, rarityOfPrice, rarityByKey } from "./rpg-art.js?v=20261226d";
-import { openWheel, wheelState, discounted, wheelOpen, seasonUntil, inSeason } from "./gift-wheel.js?v=20261226d";
-import { figureSvg, sceneFxSvg, FACE_OPTIONS, thumbUrl, auraThumbUrl, accThumbUrl } from "./avatar3.js?v=20261226d";
-import { COSMETIC_BACKGROUNDS, COSMETICS, cosmeticById, lookTag, GEAR_ART, decorUrl, PRIZE_EYES } from "./cosmetics.js?v=20261226d";
-import { SKINS, HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261226d";
-import { currentLook, saveLook, ownsLook, ownsEyes, wornGear, syncProfileAvatar, nextLookTag } from "./avatar3-ui.js?v=20261226d";
-import { rpgState, saveRpg, openClassChoice } from "./rpg-ui.js?v=20261226d";
-import { GEAR_LORE, LOOK_LORE, DYE_LORE, BRANCH_LORE, MERCHANT, loreText, pickLine } from "./lore.js?v=20261226d";
-import { i18n } from "./i18n.js?v=20261226d";
-import { showToast } from "./utils.js?v=20261226d";
-import { DB } from "./db.js?v=20261226d";
-import { Shop } from "./shop.js?v=20261226d";
-import { Social } from "./social.js?v=20261226d";
-import { openSheet, esc, cap, confirmSheet, reducedMotion, MASCOT } from "./potes-ui.js?v=20261226d";
+import { character, CLASSES, GEAR, SLOTS, isShield, STATS, STAT_INFO, ATTR_INFO, GATES, upcoming, allocate, resetClass, equip, gearTag, className, gearName, CLASS_CHANGE_PRICE } from "./rpg.js?v=20261226e";
+import { emblemSvg, statIcon, gearIcon, BRANCH_COLORS, rarityOf, rarityOfPrice, rarityByKey } from "./rpg-art.js?v=20261226e";
+import { openWheel, wheelState, discounted, wheelOpen, seasonUntil, inSeason, caseNameOf } from "./gift-wheel.js?v=20261226e";
+import { figureSvg, sceneFxSvg, FACE_OPTIONS, thumbUrl, auraThumbUrl, accThumbUrl } from "./avatar3.js?v=20261226e";
+import { COSMETIC_BACKGROUNDS, COSMETICS, cosmeticById, lookTag, GEAR_ART, decorUrl, PRIZE_EYES } from "./cosmetics.js?v=20261226e";
+import { SKINS, HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261226e";
+import { currentLook, saveLook, ownsLook, ownsEyes, wornGear, syncProfileAvatar, nextLookTag } from "./avatar3-ui.js?v=20261226e";
+import { rpgState, saveRpg, openClassChoice } from "./rpg-ui.js?v=20261226e";
+import { GEAR_LORE, LOOK_LORE, DYE_LORE, BRANCH_LORE, MERCHANT, loreText, pickLine } from "./lore.js?v=20261226e";
+import { i18n } from "./i18n.js?v=20261226e";
+import { showToast } from "./utils.js?v=20261226e";
+import { DB } from "./db.js?v=20261226e";
+import { Shop } from "./shop.js?v=20261226e";
+import { Social } from "./social.js?v=20261226e";
+import { openSheet, esc, cap, confirmSheet, reducedMotion, MASCOT } from "./potes-ui.js?v=20261226e";
 
 const PS = `<svg class="hx-ps" viewBox="0 0 24 24" aria-hidden="true"><use href="#ps-icon"/></svg>`;
 const ICON = {
@@ -79,7 +79,7 @@ const TEXT = {
     buy: "Acheter", missing: "Il te manque {n} points spé", tooLow: "Niveau {n} requis", wrongClass: "Réservé : {cls}",
     obtained: "Obtenu !", bought: "{name} est dans ton sac.", equipped: "Équipé : {name}",
     preview: "Aperçu", tryOn: "Essayage",
-    shopPick: "Touche un objet pour l'essayer sur toi.", details: "Voir la fiche", wheelWin: "À gagner dans le coffre",
+    shopPick: "Touche un objet pour l'essayer sur toi.", details: "Voir la fiche", wheelWin: "À gagner dans le coffre", wheelWinIn: "À gagner : {name}",
     attrs: "Attributs", buildLabel: "Ton build : {list}",
     noPoints: "Chaque niveau te donne 5 points à placer.", blocked: "Choisis d'abord ta voie pour placer tes points.",
     over: "{n} points en trop (des séances ont été supprimées) : redistribue-les.",
@@ -99,7 +99,7 @@ const TEXT = {
     mineOnly: "Seulement pour ma voie", mineHidden: "{n} objets d'autres classes cachés", fromLevel: "Dès le niveau {n}",
     nothingHere: "Rien ici pour ta voie : désactive « Seulement pour ma voie » pour tout voir.",
     owned: "Possédé", worn: "Équipé",
-    wheelTag: "Coffre", wheelOnly: "Ne s'achète pas : à gagner dans le Coffre des cadeaux.", openWheel: "Ouvrir le coffre",
+    wheelTag: "Caisse", wheelOnly: "Ne s'achète pas : à gagner dans une caisse du Coffre des cadeaux.", openWheel: "Ouvrir le coffre",
     wheelTitle: "Coffre des cadeaux", wheelSpins: "{n} coffres à ouvrir", wheelSpinsOne: "1 coffre à ouvrir", wheelNoSpin: "Un code cadeau ? Tente ta chance",
     wheelGone: "Partie : nouvelle collection bientôt", wheelOver: "Saison terminée : il ne se gagne plus pour l'instant.",
     coupons: "Tes bons", couponsList: "Tes bons de réduction : {list}", couponNone: "Sans bon",
@@ -130,7 +130,7 @@ const TEXT = {
     buy: "Buy", missing: "You need {n} more spec points", tooLow: "Level {n} required", wrongClass: "Reserved: {cls}",
     obtained: "Got it!", bought: "{name} is in your bag.", equipped: "Equipped: {name}",
     preview: "Preview", tryOn: "Try-on",
-    shopPick: "Tap an item to try it on.", details: "See details", wheelWin: "Win it in the chest",
+    shopPick: "Tap an item to try it on.", details: "See details", wheelWin: "Win it in the chest", wheelWinIn: "Win it: {name}",
     attrs: "Stats", buildLabel: "Your build: {list}",
     noPoints: "Each level gives you 5 points to assign.", blocked: "Choose your path first to assign your points.",
     over: "{n} points too many (workouts were deleted): reassign them.",
@@ -150,7 +150,7 @@ const TEXT = {
     mineOnly: "Only for my path", mineHidden: "{n} items from other classes hidden", fromLevel: "From level {n}",
     nothingHere: "Nothing here for your path: turn off “Only for my path” to see everything.",
     owned: "Owned", worn: "Equipped",
-    wheelTag: "Chest", wheelOnly: "Not for sale: win it in the Gift chest.", openWheel: "Open the chest",
+    wheelTag: "Case", wheelOnly: "Not for sale: win it in a Gift chest case.", openWheel: "Open the chest",
     wheelTitle: "Gift chest", wheelSpins: "{n} chests to open", wheelSpinsOne: "1 chest to open", wheelNoSpin: "Got a gift code? Try your luck",
     wheelGone: "Gone: new collection soon", wheelOver: "Season over: it can't be won for now.",
     coupons: "Your vouchers", couponsList: "Your vouchers: {list}", couponNone: "No voucher",
@@ -253,7 +253,7 @@ function itemInfo(kind, id) {
   if (kind === "bg") {
     const bg = bgOf(id);
     return {
-      kind, id, slot: "bg", name: bg[L], type: t.type.bg, rarity: rarityOfPrice(bg.price), thumb: { bg: bgCss(bg, true) },
+      kind, id, slot: "bg", name: bg[L], type: t.type.bg, rarity: rarityOfPrice(bg.price), thumb: { bg: bgCss(bg, true) }, wheel: !!bg.wheel,
       lore: loreText(LOOK_LORE[id], L), price: bg.price, owned: ownsLook(id, bg.price), worn: look.bg === id,
       usable: true, afford: wallet.balance >= bg.price, reason: ""
     };
@@ -680,7 +680,7 @@ export function openHero({ tab = "hero", slot = null, onChange } = {}) {
       else if (!info.usable) action = `<p class="hx-state is-missing">${esc(info.reason)}</p>`;
       else action = `<button type="button" class="btn btn-primary btn-sm" data-hx-act="${info.kind === "dye" || info.kind === "bg" ? "use" : "equip"}">${esc(info.kind === "dye" || info.kind === "bg" ? t.apply : t.equip)}</button>`;
     } else if (info.wheel) {
-      action = inSeason(info.id) ? `<button type="button" class="btn btn-surface btn-sm" data-hx-wheel="${esc(info.id)}">${esc(t.wheelWin)}</button>` : `<p class="hx-state">${esc(t.wheelOver)}</p>`;
+      action = inSeason(info.id) ? `<button type="button" class="btn btn-surface btn-sm" data-hx-wheel="${esc(info.id)}">${esc(caseNameOf(info.id) ? fill(t.wheelWinIn, { name: caseNameOf(info.id) }) : t.wheelWin)}</button>` : `<p class="hx-state">${esc(t.wheelOver)}</p>`;
     } else if (!info.usable) {
       action = `<p class="hx-state is-missing">${svg(ICON.lock)}${esc(info.reason)}</p>`;
     } else if (wallet.balance < info.price) {

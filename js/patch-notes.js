@@ -2,10 +2,29 @@
    Nouveautés : à l'ouverture de l'appli, une fenêtre annonce la mise à jour
    (une seule fois par mise à jour et par téléphone). La plus récente en tête.
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261226d";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261226d";
+import { i18n } from "./i18n.js?v=20261226e";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261226e";
 
 export const PATCHES = [
+  {
+    id: "2026-12-26e",
+    fr: {
+      title: "Caisses à thème et ouverture multiple",
+      items: [
+        "Le Coffre des cadeaux a maintenant trois caisses à thème : Animé, Jeux vidéo et Super-héros. Chacune a ses skins, ses auras et ses décors.",
+        "Ouvre 3, 5 ou 10 coffres d'un coup : plus tu en ouvres, plus tu as de chances d'avoir un objet (+10 %, +15 %, +25 %).",
+        "Les auras et les décors ne s'achètent plus avec des points : ils se gagnent dans les caisses (les couleurs de base restent offertes). Ceux que tu as déjà achetés restent à toi."
+      ]
+    },
+    en: {
+      title: "Themed cases and multi-open",
+      items: [
+        "The Gift chest now has three themed cases: Anime, Video games and Superheroes. Each one has its own skins, auras and backgrounds.",
+        "Open 3, 5 or 10 chests at once: the more you open, the better your chance of an item (+10%, +15%, +25%).",
+        "Auras and backgrounds can no longer be bought with points: you win them in the cases (basic colours stay free). The ones you already bought stay yours."
+      ]
+    }
+  },
   {
     id: "2026-12-26d",
     fr: {
