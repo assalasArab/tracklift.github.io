@@ -2,10 +2,35 @@
    Nouveautés : à l'ouverture de l'appli, une fenêtre annonce la mise à jour
    (une seule fois par mise à jour et par téléphone). La plus récente en tête.
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261226c";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261226c";
+import { i18n } from "./i18n.js?v=20261226d";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261226d";
 
 export const PATCHES = [
+  {
+    id: "2026-12-26d",
+    fr: {
+      title: "Boutique en cartes, appli plus rapide",
+      items: [
+        "L'appli s'ouvre beaucoup plus vite : son code reste sur ton téléphone, et les graphiques ou l'export Excel se chargent seulement quand tu t'en sers.",
+        "La boutique montre des cartes avec l'image de chaque objet. Touche une carte : ton héros l'essaie dans le panneau du bas, avec le bouton pour l'acheter.",
+        "La barre du bas reste visible dans Mon héros : tu passes d'une page à l'autre sans fermer la fenêtre.",
+        "La boutique est rangée par sorte d'objet : épées et haches, dagues, arcs, bâtons, boucliers… et les tenues, skins, fonds et teintures aussi.",
+        "Dans une sorte d'objet, les armes et tenues sont classées par niveau.",
+        "« Seulement pour ma voie » cache les objets des autres classes. Décoche-le pour tout voir."
+      ]
+    },
+    en: {
+      title: "Shop cards, faster app",
+      items: [
+        "The app opens much faster: its code stays on your phone, and charts or the Excel export load only when you use them.",
+        "The shop shows a card with a picture of each item. Tap a card: your hero tries it on in the bottom panel, with the button to buy it.",
+        "The bottom bar stays visible in My hero: switch pages without closing the window.",
+        "The shop is sorted by kind of item: swords and axes, daggers, bows, staves, shields… and outfits, skins, backgrounds and dyes too.",
+        "Within a kind, weapons and outfits are grouped by level.",
+        "“Only for my path” hides items from other classes. Untick it to see everything."
+      ]
+    }
+  },
   {
     id: "2026-12-26c",
     fr: {

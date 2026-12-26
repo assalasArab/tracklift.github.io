@@ -8,21 +8,21 @@
    Un objet choisi s'essaie sur le personnage avant de l'acheter.
    Règles du jeu : js/rpg.js ; légendes : js/lore.js.
    ═══════════════════════════════════════════════════════════ */
-import { character, CLASSES, GEAR, SLOTS, isShield, STATS, STAT_INFO, ATTR_INFO, GATES, upcoming, allocate, resetClass, equip, gearTag, className, gearName, CLASS_CHANGE_PRICE } from "./rpg.js?v=20261226c";
-import { emblemSvg, statIcon, gearIcon, BRANCH_COLORS, rarityOf, rarityOfPrice, rarityByKey } from "./rpg-art.js?v=20261226c";
-import { openWheel, wheelState, discounted, wheelOpen, seasonUntil, inSeason } from "./gift-wheel.js?v=20261226c";
-import { figureSvg, sceneFxSvg, FACE_OPTIONS, thumbUrl, auraThumbUrl, accThumbUrl } from "./avatar3.js?v=20261226c";
-import { COSMETIC_BACKGROUNDS, COSMETICS, cosmeticById, lookTag, GEAR_ART, decorUrl, PRIZE_EYES } from "./cosmetics.js?v=20261226c";
-import { SKINS, HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261226c";
-import { currentLook, saveLook, ownsLook, ownsEyes, wornGear, syncProfileAvatar, nextLookTag } from "./avatar3-ui.js?v=20261226c";
-import { rpgState, saveRpg, openClassChoice } from "./rpg-ui.js?v=20261226c";
-import { GEAR_LORE, LOOK_LORE, DYE_LORE, BRANCH_LORE, MERCHANT, loreText, pickLine } from "./lore.js?v=20261226c";
-import { i18n } from "./i18n.js?v=20261226c";
-import { showToast } from "./utils.js?v=20261226c";
-import { DB } from "./db.js?v=20261226c";
-import { Shop } from "./shop.js?v=20261226c";
-import { Social } from "./social.js?v=20261226c";
-import { openSheet, esc, cap, confirmSheet, reducedMotion, MASCOT } from "./potes-ui.js?v=20261226c";
+import { character, CLASSES, GEAR, SLOTS, isShield, STATS, STAT_INFO, ATTR_INFO, GATES, upcoming, allocate, resetClass, equip, gearTag, className, gearName, CLASS_CHANGE_PRICE } from "./rpg.js?v=20261226d";
+import { emblemSvg, statIcon, gearIcon, BRANCH_COLORS, rarityOf, rarityOfPrice, rarityByKey } from "./rpg-art.js?v=20261226d";
+import { openWheel, wheelState, discounted, wheelOpen, seasonUntil, inSeason } from "./gift-wheel.js?v=20261226d";
+import { figureSvg, sceneFxSvg, FACE_OPTIONS, thumbUrl, auraThumbUrl, accThumbUrl } from "./avatar3.js?v=20261226d";
+import { COSMETIC_BACKGROUNDS, COSMETICS, cosmeticById, lookTag, GEAR_ART, decorUrl, PRIZE_EYES } from "./cosmetics.js?v=20261226d";
+import { SKINS, HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261226d";
+import { currentLook, saveLook, ownsLook, ownsEyes, wornGear, syncProfileAvatar, nextLookTag } from "./avatar3-ui.js?v=20261226d";
+import { rpgState, saveRpg, openClassChoice } from "./rpg-ui.js?v=20261226d";
+import { GEAR_LORE, LOOK_LORE, DYE_LORE, BRANCH_LORE, MERCHANT, loreText, pickLine } from "./lore.js?v=20261226d";
+import { i18n } from "./i18n.js?v=20261226d";
+import { showToast } from "./utils.js?v=20261226d";
+import { DB } from "./db.js?v=20261226d";
+import { Shop } from "./shop.js?v=20261226d";
+import { Social } from "./social.js?v=20261226d";
+import { openSheet, esc, cap, confirmSheet, reducedMotion, MASCOT } from "./potes-ui.js?v=20261226d";
 
 const PS = `<svg class="hx-ps" viewBox="0 0 24 24" aria-hidden="true"><use href="#ps-icon"/></svg>`;
 const ICON = {
@@ -94,6 +94,10 @@ const TEXT = {
     none: "Aucune", noneM: "Aucun", companionSoon: "Les premiers compagnons arrivent bientôt au Comptoir.",
     shopName: "Comptoir de la Fonte", merchant: "Le marchand",
     cats: { weapon: "Armes", outfit: "Tenues", accessory: "Accessoires", skins: "Skins", auras: "Auras", bg: "Fonds", dyes: "Teintures" },
+    subs: { all: "Tout", blades: "Épées et haches", daggers: "Dagues", bows: "Arcs", staves: "Bâtons", books: "Livres", scepters: "Sceptres", scythes: "Faux", shields: "Boucliers", tech: "Mécanique", gym: "Salle de sport",
+      armor: "Armures", robe: "Robes", cloak: "Capes", sport: "Tenues de sport", costume: "Tenues", weaponSkin: "Armes", hat: "Chapeaux", companion: "Compagnons", painted: "Décors", plain: "Couleurs", hair: "Cheveux", eyes: "Yeux", other: "Autres" },
+    mineOnly: "Seulement pour ma voie", mineHidden: "{n} objets d'autres classes cachés", fromLevel: "Dès le niveau {n}",
+    nothingHere: "Rien ici pour ta voie : désactive « Seulement pour ma voie » pour tout voir.",
     owned: "Possédé", worn: "Équipé",
     wheelTag: "Coffre", wheelOnly: "Ne s'achète pas : à gagner dans le Coffre des cadeaux.", openWheel: "Ouvrir le coffre",
     wheelTitle: "Coffre des cadeaux", wheelSpins: "{n} coffres à ouvrir", wheelSpinsOne: "1 coffre à ouvrir", wheelNoSpin: "Un code cadeau ? Tente ta chance",
@@ -141,6 +145,10 @@ const TEXT = {
     none: "None", noneM: "None", companionSoon: "The first companions arrive at the Counter soon.",
     shopName: "The Iron Counter", merchant: "The merchant",
     cats: { weapon: "Weapons", outfit: "Outfits", accessory: "Accessories", skins: "Skins", auras: "Auras", bg: "Backgrounds", dyes: "Dyes" },
+    subs: { all: "All", blades: "Swords and axes", daggers: "Daggers", bows: "Bows", staves: "Staves", books: "Books", scepters: "Sceptres", scythes: "Scythes", shields: "Shields", tech: "Mechanical", gym: "Gym gear",
+      armor: "Armour", robe: "Robes", cloak: "Cloaks", sport: "Gym wear", costume: "Outfits", weaponSkin: "Weapons", hat: "Hats", companion: "Companions", painted: "Scenes", plain: "Colours", hair: "Hair", eyes: "Eyes", other: "Others" },
+    mineOnly: "Only for my path", mineHidden: "{n} items from other classes hidden", fromLevel: "From level {n}",
+    nothingHere: "Nothing here for your path: turn off “Only for my path” to see everything.",
     owned: "Owned", worn: "Equipped",
     wheelTag: "Chest", wheelOnly: "Not for sale: win it in the Gift chest.", openWheel: "Open the chest",
     wheelTitle: "Gift chest", wheelSpins: "{n} chests to open", wheelSpinsOne: "1 chest to open", wheelNoSpin: "Got a gift code? Try your luck",
@@ -186,6 +194,20 @@ function reachable(item, cls) {
 /** Équipement d'un emplacement, du plus petit niveau au plus grand */
 const gearFor = (slot, cls) => Object.entries(GEAR).filter(([, g]) => (slot === "offhand" ? isShield(g) : g.slot === slot) && reachable(g, cls))
   .sort((a, b) => a[1].req.level - b[1].req.level || a[1].price - b[1].price).map(([id]) => id);
+
+/* ─── Les rayons de la boutique : chaque catégorie rangée par sorte d'objet ─── */
+const SHOP_SUBS = {
+  weapon: { blades: ["sword", "axe"], daggers: ["dagger"], bows: ["bow"], staves: ["staff"], books: ["book"], scepters: ["scepter"], scythes: ["scythe"], shields: ["shield"], tech: ["wrench"], gym: ["kettlebell", "barbell"] },
+  outfit: { armor: ["armor"], robe: ["robe"], cloak: ["cloak"], sport: ["shirt"] },
+  skins: { costume: ["costume"], weaponSkin: ["weaponSkin"], hat: ["hat"], companion: ["companion"] },
+  bg: { painted: ["img"], plain: ["plain"] },
+  dyes: { hair: ["hair"], eyes: ["eyes"] }
+};
+const BANDS = [85, 65, 30, 10, 1]; // niveaux des rangs de classe
+const bandOf = level => BANDS.find(b => level >= b) || 1;
+const kindOf = info => (info.kind === "gear" ? GEAR[info.id].art : info.kind === "look" ? cosmeticById(info.id)?.slot
+  : info.kind === "bg" ? (bgOf(info.id).img ? "img" : "plain") : info.id.split(":")[0]);
+const subOf = (cat, info) => Object.entries(SHOP_SUBS[cat] || {}).find(([, kinds]) => kinds.includes(kindOf(info)))?.[0] || "other";
 
 /* ─── Tout objet du jeu, ramené à une même fiche ───────── */
 /** Case ouverte dans la fenêtre du héros : « porté » se lit pour cette case (un bouclier peut être dans l'une ou l'autre main) */
@@ -299,20 +321,6 @@ function cellHtml(info, { selected = false, tag = false } = {}) {
       ${tagHtml}
     </button>`;
 }
-/** Une ligne de la boutique : nom et prix (ou « Possédé », « Roue », cadenas) */
-function rowHtml(info, sel) {
-  const t = T();
-  const selected = sel?.kind === info.kind && sel?.id === info.id;
-  const locked = !info.owned && !info.usable;
-  const state = info.worn ? t.worn : info.owned ? t.owned : locked ? info.reason : info.wheel ? t.wheelOnly : `${num(info.price)} ${t.purse}`;
-  const tag = info.owned ? `<span class="hx-row-tag is-owned" aria-hidden="true">${esc(info.worn ? t.worn : t.owned)}</span>`
-    : info.wheel ? `<span class="hx-row-tag is-wheel" aria-hidden="true">${esc(t.wheelTag)}</span>`
-    : locked ? `<span class="hx-row-tag is-locked" aria-hidden="true">${svg(ICON.lock)}${esc(info.reason)}</span>`
-    : info.price ? `<span class="hx-row-tag${info.afford ? "" : " is-short"}" aria-hidden="true">${PS}${num(info.price)}</span>` : "";
-  return `<li><button type="button" class="hx-row r-${info.rarity.key}${selected ? " is-selected" : ""}${locked ? " is-locked" : ""}"
-      data-hx-pick="${info.kind}|${esc(info.id)}" aria-pressed="${selected}" aria-label="${esc(`${info.name}, ${rarityName(info.rarity)}, ${state}`)}">
-      <span class="hx-row-text"><span class="hx-row-name">${esc(info.name)}</span>${tag}</span></button></li>`;
-}
 const itemHtml = (info, sel) => `<li class="hx-item">${cellHtml(info, { tag: true, selected: sel?.kind === info.kind && sel?.id === info.id })}<span class="hx-item-name r-${info.rarity.key}">${esc(info.name)}</span></li>`;
 
 /** Toile du build : la forme des 5 caractéristiques (les points en attente en pointillés) */
@@ -347,7 +355,7 @@ export function openHero({ tab = "hero", slot = null, onChange } = {}) {
   sheet.classList.add("hx");
   const st = {
     tab: TABS.includes(tab) ? tab : "hero",
-    drawer: null, sel: null, back: null, shopCat: "weapon", styleCat: "hair", draft: zero(),
+    drawer: null, sel: null, back: null, shopCat: "weapon", shopSub: "all", shopAll: false, styleCat: "hair", draft: zero(),
     greet: pickLine(MERCHANT.greet, lang()), levelUp: null, first: true,
     fx: { stamp: false, power: 0, purse: false, panel: false, drawer: false, ribbon: true }
   };
@@ -617,17 +625,38 @@ export function openHero({ tab = "hero", slot = null, onChange } = {}) {
   };
   const shopTab = () => {
     const t = T();
+    const { ch } = rpgState();
     const cats = ["weapon", "outfit", "accessory", "skins", "auras", "bg", "dyes"];
+    const cat = st.shopCat;
+    const gear = SLOTS.includes(cat);
+    // équipement : seulement ce que ma voie pourra porter, sauf si on demande tout
+    let items = shopItems(cat);
+    const hidden = gear ? items.filter(i => !reachable(GEAR[i.id], ch.cls)).length : 0;
+    if (gear && !st.shopAll) items = items.filter(i => reachable(GEAR[i.id], ch.cls));
+    const subs = Object.keys(SHOP_SUBS[cat] || {}).filter(k => items.some(i => subOf(cat, i) === k));
+    if (st.shopSub !== "all" && !subs.includes(st.shopSub)) st.shopSub = "all";
+    const shown = st.shopSub === "all" ? items : items.filter(i => subOf(cat, i) === st.shopSub);
+    // « Tout » : rangé par sorte d'objet ; une sorte choisie (ou sans sortes) : rangé par niveau pour l'équipement
+    let groups;
+    if (st.shopSub === "all" && subs.length > 1) groups = [...subs, "other"].map(k => ({ title: t.subs[k], items: shown.filter(i => subOf(cat, i) === k) }));
+    else if (gear) groups = [...BANDS].reverse().map(b => ({ title: fill(t.fromLevel, { n: b }), items: shown.filter(i => bandOf(GEAR[i.id].req.level) === b) }));
+    else groups = [{ title: "", items: shown }];
+    groups = groups.filter(g => g.items.length);
     return `
       <section class="hx-merchant">
         <img class="hx-npc" src="${MASCOT}" alt="" width="62" height="162" decoding="async">
         <div class="hx-bubble"><p class="hx-npc-name">${esc(t.merchant)} · ${esc(t.shopName)}</p><p class="hx-say">${esc(st.greet)}</p></div>
       </section>
       ${wheelBanner()}
-      <div class="hx-chips hx-cats" role="radiogroup" aria-label="${esc(t.shopName)}">${cats.map(c => `<button type="button" role="radio" class="hx-chip" aria-checked="${st.shopCat === c}" data-hx-cat="${c}">${esc(t.cats[c])}</button>`).join("")}</div>
+      <div class="hx-chips hx-cats" role="radiogroup" aria-label="${esc(t.shopName)}">${cats.map(c => `<button type="button" role="radio" class="hx-chip" aria-checked="${cat === c}" data-hx-cat="${c}">${esc(t.cats[c])}</button>`).join("")}</div>
+      ${subs.length > 1 ? `<div class="hx-subs" role="radiogroup" aria-label="${esc(t.cats[cat])}">${["all", ...subs].map(k => `<button type="button" role="radio" class="hx-ray" aria-checked="${st.shopSub === k}" data-hx-sub="${k}">${esc(t.subs[k])}</button>`).join("")}</div>` : ""}
+      ${gear && (hidden || st.shopAll) ? `<div class="ps-row hx-mine">
+        <label class="ps-label" for="hx-mine"><span class="ps-name">${esc(t.mineOnly)}</span>${!st.shopAll && hidden ? `<span class="ps-hint">${esc(fill(t.mineHidden, { n: hidden }))}</span>` : ""}</label>
+        <input type="checkbox" role="switch" class="ps-switch" id="hx-mine" data-hx-mine${st.shopAll ? "" : " checked"}></div>` : ""}
+      ${st.sel ? "" : `<p class="hx-hint hx-shop-tip">${esc(t.shopPick)}</p>`}
       <div class="hx-shop">
-        <ul class="hx-shop-list">${shopItems(st.shopCat).map(info => rowHtml(info, st.sel)).join("")}</ul>
-        <aside class="hx-shop-view" aria-live="polite">${shopViewHtml()}</aside>
+        <div class="hx-shop-col">${groups.map(g => `${g.title ? `<h3 class="hx-group">${esc(g.title)}</h3>` : ""}<ul class="hx-grid is-shop">${g.items.map(info => itemHtml(info, st.sel)).join("")}</ul>`).join("") || `<p class="hx-hint">${esc(t.nothingHere)}</p>`}</div>
+        ${st.sel ? `<aside class="hx-shop-view" aria-label="${esc(t.tryOn)}">${shopViewHtml()}</aside>` : ""}
       </div>`;
   };
   /** À droite de la liste : ton personnage qui porte l'objet touché */
@@ -660,6 +689,7 @@ export function openHero({ tab = "hero", slot = null, onChange } = {}) {
       action = `<button type="button" class="btn btn-primary btn-sm hx-buy" data-hx-act="buy">${esc(t.buy)}<span>${PS}${num(info.price)}</span></button>`;
     }
     return `${scene}
+      <button type="button" class="icon-btn hx-shop-close" data-hx-unsel aria-label="${esc(t.close)}">✕</button>
       <div class="hx-shop-info">
         <span class="hx-rchip r-${info.rarity.key}">${esc(rarityName(info.rarity))}</span>
         <p class="hx-shop-name r-${info.rarity.key}">${esc(info.name)}</p>
@@ -802,10 +832,36 @@ export function openHero({ tab = "hero", slot = null, onChange } = {}) {
       </section>`;
   };
 
+  /** Boutique : une carte touchée ne redessine que la carte, le panneau d'essai et la bulle du marchand */
+  const patchShopPick = wasOpen => {
+    const shop = sheet.querySelector(".hx-shop");
+    if (!shop || st.drawer || sheet.querySelector(".hx-drawer")) return false;
+    const key = `${st.sel.kind}|${st.sel.id}`;
+    shop.querySelectorAll(".hx-grid.is-shop .hx-cell").forEach(cell => {
+      const on = cell.dataset.hxPick === key;
+      cell.classList.toggle("is-selected", on);
+      cell.setAttribute("aria-pressed", String(on));
+    });
+    sheet.querySelector(".hx-shop-tip")?.remove();
+    const say = sheet.querySelector(".hx-say");
+    if (say) say.textContent = st.greet;
+    let aside = shop.querySelector(".hx-shop-view");
+    if (!aside) {
+      aside = document.createElement("aside");
+      aside.className = "hx-shop-view";
+      aside.setAttribute("aria-label", T().tryOn);
+      shop.appendChild(aside);
+    } else if (wasOpen) aside.style.animation = "none"; // déjà ouvert : pas de nouvelle montée
+    aside.innerHTML = shopViewHtml();
+    resetFx();
+    return true;
+  };
+
   /* ─── dessin ─── */
   const PANELS = { hero: heroTab, stats: statsTab, look: lookTab, shop: shopTab, path: pathTab };
   const draw = ({ focus = null, scroll = "keep" } = {}) => {
     viewSlot = st.drawer?.slot || null;
+    sheet.dataset.tab = st.tab; // la barre du bas allume « Boutique » sur cet onglet
     const top = sheet.scrollTop;
     const bagTop = sheet.querySelector(".hx-drawer-body")?.scrollTop || 0;
     sheet.innerHTML = `
@@ -921,6 +977,13 @@ export function openHero({ tab = "hero", slot = null, onChange } = {}) {
   };
 
   /* ─── écoute ─── */
+  // boutique : « Seulement pour ma voie »
+  sheet.addEventListener("change", event => {
+    const mine = event.target.closest("[data-hx-mine]");
+    if (!mine) return;
+    st.shopAll = !mine.checked;
+    draw({ focus: "#hx-mine" });
+  });
   sheet.addEventListener("click", async event => {
     const el = s => event.target.closest(s);
     const t = T();
@@ -947,14 +1010,20 @@ export function openHero({ tab = "hero", slot = null, onChange } = {}) {
       st.fx.drawer = !wasOpen;
       if (!st.drawer) st.back = `[data-hx-pick="${kind}|${id}"]`;
       if (st.tab === "shop") {
-        // boutique : l'objet s'essaie sur le personnage à droite, la fiche reste fermée
+        // boutique : l'objet s'essaie sur le personnage (panneau du bas), la fiche reste fermée
         merchantReacts(itemInfo(kind, id));
         st.detail = false;
         st.fx.drawer = false;
-        draw({ focus: `[data-hx-pick="${kind}|${id}"]` });
+        if (!patchShopPick(wasOpen)) draw({ focus: `[data-hx-pick="${kind}|${id}"]` });
         return;
       }
       draw({ focus: "card" });
+      return;
+    }
+    if (el("[data-hx-unsel]")) {
+      const back = st.sel ? `[data-hx-pick="${st.sel.kind}|${st.sel.id}"]` : null;
+      st.sel = null;
+      draw({ focus: back });
       return;
     }
     if (el("[data-hx-detail]")) { st.detail = true; st.fx.drawer = true; draw({ focus: "card" }); return; }
@@ -972,6 +1041,7 @@ export function openHero({ tab = "hero", slot = null, onChange } = {}) {
     const cat = el("[data-hx-cat]");
     if (cat) {
       st.shopCat = cat.dataset.hxCat;
+      st.shopSub = "all";
       st.sel = null;
       st.detail = false;
       const { wallet } = rpgState();
@@ -980,6 +1050,8 @@ export function openHero({ tab = "hero", slot = null, onChange } = {}) {
       draw({ focus: `[data-hx-cat="${st.shopCat}"]` });
       return;
     }
+    const sub = el("[data-hx-sub]");
+    if (sub) { st.shopSub = sub.dataset.hxSub; draw({ focus: `[data-hx-sub="${st.shopSub}"]` }); return; }
     const style = el("[data-hx-style]");
     if (style) { st.styleCat = style.dataset.hxStyle; draw({ focus: `[data-hx-style="${st.styleCat}"]` }); return; }
     const face = el("[data-hx-face]");

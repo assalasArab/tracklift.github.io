@@ -8,18 +8,16 @@
   <link rel="apple-touch-icon" href="./assets/brand/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Caveat:wght@500;700&family=Poppins:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Caveat:wght@500;700&family=Poppins:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" crossorigin="anonymous">
   <meta name="theme-color" content="#eef6ea">
   <script>try { var tlTheme = localStorage.getItem("tl-theme"); if (tlTheme) document.documentElement.dataset.theme = tlTheme; } catch (e) {}</script>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <!-- Firebase SDK (compat) -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-  <link rel="stylesheet" href="./styles.css?v=20261226c">
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js" integrity="sha384-sEVIly94UBRLKWdkYoPpSG7GD/e79YHMrxVyZaOk712Ga7+EAw6w1EFi+xBzBdd+" crossorigin="anonymous"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js" integrity="sha384-EkqK+ezBWJuvO3hfrSx2iVqr3YQbhmnzn8kPhOpBZ+0GMVU5oGSgptwIu8D84HjE" crossorigin="anonymous"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js" integrity="sha384-M481iNZJtbpypKgvlvZ+78Giq0BsewFLk5r2k+MOcGXlwKCc27DQRZ+WCV/zpmpC" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="./styles.css?v=20261226d">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -84,7 +82,7 @@
         </button>
         <span id="sync-badge" class="sync-badge">local</span>
         <button id="bell-btn" class="bell-btn hidden" type="button" aria-label="notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.6 16.6c.9-.9 1.4-2 1.4-3.6v-2.2a5 5 0 0 1 10 0V13c0 1.6.5 2.7 1.4 3.6.3.3.1.9-.4.9H6c-.5 0-.7-.6-.4-.9Z"/><path d="M10 20.2a2.3 2.3 0 0 0 4 0"/></svg><span class="bell-badge hidden"></span></button>
-        <button id="profile-btn" class="avatar-btn" title="profil" data-i18n-title="profile">t</button>
+        <button id="profile-btn" class="avatar-btn" title="profil" data-i18n-title="profile" aria-label="profil" data-i18n-aria="profile">t</button>
       </div>
     </header>
     
@@ -705,7 +703,7 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=20261226c"></script>
+  <script type="module" src="./js/app.js?v=20261226d"></script>
   <div id="modal-manage-exercises" class="modal hidden">
     <div class="modal-card">
       <div class="modal-head">

@@ -6,9 +6,9 @@
    Tout est rangé dans le profil : profile.gym { bars, plates, awake }
    et profile.exNotes { <exercice>: { text, at } }.
    ═══════════════════════════════════════════════════════════ */
-import { DB } from "./db.js?v=20261226c";
-import { i18n } from "./i18n.js?v=20261226c";
-import { openSheet, sheetHead, esc } from "./potes-ui.js?v=20261226c";
+import { DB } from "./db.js?v=20261226d";
+import { i18n } from "./i18n.js?v=20261226d";
+import { openSheet, sheetHead, esc } from "./potes-ui.js?v=20261226d";
 
 const TEXT = {
   fr: {

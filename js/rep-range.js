@@ -1,6 +1,6 @@
 /* Réglages > Fourchette de reps : recommandée (programme, sinon objectif) ou choisie (profile.repRange) */
-import { openSheet, sheetHead, esc } from "./potes-ui.js?v=20261226c";
-import { px, customRange, REP_PRESETS } from "./progression.js?v=20261226c";
+import { openSheet, sheetHead, esc } from "./potes-ui.js?v=20261226d";
+import { px, customRange, REP_PRESETS } from "./progression.js?v=20261226d";
 
 const PRESET_KEYS = ["force", "muscle", "endurance"];
 
