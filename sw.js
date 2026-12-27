@@ -5,7 +5,9 @@
      la copie ne sert que hors ligne → on a toujours la dernière version ;
    - les fichiers numérotés (?v=…) et les bibliothèques à version fixe :
      gardés tels quels, un nouveau numéro = un nouveau fichier ;
-   - les images : montrées tout de suite, mises à jour en fond.
+   - les dessins du personnage (?a=…) : numérotés eux aussi, gardés tels quels
+     (un dessin changé = un nouveau numéro) ; les anciens numéros sont effacés ;
+   - les autres images : montrées tout de suite, mises à jour en fond.
    Pour le retirer un jour : remplacer ce fichier par un qui se désinscrit
    (self.registration.unregister()) et vide les caches.
    ═══════════════════════════════════════════════════════════ */
@@ -31,6 +33,16 @@ self.addEventListener("activate", event => {
       const v = new URL(req.url).searchParams.get("v");
       if (v && v !== VERSION) await code.delete(req);
     }
+    // dessins du personnage : on ne garde que le numéro le plus récent de chaque fichier
+    const assets = await caches.open(ASSETS);
+    const newest = new Map(), list = [];
+    for (const req of await assets.keys()) {
+      const u = new URL(req.url), a = Number(u.searchParams.get("a"));
+      if (!a) continue;
+      list.push([req, u.pathname, a]);
+      newest.set(u.pathname, Math.max(newest.get(u.pathname) || 0, a));
+    }
+    for (const [req, path, a] of list) if (a < newest.get(path)) await assets.delete(req);
     await self.clients.claim();
   })());
 });
@@ -43,6 +55,8 @@ self.addEventListener("fetch", event => {
   if (req.mode === "navigate" && same) { event.respondWith(page(req)); return; }
   if (same && url.searchParams.has("v")) { event.respondWith(keep(req, CODE)); return; }
   if (FIXED.some(prefix => req.url.startsWith(prefix))) { event.respondWith(keep(req, CODE)); return; }
+  // dessins du personnage : pas besoin de les retélécharger à chaque ouverture de la fenêtre du héros
+  if (same && url.searchParams.has("a")) { event.respondWith(keep(req, ASSETS)); return; }
   if (url.origin === "https://fonts.googleapis.com" || (same && /\.(png|webp|jpe?g|svg|gif|mp4|webm)$/i.test(url.pathname))) {
     event.respondWith(fresh(event, ASSETS));
   }

@@ -14,20 +14,20 @@
      eyes:<id>    regard gagné (yeux e19–e23, js/cosmetics.js PRIZE_EYES)
      un achat payé avec un bon porte coupon: <id du tour>
    ═══════════════════════════════════════════════════════════ */
-import { firestore } from "./firebase-config.js?v=20261226g";
-import { DB } from "./db.js?v=20261226g";
-import { Shop } from "./shop.js?v=20261226g";
-import { Social } from "./social.js?v=20261226g";
-import { i18n } from "./i18n.js?v=20261226g";
-import { COSMETICS, COSMETIC_BACKGROUNDS, cosmeticById, lookTag, prizeEye, eyesTag, decorUrl } from "./cosmetics.js?v=20261226g";
-import { SKIN_CATS } from "./skin-cats.js?v=20261226g";
-import { HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261226g";
-import { figureSvg, pieceUrl, thumbUrl, auraThumbUrl } from "./avatar3.js?v=20261226g";
-import { rarityByKey } from "./rpg-art.js?v=20261226g";
-import { xpForLevel, MAX_LEVEL, STATS, findClass, pathTo } from "./rpg.js?v=20261226g";
-import { ownsLook, ownsEyes, currentLook, saveLook, wornGear, syncProfileAvatar, lookCount, nextLookTag } from "./avatar3-ui.js?v=20261226g";
-import { openHero } from "./hero.js?v=20261226g";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261226g";
+import { firestore } from "./firebase-config.js?v=20261227a";
+import { DB } from "./db.js?v=20261227a";
+import { Shop } from "./shop.js?v=20261227a";
+import { Social } from "./social.js?v=20261227a";
+import { i18n } from "./i18n.js?v=20261227a";
+import { COSMETICS, COSMETIC_BACKGROUNDS, cosmeticById, lookTag, prizeEye, eyesTag, decorUrl } from "./cosmetics.js?v=20261227a";
+import { SKIN_CATS } from "./skin-cats.js?v=20261227a";
+import { HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261227a";
+import { figureSvg, pieceUrl, thumbUrl, auraThumbUrl } from "./avatar3.js?v=20261227a";
+import { rarityByKey } from "./rpg-art.js?v=20261227a";
+import { xpForLevel, MAX_LEVEL, STATS, findClass, pathTo } from "./rpg.js?v=20261227a";
+import { ownsLook, ownsEyes, currentLook, saveLook, wornGear, syncProfileAvatar, lookCount, nextLookTag } from "./avatar3-ui.js?v=20261227a";
+import { openHero } from "./hero.js?v=20261227a";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261227a";
 
 /* ─── Les saisons : chacune a sa roue (100 parts en tout, la taille d'une case = sa chance) ───
    Dates en heure du téléphone. Une saison terminée : ses costumes ne se gagnent plus,

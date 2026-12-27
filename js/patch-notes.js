@@ -2,10 +2,41 @@
    Nouveautés : à l'ouverture de l'appli, une fenêtre annonce la mise à jour
    (une seule fois par mise à jour et par téléphone). La plus récente en tête.
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261226g";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261226g";
+import { i18n } from "./i18n.js?v=20261227a";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261227a";
 
 export const PATCHES = [
+  {
+    id: "2026-12-27a",
+    fr: {
+      title: "Saisie de série repensée, séance réorganisable",
+      items: [
+        "La dureté se note pendant que tu remplis la série, juste sous les reps et le poids : une seule bande de cases, touche (ou glisse jusqu'à) la rep où c'est devenu dur, ✓ si c'était facile jusqu'au bout.",
+        "« + Série secondaire » sous la série : elle s'ouvre déjà remplie (plus légère), et tu peux en ajouter jusqu'à 4 à la suite pour un dégressif, chacune avec sa dureté. Tout s'enregistre d'un appui sur « Série validée ».",
+        "« Revenir » remplace « Annuler » : la série précédente redevient la série en cours, avec ses valeurs, pour la corriger, la refaire ou la passer. Ça marche autant de fois que tu veux, série après série.",
+        "Vue d'ensemble : glisse une carte vers la gauche pour retirer un exercice (avec « Annuler »), tiens ⋮⋮ pour changer l'ordre, « + » pour en ajouter un.",
+        "Les propositions tiennent compte de l'ordre : un exercice fait en fin de séance la dernière fois n'est plus pénalisé s'il passe plus tôt cette fois.",
+        "Les séries secondaires ne décalent plus les numéros (S1, Sec., S2…), et la barre des disques disparaît quand il n'y a rien à dessiner.",
+        "Plus de message « Série enregistrée » par-dessus les boutons, et le repos tient sur une seule ligne.",
+        "Ton héros s'affiche plus vite : dessins bien plus légers, préparés en avance et gardés sur le téléphone.",
+        "Les petits titres en écriture à la main passent dans une écriture plus lisible."
+      ]
+    },
+    en: {
+      title: "Reworked set entry, reorderable session",
+      items: [
+        "Rate how hard it was while you fill in the set, right under reps and weight: one strip of boxes, tap (or slide to) the rep where it got hard, ✓ if it was easy to the end.",
+        "« + Drop set » under the set: it opens already filled in (lighter), and you can add up to 4 in a row, each with its own rating. Everything is saved with one tap on « Set done ».",
+        "« Back » replaces « Undo »: the previous set becomes the current one again, with its values, so you can fix it, redo it or skip it. It works as many times as you want, set after set.",
+        "Overview: swipe a card left to remove an exercise (with « Undo »), hold ⋮⋮ to change the order, « + » to add one.",
+        "Suggestions take the order into account: an exercise done at the end of the session last time is no longer penalised if it comes earlier this time.",
+        "Drop sets no longer shift the set numbers (S1, Drop, S2…), and the plates bar is hidden when there is nothing to draw.",
+        "No more « Set saved » message over the buttons, and the rest timer fits on one line.",
+        "Your hero shows up faster: much lighter drawings, prepared ahead and kept on the phone.",
+        "Small handwritten titles now use an easier-to-read font."
+      ]
+    }
+  },
   {
     id: "2026-12-26g",
     fr: {

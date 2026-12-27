@@ -17,7 +17,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js" integrity="sha384-sEVIly94UBRLKWdkYoPpSG7GD/e79YHMrxVyZaOk712Ga7+EAw6w1EFi+xBzBdd+" crossorigin="anonymous"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js" integrity="sha384-EkqK+ezBWJuvO3hfrSx2iVqr3YQbhmnzn8kPhOpBZ+0GMVU5oGSgptwIu8D84HjE" crossorigin="anonymous"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js" integrity="sha384-M481iNZJtbpypKgvlvZ+78Giq0BsewFLk5r2k+MOcGXlwKCc27DQRZ+WCV/zpmpC" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="./styles.css?v=20261226g">
+  <link rel="stylesheet" href="./styles.css?v=20261227a">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -438,7 +438,6 @@
             <p id="guided-advice" class="guided-advice" hidden></p>
             <button type="button" id="ex-note" class="ex-note" hidden></button>
             <ol id="guided-sets" class="set-chips" aria-label="séries de cet exercice" data-i18n-aria="setsOfExercise"></ol>
-            <button id="add-drop-btn" type="button" class="hero-other add-drop-btn hidden" data-i18n="dropAddAfter">+ série secondaire après celle-ci</button>
             <p id="guided-exercise-tip" class="guided-exercise-tip"></p>
 
             <p class="guided-meta-line">
@@ -466,7 +465,26 @@
               </div>
             </div>
 
+            <!-- difficulté de la série, notée pendant la saisie (avant « Série validée ») -->
+            <div id="set-feel" class="gauge" data-gauge="main" hidden></div>
+
             <div id="plates-line" class="plates-line" hidden></div>
+
+            <!-- séries secondaires : plus légères, enchaînées sans repos, notées avec la série en cours (dégressif : plusieurs) -->
+            <div id="bonus-set" class="bonus-set hidden">
+              <button id="bonus-toggle" type="button" class="bonus-toggle" aria-expanded="false" aria-controls="bonus-body">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                <span><b data-i18n="bonusAdd">Série secondaire</b> <span class="bonus-hint" data-i18n="bonusHint">plus légère, juste après, sans repos</span></span>
+              </button>
+              <div id="bonus-body" class="bonus-body" hidden>
+                <div class="bonus-head">
+                  <span><b id="bonus-title" data-i18n="bonusTitle">Série secondaire</b> <span class="bonus-hint" data-i18n="bonusHint">plus légère, juste après, sans repos</span></span>
+                  <button id="bonus-remove" type="button" class="bonus-remove" data-i18n="bonusRemove">Retirer</button>
+                </div>
+                <div id="bonus-list" class="bonus-list"></div>
+                <button id="bonus-more" type="button" class="bonus-more" data-i18n="bonusMore">+ Une autre, encore plus légère</button>
+              </div>
+            </div>
 
             <div class="guided-actions secondary-actions">
               <button id="similar-btn" class="btn btn-surface btn-grow" data-i18n="similarExercises">exos similaires</button>
@@ -488,20 +506,13 @@
               <button id="rest-add-btn" class="btn btn-surface btn-sm" data-i18n="addThirtySeconds">+30 s</button>
               <button id="rest-skip-btn" class="btn btn-surface btn-sm" data-i18n="skipRest">passer</button>
             </div>
-            <button id="rest-drop-btn" class="btn btn-surface btn-sm rest-drop hidden" data-i18n="dropAdd">+ série secondaire</button>
           </div>
-          <!-- la série qu'on vient de valider : sa difficulté, et l'annuler si on a appuyé par erreur.
-               Reste affichée jusqu'à la série suivante, même quand le repos est fini ou passé. -->
+          <!-- la série précédente (et sa difficulté) avec « Revenir » : elle redevient la série en cours,
+               pour la corriger, la refaire ou la passer ; ça se répète série après série -->
           <div id="set-check" class="set-check hidden" role="group" aria-labelledby="set-check-title">
             <div class="set-check-head">
-              <span id="set-check-title" class="set-check-title"></span>
-              <button id="set-undo-btn" type="button" class="set-undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span data-i18n="undoSet">Annuler</span></button>
-            </div>
-            <div id="rest-feel" class="rest-feel hidden">
-              <label id="rest-feel-q" class="rest-feel-q" for="rest-feel-range">À quelle rep c'est devenu dur ?</label>
-              <input id="rest-feel-range" class="rest-feel-range is-untouched" type="range" min="1" max="11" step="1" value="11">
-              <div id="rest-feel-ticks" class="rest-feel-ticks" aria-hidden="true"></div>
-              <p id="rest-feel-value" class="rest-feel-value"></p>
+              <p class="set-check-text"><span id="set-check-kicker" class="set-check-kicker" data-i18n="prevSet">Série précédente</span><span id="set-check-title" class="set-check-title"></span></p>
+              <button id="set-undo-btn" type="button" class="set-undo" data-i18n-aria="backToPrev" aria-label="Revenir à la série précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span data-i18n="backBtn">Revenir</span></button>
             </div>
             <div id="rest-form" class="rest-form hidden" role="group" aria-labelledby="rest-form-q">
               <div class="rest-form-text"><b id="rest-form-q">Mouvement propre ?</b><span id="rest-form-hint"></span></div>
@@ -722,7 +733,7 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=20261226g"></script>
+  <script type="module" src="./js/app.js?v=20261227a"></script>
   <div id="modal-manage-exercises" class="modal hidden">
     <div class="modal-card">
       <div class="modal-head">

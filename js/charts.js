@@ -1,6 +1,6 @@
-import { i18n } from "./i18n.js?v=20261226g";
-import { isDark } from "./theme.js?v=20261226g";
-import { whenLib } from "./libs.js?v=20261226g";
+import { i18n } from "./i18n.js?v=20261227a";
+import { isDark } from "./theme.js?v=20261227a";
+import { whenLib } from "./libs.js?v=20261227a";
 
 export function buildProgressSummary(sessionLogs, weightLog) {
   const sessions = sessionLogs || [];

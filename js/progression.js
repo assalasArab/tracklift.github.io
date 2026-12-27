@@ -9,7 +9,7 @@
    - Ressenti : set.easy = reps faites avant que ça devienne dur (= reps : facile jusqu'au bout).
    - Propreté : exercice.form = "fix" → même charge, on soigne le mouvement avant de monter.
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261226g";
+import { i18n } from "./i18n.js?v=20261227a";
 
 const DAY = 86400000;
 export const BREAK_DAYS = 21;
@@ -93,7 +93,7 @@ function spreadReps(targets, extra, cap) {
  * history : [{ ex, date }] du plus récent au plus ancien (dans la même séance d'abord).
  * Renvoie { sets, advice } ; advice = { k, … } (voir adviceText), null s'il n'y a rien à dire.
  */
-export function planNext({ exercise, history, range, now = Date.now() }) {
+export function planNext({ exercise, history, range, position = null, now = Date.now() }) {
   const last = history?.[0]?.ex;
   const before = history?.[1]?.ex;
   const all = (last?.sets || []).filter(s => !s.added);
@@ -175,6 +175,15 @@ export function planNext({ exercise, history, range, now = Date.now() }) {
     }
   }
 
+  // fait bien plus tard dans la séance la dernière fois (au moins 2 exercices de plus avant lui) :
+  // moins de reps, c'était la fatigue, pas un recul → jamais de charge en moins, on reprend la même
+  const lateLast = last?.pos != null && Number.isFinite(Number(last.pos)) && Number.isFinite(position) && Number(last.pos) >= position + 2;
+  if (lateLast && advice && ["down", "low", "hard"].includes(advice.k)) {
+    if (advice.k === "down") weights = base.map(s => s.weight);
+    targets = targets.map((r, i) => Math.max(r, base[i].reps, range.min));
+    advice = { k: "late", n: Number(last.pos) + 1 };
+  }
+
   // séries de travail, puis chauffe et baisses de charge à leur place d'origine
   const sets = [];
   let w = 0;
@@ -214,6 +223,7 @@ const TEXT = {
     hard: "Même charge, mêmes reps : c'est devenu dur tôt la dernière fois.",
     low: "Même charge : vise {lo} reps sur chaque série.",
     down: "−{kg} kg : deux séances de suite sous {lo} reps. On reconstruit.",
+    late: "Même charge : la dernière fois il venait en {n}e position, la fatigue jouait. Cette fois il passe plus tôt.",
     form: "Même charge : on soigne le mouvement avant de monter.",
     break: "Reprise après {d} jours : même charge, mêmes reps.",
     range: "Fourchette {lo} à {hi} reps",
@@ -222,6 +232,8 @@ const TEXT = {
     feelAt: "Dur à partir de la rep {n}",
     feelEasy: "Facile jusqu'au bout",
     feelNotYet: "Pas encore noté : glisse ou touche le numéro de la rep",
+    feelOptional: "touche la rep",
+    feelAsk: "Dur à partir de quelle rep ?",
     feelSaved: "Ressenti noté",
     formQ: "Mouvement propre ?",
     formHint: "Sinon, on garde la charge la prochaine fois pour le soigner.",
@@ -255,6 +267,7 @@ const TEXT = {
     hard: "Same weight, same reps: it got hard early last time.",
     low: "Same weight: aim for {lo} reps on each set.",
     down: "−{kg} kg: two sessions in a row under {lo} reps. Rebuilding.",
+    late: "Same weight: last time it came in position {n}, fatigue played a part. This time it comes earlier.",
     form: "Same weight: clean up the movement before going up.",
     break: "Back after {d} days: same weight, same reps.",
     range: "Range {lo} to {hi} reps",
@@ -263,6 +276,8 @@ const TEXT = {
     feelAt: "Hard from rep {n}",
     feelEasy: "Easy to the end",
     feelNotYet: "Not set yet: slide or tap the rep number",
+    feelOptional: "tap the rep",
+    feelAsk: "Hard from which rep?",
     feelSaved: "Feeling saved",
     formQ: "Clean movement?",
     formHint: "If not, the weight stays the same next time so you can clean it up.",

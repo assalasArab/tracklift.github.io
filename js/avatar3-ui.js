@@ -3,15 +3,15 @@
    (users/<uid> → rpg.look), publiée dans le profil des Potes.
    La fenêtre (équipement, apparence, boutique) est dans js/hero.js.
    ═══════════════════════════════════════════════════════════ */
-import { figureSvg, normalizeLook, visibleOutfit, visibleHat, visibleWeapon, visibleOffhand, visibleCompanion, visibleAura, DEFAULT_LOOK } from "./avatar3.js?v=20261226g";
-import { Social } from "./social.js?v=20261226g";
-import { normalizeAvatar } from "./avatar.js?v=20261226g";
-import { COSMETIC_BACKGROUNDS, COSMETICS, GEAR_ART, DEFAULT_OUTFIT, lookTag, cosmeticById, prizeEye, eyesTag } from "./cosmetics.js?v=20261226g";
-import { rpgState } from "./rpg-ui.js?v=20261226g";
-import { DB } from "./db.js?v=20261226g";
-import { GEAR, gearTag } from "./rpg.js?v=20261226g";
-import { openHero } from "./hero.js?v=20261226g";
-import { wornTitle } from "./trophies.js?v=20261226g";
+import { figureSvg, normalizeLook, visibleOutfit, visibleHat, visibleWeapon, visibleOffhand, visibleCompanion, visibleAura, DEFAULT_LOOK } from "./avatar3.js?v=20261227a";
+import { Social } from "./social.js?v=20261227a";
+import { normalizeAvatar } from "./avatar.js?v=20261227a";
+import { COSMETIC_BACKGROUNDS, COSMETICS, GEAR_ART, DEFAULT_OUTFIT, lookTag, cosmeticById, prizeEye, eyesTag } from "./cosmetics.js?v=20261227a";
+import { rpgState } from "./rpg-ui.js?v=20261227a";
+import { DB } from "./db.js?v=20261227a";
+import { GEAR, gearTag } from "./rpg.js?v=20261227a";
+import { openHero } from "./hero.js?v=20261227a";
+import { wornTitle } from "./trophies.js?v=20261227a";
 
 /* ─── Données : apparence enregistrée avec le personnage (users/<uid> → rpg.look) ─── */
 export function currentLook() { return normalizeLook((DB.getRpg() || {}).look); }
@@ -111,6 +111,21 @@ export function restoreLook() {
 
 /** Vignette de la tête (profil) ; size en px */
 export function headHtml(size = 76, label = "") { return figureSvg(currentLook(), { view: "head", size, label }); }
+
+/* La fenêtre du héros montre le personnage en entier (tenue, arme, compagnon, décor) : ces dessins
+   se téléchargent en fond quand le téléphone ne fait rien, pour qu'il apparaisse d'un coup à l'ouverture. */
+let warmed = "";
+export function warmHero() {
+  const look = currentLook();
+  const html = figureSvg(look, { view: "full", size: 190, frame: false, scene: look.bg, gear: wornGear() });
+  const urls = [...new Set([...html.matchAll(/(?:href="|url\(["']?)([^"')]+\.(?:png|webp)[^"')]*)/g)].map(m => m[1].replace(/&amp;/g, "&")))];
+  const key = urls.join("|");
+  if (!urls.length || key === warmed) return;
+  warmed = key;
+  const load = () => urls.forEach(url => { const img = new Image(); img.decoding = "async"; img.fetchPriority = "low"; img.src = url; });
+  if ("requestIdleCallback" in window) requestIdleCallback(load, { timeout: 5000 });
+  else setTimeout(load, 2000);
+}
 
 /** Équipement porté (acheté), pour dessiner la tenue et l'arme sur le personnage */
 export function wornGear() {

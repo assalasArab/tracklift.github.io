@@ -1,64 +1,64 @@
-import { $, $all, formatDate, formatDuration, showToast, showLoading, openModal, closeModal, loadExerciseImage, applyImageFallback, illustrationHtml, exerciseThumb, uid } from "./utils.js?v=20261226g";
-import { DB, localDayKey } from "./db.js?v=20261226g";
-import { Auth } from "./auth.js?v=20261226g";
-import { i18n } from "./i18n.js?v=20261226g";
-import { EXERCISE_ALIASES } from "./exercise-aliases.js?v=20261226g";
-import { muscleName } from "./muscles.js?v=20261226g";
-import { openCustomExerciseForm } from "./custom-exercise.js?v=20261226g";
-import { getAllMuscleFocus, getAllMusclePortion, getAllContractionTypes, getExerciseById, getSimilarExercises } from "./exercises.js?v=20261226g";
-import { ExerciseDBAPI } from "./exercisedb-api.js?v=20261226g";
-import { buildWorkoutFromExercises, buildWorkoutFromRecentLog, completeCurrentSet, skipCurrentSet, skipCurrentExercise, replaceCurrentExercise, buildSessionLogFromWorkout, getCurrentBlock, getCurrentSet, isWorkoutComplete, findLatestExerciseLog, goToBlock, reopenBlock, updateSet, addDropSet, addDoneSet, addExercise, toggleSuperset, supersetPartner, sessionChanges, applyChanges, setProfileSource, setFeel, setForm } from "./workout.js?v=20261226g";
-import { weightStep, adviceText, feelText, px, wouldGoUp } from "./progression.js?v=20261226g";
-import { openRepRange, repRangeLabel } from "./rep-range.js?v=20261226g";
-import { openWorkoutMap, closeWorkoutMap, refreshWorkoutMap, isWorkoutMapOpen } from "./workout-map.js?v=20261226g";
-import { openLogEditor } from "./log-editor.js?v=20261226g";
-import { openIdeaBox } from "./idea-box.js?v=20261226g";
-import { Health } from "./health.js?v=20261226g";
-import { dailyBackup, openBackups } from "./backups.js?v=20261226g";
-import { maybeShowPatchNotes } from "./patch-notes.js?v=20261226g";
-import { renderWeightChart, weightPeriods } from "./charts.js?v=20261226g";
-import { loadLib, whenLib } from "./libs.js?v=20261226g";
-import { mountNutrition, unmountNutrition } from "./nutrition.js?v=20261226g";
-import { openProgramWizard } from "./program-wizard.js?v=20261226g";
-import { muscleMapHtml, muscleChipsHtml, primaryMusclesLabel } from "./muscle-map.js?v=20261226g";
-import { bodyMapHtml, exerciseInZone, zoneName, zoneRank } from "./body-map.js?v=20261226g";
-import { openIntro } from "./onboarding.js?v=20261226g";
-import { openNotionImport, captureNotionRedirect } from "./notion-import.js?v=20261226g";
-import { computeStreak, STREAK_MILESTONES } from "./streak.js?v=20261226g";
-import { Social } from "./social.js?v=20261226g";
-import { mountPotes, unmountPotes, resetPotesView, bindPotes, editMyAvatar, setInvite, showPotesTab } from "./potes.js?v=20261226g";
-import { avatarSvg } from "./avatar.js?v=20261226g";
-import { Bridge, openSheet } from "./potes-ui.js?v=20261226g";
-import { mountBell, watchLive, renderHomeLine, bindHomeLine } from "./potes-notifs.js?v=20261226g";
-import { renderBilanLine, openBilan } from "./bilan.js?v=20261226g";
-import { renderPersoLine, announceLevel, currentLevel } from "./rpg-ui.js?v=20261226g";
-import { Groups } from "./group-sessions.js?v=20261226g";
-import { headHtml, syncProfileAvatar, migrateLook, restoreLook, heroSummary } from "./avatar3-ui.js?v=20261226g";
-import { openHero } from "./hero.js?v=20261226g";
-import { openWheel } from "./gift-wheel.js?v=20261226g";
-import { pushAllPerfs, publishMyPerfs } from "./potes-perfs.js?v=20261226g";
-import { openFriendPage, openMyProfileAsFriend } from "./potes-friend.js?v=20261226g";
-import { openSettings } from "./potes-settings.js?v=20261226g";
-import { openProgramShare, openProgramPreview, openProgramCompetition, openCommunity } from "./potes-programs.js?v=20261226g";
-import { SharedPrograms } from "./community.js?v=20261226g";
-import { applyTheme, onThemeChange } from "./theme.js?v=20261226g";
-import { Shop, openShop, formatMult } from "./shop.js?v=20261226g";
-import { nextTier as nextBonusTier } from "./flames.js?v=20261226g";
-import { buildSharedItems, findRecord, weekSessions, recordHistory, monthKey, programStats } from "./social-stats.js?v=20261226g";
-import { renderPlates, renderNote, Awake } from "./gym.js?v=20261226g";
-import { openLayer } from "./back.js?v=20261226g";
-import { renderAdventLine, openAdvent, adventOpen } from "./advent.js?v=20261226g";
-import { renderQuestLine, openQuests, setQuestGoal } from "./quests.js?v=20261226g";
-import { openTrophies, announceTrophies } from "./trophies.js?v=20261226g";
-import { renderTracking } from "./tracking.js?v=20261226g";
-import { mealChipsHtml, handleMealClick, mealList } from "./meals.js?v=20261226g";
-import { openShareCard } from "./share-card.js?v=20261226g";
-import { renderYearLine, openYear } from "./year.js?v=20261226g";
-import { autoGift } from "./gift-wheel.js?v=20261226g";
-import { Plans, renderPlanLine, openPlanning, nextItem, whoOf } from "./planning.js?v=20261226g";
-import { Duels } from "./duel.js?v=20261226g";
-import { parseSleep } from "./health-data.js?v=20261226g";
-import { openCreate } from "./plan-create.js?v=20261226g";
+import { $, $all, formatDate, formatDuration, showToast, showLoading, openModal, closeModal, loadExerciseImage, applyImageFallback, illustrationHtml, exerciseThumb, uid } from "./utils.js?v=20261227a";
+import { DB, localDayKey } from "./db.js?v=20261227a";
+import { Auth } from "./auth.js?v=20261227a";
+import { i18n } from "./i18n.js?v=20261227a";
+import { EXERCISE_ALIASES } from "./exercise-aliases.js?v=20261227a";
+import { muscleName } from "./muscles.js?v=20261227a";
+import { openCustomExerciseForm } from "./custom-exercise.js?v=20261227a";
+import { getAllMuscleFocus, getAllMusclePortion, getAllContractionTypes, getExerciseById, getSimilarExercises } from "./exercises.js?v=20261227a";
+import { ExerciseDBAPI } from "./exercisedb-api.js?v=20261227a";
+import { buildWorkoutFromExercises, buildWorkoutFromRecentLog, completeCurrentSet, skipCurrentSet, skipCurrentExercise, replaceCurrentExercise, buildSessionLogFromWorkout, getCurrentBlock, getCurrentSet, isWorkoutComplete, findLatestExerciseLog, goToBlock, reopenBlock, updateSet, addDoneDropSet, dropWeightFrom, dropRepsFrom, lastStep, stepBack, removeBlock, moveBlock, setNumber, workSetCount, addDoneSet, addExercise, toggleSuperset, supersetPartner, sessionChanges, applyChanges, setProfileSource, setFeel, setForm } from "./workout.js?v=20261227a";
+import { weightStep, adviceText, feelText, px, wouldGoUp } from "./progression.js?v=20261227a";
+import { openRepRange, repRangeLabel } from "./rep-range.js?v=20261227a";
+import { openWorkoutMap, closeWorkoutMap, refreshWorkoutMap, isWorkoutMapOpen } from "./workout-map.js?v=20261227a";
+import { openLogEditor } from "./log-editor.js?v=20261227a";
+import { openIdeaBox } from "./idea-box.js?v=20261227a";
+import { Health } from "./health.js?v=20261227a";
+import { dailyBackup, openBackups } from "./backups.js?v=20261227a";
+import { maybeShowPatchNotes } from "./patch-notes.js?v=20261227a";
+import { renderWeightChart, weightPeriods } from "./charts.js?v=20261227a";
+import { loadLib, whenLib } from "./libs.js?v=20261227a";
+import { mountNutrition, unmountNutrition } from "./nutrition.js?v=20261227a";
+import { openProgramWizard } from "./program-wizard.js?v=20261227a";
+import { muscleMapHtml, muscleChipsHtml, primaryMusclesLabel } from "./muscle-map.js?v=20261227a";
+import { bodyMapHtml, exerciseInZone, zoneName, zoneRank } from "./body-map.js?v=20261227a";
+import { openIntro } from "./onboarding.js?v=20261227a";
+import { openNotionImport, captureNotionRedirect } from "./notion-import.js?v=20261227a";
+import { computeStreak, STREAK_MILESTONES } from "./streak.js?v=20261227a";
+import { Social } from "./social.js?v=20261227a";
+import { mountPotes, unmountPotes, resetPotesView, bindPotes, editMyAvatar, setInvite, showPotesTab } from "./potes.js?v=20261227a";
+import { avatarSvg } from "./avatar.js?v=20261227a";
+import { Bridge, openSheet } from "./potes-ui.js?v=20261227a";
+import { mountBell, watchLive, renderHomeLine, bindHomeLine } from "./potes-notifs.js?v=20261227a";
+import { renderBilanLine, openBilan } from "./bilan.js?v=20261227a";
+import { renderPersoLine, announceLevel, currentLevel } from "./rpg-ui.js?v=20261227a";
+import { Groups } from "./group-sessions.js?v=20261227a";
+import { headHtml, warmHero, syncProfileAvatar, migrateLook, restoreLook, heroSummary } from "./avatar3-ui.js?v=20261227a";
+import { openHero } from "./hero.js?v=20261227a";
+import { openWheel } from "./gift-wheel.js?v=20261227a";
+import { pushAllPerfs, publishMyPerfs } from "./potes-perfs.js?v=20261227a";
+import { openFriendPage, openMyProfileAsFriend } from "./potes-friend.js?v=20261227a";
+import { openSettings } from "./potes-settings.js?v=20261227a";
+import { openProgramShare, openProgramPreview, openProgramCompetition, openCommunity } from "./potes-programs.js?v=20261227a";
+import { SharedPrograms } from "./community.js?v=20261227a";
+import { applyTheme, onThemeChange } from "./theme.js?v=20261227a";
+import { Shop, openShop, formatMult } from "./shop.js?v=20261227a";
+import { nextTier as nextBonusTier } from "./flames.js?v=20261227a";
+import { buildSharedItems, findRecord, weekSessions, recordHistory, monthKey, programStats } from "./social-stats.js?v=20261227a";
+import { renderPlates, renderNote, Awake } from "./gym.js?v=20261227a";
+import { openLayer } from "./back.js?v=20261227a";
+import { renderAdventLine, openAdvent, adventOpen } from "./advent.js?v=20261227a";
+import { renderQuestLine, openQuests, setQuestGoal } from "./quests.js?v=20261227a";
+import { openTrophies, announceTrophies } from "./trophies.js?v=20261227a";
+import { renderTracking } from "./tracking.js?v=20261227a";
+import { mealChipsHtml, handleMealClick, mealList } from "./meals.js?v=20261227a";
+import { openShareCard } from "./share-card.js?v=20261227a";
+import { renderYearLine, openYear } from "./year.js?v=20261227a";
+import { autoGift } from "./gift-wheel.js?v=20261227a";
+import { Plans, renderPlanLine, openPlanning, nextItem, whoOf } from "./planning.js?v=20261227a";
+import { Duels } from "./duel.js?v=20261227a";
+import { parseSleep } from "./health-data.js?v=20261227a";
+import { openCreate } from "./plan-create.js?v=20261227a";
 
 // Retour de la page d'autorisation Notion (#notion_auth=…) : lu avant tout, puis l'URL est nettoyée
 let notionReturn = captureNotionRedirect();
@@ -603,19 +603,29 @@ $("#email-signin-btn").addEventListener("click", handleEmailSignIn);
     if (open && !open.classList.contains("wz-modal")) closeModal(open);
   });
   $("#rest-skip-btn").addEventListener("click", stopRest);
-  // ressenti de la série qu'on vient de faire, propreté du mouvement (js/progression.js)
-  $("#rest-feel-range")?.addEventListener("input", onFeelInput);
-  $("#rest-feel-ticks")?.addEventListener("click", event => {
-    const tick = event.target.closest("[data-feel-pos]");
-    const range = $("#rest-feel-range");
-    if (!tick || !range) return;
-    range.value = tick.dataset.feelPos;
-    onFeelInput({ target: range });
-  });
-  $("#set-undo-btn")?.addEventListener("click", undoLastSet);
+  // « Revenir » à la série d'avant ; « mouvement propre ? » en fin d'exercice (js/progression.js)
+  $("#set-undo-btn")?.addEventListener("click", goBackSet);
   $all("[data-form-set]").forEach(button => button.addEventListener("click", () => onFormSet(button.dataset.formSet)));
-  $("#rest-drop-btn")?.addEventListener("click", dropAfterDoneSet);
-  $("#add-drop-btn")?.addEventListener("click", dropAfterCurrentSet);
+  // pendant la saisie : jauge de difficulté (série et séries secondaires), séries secondaires
+  const guided = $("#view-workout .guided-card");
+  guided?.addEventListener("input", event => {
+    if (event.target.id === "guided-reps-input") { renderMainGauge(); return; }
+    onBonusInput(event);
+  });
+  guided?.addEventListener("pointerdown", event => {
+    const bar = event.target.closest("[data-gauge-bar]");
+    if (bar) startGaugeDrag(event, bar);
+  });
+  guided?.addEventListener("keydown", event => {
+    const bar = event.target.closest("[data-gauge-bar]");
+    if (bar) gaugeKey(event, bar);
+  });
+  guided?.addEventListener("click", event => {
+    if (event.target.closest("#bonus-toggle, #bonus-more")) { addBonus(); return; }
+    if (event.target.closest("#bonus-remove")) { removeBonus(); return; }
+    const del = event.target.closest("[data-bonus-del]");
+    if (del) removeBonus(Number(del.dataset.bonusDel));
+  });
   $("#rest-add-btn").addEventListener("click", () => addRest(30));
   document.addEventListener("click", event => {
     const btn = event.target.closest("[data-weight-period]");
@@ -1413,6 +1423,7 @@ function renderMyAvatar() {
     $("#drawer-avatar").classList.add("has-avatar");
     $("#profile-btn").innerHTML = headHtml(38);
     $("#drawer-avatar").innerHTML = headHtml(84);
+    warmHero();
     $("#drawer-avatar-link").textContent = i18n.getLanguage() === "en" ? "My hero" : "Mon héros";
     return;
   }
@@ -1747,7 +1758,7 @@ function openWeeklyBilan() {
 /* Scan morpho : module chargé seulement quand on l'ouvre (il ne ralentit pas le démarrage) */
 async function openMorphoScan() {
   try {
-    const { openMorpho } = await import("./morpho.js?v=20261226g");
+    const { openMorpho } = await import("./morpho.js?v=20261227a");
     openMorpho({
       load: () => DB.getMorpho(),
       save: result => DB.saveMorpho(result),
@@ -3617,7 +3628,7 @@ function renderWorkout() {
   }
 
   if (isWorkoutComplete(state.workout)) {
-    askBeforeFinish(() => finishWorkout());
+    askBeforeFinish(() => finishWorkout(), { always: true });
     return;
   }
 
@@ -3667,8 +3678,8 @@ function renderWorkout() {
   $(".guided-progressbar").setAttribute("aria-valuenow", String(Math.round(doneShare * 100)));
   const setKind = currentSet?.kind === "warmup" ? ` · ${t("setWarmup")}` : currentSet?.kind === "drop" ? ` · ${t("dropShort")}` : "";
   $("#guided-set-progress").textContent = t("setProgress", {
-    current: state.workout.currentSetIndex + 1,
-    total: block.sets.length
+    current: setNumber(block, state.workout.currentSetIndex),
+    total: workSetCount(block)
   }) + setKind;
   const timed = isTimed(exercise);
   $("#guided-target-label").textContent = t(timed ? "targetSeconds" : "targetReps");
@@ -3680,17 +3691,19 @@ function renderWorkout() {
   });
   $("#guided-target-reps").textContent = currentSet?.targetReps ?? currentSet?.reps ?? "-";
   const kgStep = weightStep(exercise);
-  $all('[data-step-for="guided-weight-input"]').forEach(button => {
+  $all('[data-step-for="guided-weight-input"], [data-step-for="bonus-weight-input"]').forEach(button => {
     const up = Number(button.dataset.step) > 0;
     button.dataset.step = String(up ? kgStep : -kgStep);
     button.setAttribute("aria-label", t(up ? "moreWeightN" : "lessWeightN", { kg: String(kgStep).replace(".", ",") }));
   });
   renderSetChips(block, state.workout.currentSetIndex, timed);
   renderSetCheck();
-  $("#add-drop-btn")?.classList.toggle("hidden", timed || currentSet?.kind === "warmup" || !(Number(currentSet?.weight) > 0));
   $("#rest-time-value").textContent = `${block.restSeconds} s`;
-  $("#guided-reps-input").value = currentSet?.targetReps ?? currentSet?.reps ?? 0;
-  $("#guided-weight-input").value = currentSet?.weight ?? 0;
+  // série sur laquelle on est revenu : ce qui avait été noté
+  $("#guided-reps-input").value = currentSet?.draft?.reps ?? currentSet?.targetReps ?? currentSet?.reps ?? 0;
+  $("#guided-weight-input").value = currentSet?.draft?.weight ?? currentSet?.weight ?? 0;
+  renderMainGauge();
+  renderBonus(block, currentSet, timed, kgStep);
   renderWorkoutTools();
   if (Social.share.live) Social.queuePublish();
   persistWorkout();
@@ -3723,7 +3736,7 @@ function renderSetChips(block, currentIndex, timed) {
   if (!list) return;
   list.classList.toggle("hidden", block.sets.length < 2);
   list.innerHTML = block.sets.map((set, index) => {
-    const n = set.kind === "drop" ? t("dropShort") : `S${index + 1}`;
+    const n = set.kind === "drop" ? t("dropShort") : `S${setNumber(block, index)}`;
     if (set.status === "done") return `<li class="set-chip is-done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>${n}</span> ${escapeHtml(setLabel(set, timed))}</li>`;
     if (set.status === "skipped") return `<li class="set-chip is-skipped"><span>${n}</span> ${escapeHtml(t("setChipSkipped"))}</li>`;
     if (index === currentIndex) return `<li class="set-chip is-now" aria-current="step"><span>${n}</span> ${escapeHtml(t("setChipNow"))}</li>`;
@@ -3777,21 +3790,240 @@ function offerUndo(snapshot, message) {
   });
 }
 
+/* ─── Pendant qu'on note la série : sa difficulté, et ses séries secondaires ───
+   La jauge « à quelle rep c'est devenu dur ? » se remplit avant d'appuyer sur « Série validée ».
+   Sur la série en cours (gardé avec la séance, rechargement compris) :
+   - set.hard : rep où c'est devenu dur (1…reps), 0 = facile jusqu'au bout, absent = pas noté ;
+   - set.bonus : [{ reps, weight, hard }] séries secondaires (dégressif : chacune plus légère que la précédente) ;
+   - set.draft : { reps, weight } déjà notés, quand on est revenu sur cette série. */
+const MAX_BONUS = 4;
+const easyFromHard = (hard, reps) => (hard == null ? null : hard === 0 ? reps : Math.max(0, Math.min(hard, reps) - 1));
+
+/** Position dans la jauge : 1 … reps (dur à partir de cette rep), reps + 1 = facile jusqu'au bout */
+const gaugePos = (hard, reps) => (hard == null ? null : hard === 0 ? reps + 1 : Math.max(1, Math.min(hard, reps)));
+const gaugeText = (hard, reps) => (hard == null ? px("feelAsk") : feelText(easyFromHard(hard, reps), reps));
+
+/** Les cases : 1 … reps, puis ✓. La rep choisie en orange plein, les suivantes en orange clair */
+function gaugeSegs(reps, hard) {
+  const many = reps > 12;
+  const on = gaugePos(hard, reps);
+  return Array.from({ length: reps + 1 }, (_, i) => {
+    const pos = i + 1;
+    const end = pos > reps;
+    const label = end ? "✓" : many && pos !== 1 && pos !== reps && pos % 5 ? "" : String(pos);
+    let cls = end ? " gb-end" : "";
+    if (on === pos) cls += " is-on";
+    else if (on != null && !end) cls += on > reps ? " is-easy" : pos > on ? " is-hard" : "";
+    return `<span class="gb-seg${cls}">${label}</span>`;
+  }).join("");
+}
+
+function gaugeHtml(key, reps, hard) {
+  const text = gaugeText(hard, reps);
+  const pos = gaugePos(hard, reps);
+  return `<p class="gauge-value${hard != null ? " is-set" : ""}">${escapeHtml(text)}</p>
+    <div class="gauge-bar${reps > 12 ? " is-many" : ""}" data-gauge-bar="${key}" role="slider" tabindex="0" aria-label="${escapeHtml(px("feelQ"))}" aria-valuemin="1" aria-valuemax="${reps + 1}"${pos ? ` aria-valuenow="${pos}"` : ""} aria-valuetext="${escapeHtml(text)}">${gaugeSegs(reps, hard)}</div>`;
+}
+
+/** Met la jauge à jour sans remplacer la barre (le doigt qui glisse dessus ne la perd pas) */
+function paintGauge(box, key, reps, hard) {
+  if (!box) return;
+  if (!(reps > 0)) { box.innerHTML = ""; return; }
+  const bar = box.querySelector(".gauge-bar");
+  if (!bar || Number(bar.getAttribute("aria-valuemax")) !== reps + 1) { box.innerHTML = gaugeHtml(key, reps, hard); return; }
+  const text = gaugeText(hard, reps);
+  const pos = gaugePos(hard, reps);
+  if (pos) bar.setAttribute("aria-valuenow", String(pos)); else bar.removeAttribute("aria-valuenow");
+  bar.setAttribute("aria-valuetext", text);
+  bar.innerHTML = gaugeSegs(reps, hard);
+  const value = box.querySelector(".gauge-value");
+  value.textContent = text;
+  value.classList.toggle("is-set", hard != null);
+}
+
+/** Toucher une case, ou glisser le doigt le long de la barre (un geste vertical laisse défiler la page) */
+function startGaugeDrag(event, bar) {
+  if (event.button > 0) return;
+  const key = bar.dataset.gaugeBar;
+  const x0 = event.clientX, y0 = event.clientY;
+  let moved = false, last = null;
+  const pick = x => {
+    const r = bar.getBoundingClientRect();
+    const n = bar.children.length;
+    const pos = Math.min(n, Math.max(1, Math.floor(((x - r.left) / r.width) * n) + 1));
+    if (pos !== last) { last = pos; onGauge(key, pos); }
+  };
+  const stop = () => { bar.removeEventListener("pointermove", move); bar.removeEventListener("pointerup", up); bar.removeEventListener("pointercancel", stop); };
+  const move = e => {
+    if (!moved && (Math.abs(e.clientX - x0) < 6 || Math.abs(e.clientX - x0) < Math.abs(e.clientY - y0))) return;
+    moved = true;
+    pick(e.clientX);
+  };
+  const up = e => { stop(); if (!moved) pick(e.clientX); };
+  try { bar.setPointerCapture(event.pointerId); } catch { /* rien à capturer */ }
+  bar.addEventListener("pointermove", move);
+  bar.addEventListener("pointerup", up);
+  bar.addEventListener("pointercancel", stop);
+}
+
+function gaugeKey(event, bar) {
+  const n = bar.children.length;
+  const now = Number(bar.getAttribute("aria-valuenow")) || n;
+  const next = { ArrowLeft: now - 1, ArrowDown: now - 1, ArrowRight: now + 1, ArrowUp: now + 1, Home: 1, End: n }[event.key];
+  if (next == null) return;
+  event.preventDefault();
+  onGauge(bar.dataset.gaugeBar, Math.min(n, Math.max(1, next)));
+}
+
+function feelAllowed(set, timed) { return !!set && !timed && set.kind !== "warmup"; }
+
+/** Jauge de la série en cours, sous les reps et le poids */
+function renderMainGauge() {
+  const box = $("#set-feel");
+  if (!box || !state.workout) return;
+  const block = getCurrentBlock(state.workout);
+  const set = getCurrentSet(state.workout);
+  const exercise = block && getExerciseById(block.exerciseId, state.exercises);
+  const reps = Math.max(0, Math.round(Number($("#guided-reps-input").value) || 0));
+  const show = feelAllowed(set, isTimed(exercise)) && reps > 0;
+  box.hidden = !show;
+  if (show) paintGauge(box, "main", reps, set.hard);
+}
+
+function bonusAllowed(block, set, timed) {
+  if (!block || !set || timed || set.kind === "warmup" || set.kind === "drop") return false;
+  // une série secondaire est déjà prévue juste après (programme) : pas besoin d'en ajouter une
+  const next = block.sets[state.workout.currentSetIndex + 1];
+  return !(next && next.kind === "drop" && next.status === "pending");
+}
+
+const bonusList = set => (Array.isArray(set?.bonus) ? set.bonus : set?.bonus ? [set.bonus] : []);
+
+function renderBonus(block, set, timed, kgStep = 2.5) {
+  const box = $("#bonus-set");
+  if (!box) return;
+  const allowed = bonusAllowed(block, set, timed);
+  box.classList.toggle("hidden", !allowed);
+  const list = allowed ? bonusList(set) : [];
+  const open = list.length > 0;
+  $("#bonus-toggle").hidden = open;
+  $("#bonus-toggle").setAttribute("aria-expanded", String(open));
+  $("#bonus-body").hidden = !open;
+  if (!open) { $("#bonus-list").innerHTML = ""; return; }
+  const many = list.length > 1;
+  $("#bonus-title").textContent = t(many ? "bonusTitleMany" : "bonusTitle");
+  const step = String(kgStep);
+  $("#bonus-list").innerHTML = list.map((item, i) => `<div class="bonus-row" data-bonus-row="${i}">
+      <div class="bonus-row-head"><b>${escapeHtml(many ? t("bonusN", { n: i + 1 }) : t("bonusShort"))}</b>
+        <button type="button" class="bonus-x" data-bonus-del="${i}" aria-label="${escapeHtml(t("bonusRemoveN", { n: i + 1 }))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="bonus-inputs">
+        <div class="stepper-field"><label class="label" for="bonus-reps-${i}">${escapeHtml(t("fillReps"))}</label>
+          <div class="stepper stepper-sm">
+            <button type="button" class="stepper-btn" data-step-for="bonus-reps-${i}" data-step="-1" aria-label="${escapeHtml(t("lessReps"))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+            <input id="bonus-reps-${i}" class="input input-big" type="number" inputmode="numeric" min="0" step="1" value="${Number(item.reps) || 0}" data-bonus-field="${i}:reps">
+            <button type="button" class="stepper-btn" data-step-for="bonus-reps-${i}" data-step="1" aria-label="${escapeHtml(t("moreReps"))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          </div></div>
+        <div class="stepper-field"><label class="label" for="bonus-weight-${i}">${escapeHtml(t("fillWeight"))}</label>
+          <div class="stepper stepper-sm">
+            <button type="button" class="stepper-btn" data-step-for="bonus-weight-${i}" data-step="-${step}" aria-label="${escapeHtml(t("lessWeightN", { kg: step.replace(".", ",") }))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+            <input id="bonus-weight-${i}" class="input input-big" type="number" inputmode="decimal" min="0" step="0.5" value="${Number(item.weight) || 0}" data-bonus-field="${i}:weight">
+            <button type="button" class="stepper-btn" data-step-for="bonus-weight-${i}" data-step="${step}" aria-label="${escapeHtml(t("moreWeightN", { kg: step.replace(".", ",") }))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          </div></div>
+      </div>
+      <div class="gauge gauge-sm" data-gauge="b${i}">${Number(item.reps) > 0 ? gaugeHtml(`b${i}`, Number(item.reps), item.hard) : ""}</div>
+    </div>`).join("");
+  $("#bonus-more").hidden = list.length >= MAX_BONUS;
+}
+
+function rerenderBonus() {
+  const block = getCurrentBlock(state.workout);
+  const set = getCurrentSet(state.workout);
+  const exercise = block && getExerciseById(block.exerciseId, state.exercises);
+  renderBonus(block, set, isTimed(exercise), weightStep(exercise));
+}
+
+/** + : une série secondaire de plus, plus légère que la dernière (dégressif) ; 0 : tout retirer */
+function addBonus() {
+  const set = state.workout && getCurrentSet(state.workout);
+  if (!set) return;
+  const list = bonusList(set);
+  if (list.length >= MAX_BONUS) return;
+  const from = list[list.length - 1];
+  const reps = from ? Number(from.reps) : (Number($("#guided-reps-input").value) || Number(set.targetReps) || 0);
+  const weight = from ? Number(from.weight) : (Number($("#guided-weight-input").value) || 0);
+  set.bonus = [...list, { reps: from ? Math.max(3, reps) : dropRepsFrom(reps), weight: dropWeightFrom(weight) }];
+  persistWorkout();
+  rerenderBonus();
+  $(`#bonus-reps-${set.bonus.length - 1}`)?.closest(".bonus-row")?.querySelector(".bonus-x")?.focus({ preventScroll: true });
+}
+
+function removeBonus(index = null) {
+  const set = state.workout && getCurrentSet(state.workout);
+  if (!set) return;
+  const list = bonusList(set).filter((_, i) => index != null && i !== index);
+  if (list.length) set.bonus = list; else delete set.bonus;
+  persistWorkout();
+  rerenderBonus();
+  if (!list.length) $("#bonus-toggle")?.focus({ preventScroll: true });
+}
+
+function onBonusInput(event) {
+  const field = event.target.closest("[data-bonus-field]");
+  const set = state.workout && getCurrentSet(state.workout);
+  if (!field || !set) return;
+  const [i, key] = field.dataset.bonusField.split(":");
+  const list = bonusList(set);
+  const item = list[Number(i)];
+  if (!item) return;
+  const value = Math.max(0, Number(field.value) || 0);
+  item[key] = key === "reps" ? Math.round(value) : value;
+  set.bonus = list;
+  persistWorkout();
+  // le nombre de reps change la jauge de cette série
+  if (key === "reps") paintGauge($(`[data-gauge="b${i}"]`), `b${i}`, item.reps, item.hard);
+}
+
+/** Jauge touchée (série en cours ou série secondaire) : position 1…reps = dur à partir de cette rep, reps + 1 = facile */
+function onGauge(key, position) {
+  const set = state.workout && getCurrentSet(state.workout);
+  if (!set) return;
+  if (key === "main") {
+    const reps = Math.max(0, Math.round(Number($("#guided-reps-input").value) || 0));
+    if (!reps) return;
+    set.hard = Number(position) > reps ? 0 : Math.max(1, Number(position));
+    persistWorkout();
+    renderMainGauge();
+  } else {
+    const i = Number(key.slice(1));
+    const list = bonusList(set);
+    const item = list[i];
+    if (!item || !(item.reps > 0)) return;
+    item.hard = Number(position) > item.reps ? 0 : Math.max(1, Number(position));
+    set.bonus = list;
+    persistWorkout();
+    paintGauge($(`[data-gauge="b${i}"]`), key, item.reps, item.hard);
+  }
+}
+
 function handleNext() {
   if (!state.workout) return;
 
-  const snapshot = snapshotWorkout();
   const reps = Number($("#guided-reps-input").value);
   const weight = Number($("#guided-weight-input").value);
   const exerciseBefore = state.workout.currentExerciseIndex;
   const setBefore = state.workout.currentSetIndex;
-  const kindBefore = getCurrentSet(state.workout)?.kind;
+  const current = getCurrentSet(state.workout);
+  const hard = current?.hard;
+  const bonus = bonusList(current).filter(item => Number(item.reps) > 0);
+  if (current) { delete current.bonus; delete current.hard; delete current.draft; }
   completeCurrentSet(state.workout, reps, weight);
-  state.lastSet = { snapshot, block: exerciseBefore, set: setBefore, key: workoutPrint(state.workout) };
-  // pendant le repos : « + Série secondaire » repart de cette série (si elle était chargée)
-  state.dropFrom = weight > 0 && kindBefore !== "warmup" ? { block: exerciseBefore, set: setBefore } : null;
-  // pendant le repos : à quelle rep c'est devenu dur (séries de travail), et mouvement propre ? (fin d'exercice)
-  state.feelFor = kindBefore !== "warmup" && kindBefore !== "drop" && reps > 0 ? { block: exerciseBefore, set: setBefore, reps } : null;
+  const doneSet = state.workout.blocks[exerciseBefore]?.sets?.[setBefore];
+  // la difficulté notée pendant la saisie
+  if (doneSet && hard != null && reps > 0) setFeel(state.workout, exerciseBefore, setBefore, easyFromHard(hard, reps));
+  // les séries secondaires ouvertes sous la série : enregistrées tout de suite, juste après elle, dans l'ordre
+  bonus.forEach((item, i) => addDoneDropSet(state.workout, exerciseBefore, setBefore + i, {
+    reps: item.reps, weight: item.weight, easy: item.hard == null ? null : easyFromHard(item.hard, Number(item.reps) || 0), at: doneSet?.at
+  }));
   const doneBlock = state.workout.blocks[exerciseBefore];
   const doneExercise = doneBlock && getExerciseById(doneBlock.exerciseId, state.exercises);
   state.formFor = doneBlock && !doneBlock.sets.some(s => s.status === "pending")
@@ -3800,18 +4032,16 @@ function handleNext() {
   // une baisse de charge, ou le second exercice d'un enchaînement, se fait sans repos
   if (isWorkoutComplete(state.workout) || state.workout.chain || getCurrentSet(state.workout)?.kind === "drop") stopRest();
   else startRest(getCurrentBlock(state.workout)?.restSeconds || 60);
+  // pas de message « série enregistrée » : la ligne « série précédente » en bas le montre déjà
   renderWorkout();
-  offerUndo(snapshot, t("setDone"));
 }
 
 function skipSetFlow() {
   if (!state.workout) return;
-  const snapshot = snapshotWorkout();
-  const block = state.workout.currentExerciseIndex, set = state.workout.currentSetIndex;
+  const current = getCurrentSet(state.workout);
+  if (current) { delete current.bonus; delete current.hard; delete current.draft; }
   skipCurrentSet(state.workout);
-  state.lastSet = { snapshot, block, set, key: workoutPrint(state.workout) };
   renderWorkout();
-  offerUndo(snapshot, t("setSkipped"));
 }
 
 function skipExerciseFlow() {
@@ -3830,7 +4060,6 @@ function startRest(seconds) {
   document.body.classList.add("resting");
   state.restEndsAt = Date.now() + seconds * 1000;
   $("#rest-bar").classList.remove("hidden");
-  $("#rest-drop-btn")?.classList.toggle("hidden", !state.dropFrom);
   renderSetCheck();
   state.restInterval = setInterval(tickRest, 500);
   tickRest();
@@ -3875,30 +4104,13 @@ function stopRest() {
   if (rest) rest.textContent = "";
 }
 
-/* ─── La série qu'on vient de faire : difficulté, propreté, « Annuler » ───
-   Affichée sous le repos et jusqu'à la série suivante (même repos fini ou passé). */
-
-/** Empreinte de la séance : si elle a bougé depuis la dernière série, on ne l'annule plus (le toast s'en charge) */
-function workoutPrint(w) {
-  return w ? JSON.stringify([w.id || "", w.currentExerciseIndex, w.currentSetIndex, w.blocks.map(b => [b.exerciseId, b.sets.map(s => `${s.status}:${s.kind || ""}`)])]) : "";
-}
+/* ─── En bas : la série précédente, et « Revenir » ───
+   Dès la première série, une ligne rappelle la série d'avant (et sa difficulté) avec « Revenir » :
+   elle redevient la série en cours, pour la corriger, la refaire ou la passer. Ça se répète série après série.
+   Après la dernière série d'un exercice qui monterait de charge : « mouvement propre ? ». */
 
 function clearSetCheck() {
-  state.lastSet = null;
-  state.feelFor = null;
   state.formFor = null;
-  state.dropFrom = null;
-}
-
-/** Les chiffres sous la jauge : 1 … reps, puis ✓ (facile jusqu'au bout). Ceux à partir de la rep dure en orange */
-function feelTicks(reps, easy) {
-  const many = reps > 20;
-  return Array.from({ length: reps + 1 }, (_, i) => {
-    const pos = i + 1;
-    const label = pos > reps ? "✓" : many && pos !== 1 && pos !== reps && pos % 5 ? "·" : String(pos);
-    const cls = easy == null ? "" : pos === easy + 1 ? " is-on" : pos > easy + 1 && pos <= reps ? " is-hard" : "";
-    return `<span class="rf-tick${cls}" data-feel-pos="${pos}">${label}</span>`;
-  }).join("");
 }
 
 function setTitle(blockIndex, setIndex) {
@@ -3906,49 +4118,36 @@ function setTitle(blockIndex, setIndex) {
   const set = block?.sets?.[setIndex];
   if (!set) return "";
   const exercise = getExerciseById(block.exerciseId, state.exercises);
-  const n = set.kind === "drop" ? t("dropShort") : `S${setIndex + 1}`;
+  const n = set.kind === "drop" ? t("dropShort") : `S${setNumber(block, setIndex)}`;
   const what = set.status === "skipped" ? t("setChipSkipped") : setLabel(set, isTimed(exercise));
   // l'exercice est fini : on rappelle duquel on parle
   const name = blockIndex !== state.workout.currentExerciseIndex ? `${exerciseNameById(block.exerciseId)} · ` : "";
   return `${name}${n} · ${what}`;
 }
 
+/** « S2 · 9 × 110 kg · dur à partir de la rep 6 + 2 séries secondaires » */
+function stepTitle(step) {
+  const block = state.workout?.blocks?.[step.b];
+  const set = block?.sets?.[step.s];
+  if (!set) return "";
+  const drops = step.group.length - 1;
+  const feel = set.status === "done" && Number.isFinite(set.easy) ? ` · ${feelText(set.easy, Number(set.reps) || 0)}` : "";
+  const more = drops > 0 ? ` + ${drops} ${t("dropShort")}` : "";
+  return `${setTitle(step.b, step.s)}${more}${feel}`;
+}
+
 function renderSetCheck() {
   const box = $("#set-check");
   if (!box) return;
   const w = state.workout;
-  const last = state.lastSet;
-  const lastDone = last && w?.blocks?.[last.block]?.sets?.[last.set];
-  const canUndo = !!(lastDone && lastDone.status !== "pending" && last.key === workoutPrint(w));
-  const f = state.feelFor;
-  const feelSet = f && w?.blocks?.[f.block]?.sets?.[f.set];
-  const showFeel = !!(feelSet && feelSet.status === "done");
+  const prev = w && !isWorkoutComplete(w) ? lastStep(w) : null;
   const showForm = state.formFor != null && !!w?.blocks?.[state.formFor];
-  const show = !!w && (canUndo || showFeel || showForm);
+  const show = !!w && (!!prev || showForm);
   box.classList.toggle("hidden", !show);
   if (!show) return;
-
-  const ref = canUndo ? last : showFeel ? f : null;
-  $("#set-check-title").textContent = ref ? setTitle(ref.block, ref.set) : "";
-  $("#set-undo-btn").classList.toggle("hidden", !canUndo);
-
-  const feel = $("#rest-feel"), range = $("#rest-feel-range");
-  feel.classList.toggle("hidden", !showFeel);
-  if (showFeel) {
-    const reps = Number(feelSet.reps) || f.reps;
-    const known = Number.isFinite(feelSet.easy);
-    // positions 1 → reps : dur à partir de cette rep ; la dernière (reps + 1) : facile jusqu'au bout
-    range.min = "1";
-    range.max = String(reps + 1);
-    if (document.activeElement !== range || !known) range.value = String(known ? feelSet.easy + 1 : reps + 1);
-    range.classList.toggle("is-untouched", !known);
-    $("#rest-feel-q").textContent = px("feelQ");
-    const value = $("#rest-feel-value");
-    value.textContent = known ? feelText(feelSet.easy, reps) : px("feelNotYet");
-    value.classList.toggle("is-set", known);
-    range.setAttribute("aria-valuetext", known ? feelText(feelSet.easy, reps) : px("feelNotYet"));
-    $("#rest-feel-ticks").innerHTML = feelTicks(reps, known ? feelSet.easy : null);
-  }
+  $("#set-check-kicker").hidden = !prev;
+  $("#set-check-title").textContent = prev ? stepTitle(prev) : "";
+  $("#set-undo-btn").classList.toggle("hidden", !prev);
 
   const form = $("#rest-form");
   form.classList.toggle("hidden", !showForm);
@@ -3963,30 +4162,30 @@ function renderSetCheck() {
   }
 }
 
-/** « Annuler » : la dernière série validée (ou passée) redevient la série en cours */
-function undoLastSet() {
-  const last = state.lastSet;
-  if (!last || !state.workout || last.key !== workoutPrint(state.workout)) return;
-  state.workout = last.snapshot;
+/** « Revenir » : la série d'avant redevient la série en cours, avec ce qui avait été noté */
+function goBackSet() {
+  if (!state.workout || !stepBack(state.workout)) return;
   clearSetCheck();
   stopRest();
+  persistWorkout();
+  if (state.activeView !== "workout") setView("workout");
   renderWorkout();
-  showToast(t("setUndone"));
+  const card = $("#view-workout .guided-card");
+  if (card && card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }
 
-/** Avant d'enregistrer la séance : la jauge de la dernière série (pas de repos après elle)
-    et « mouvement propre ? » pour les exercices qui ont gagné une charge sans que la question ait pu être posée */
-function askBeforeFinish(done) {
+/** Avant d'enregistrer la séance : « mouvement propre ? » pour les exercices qui ont gagné une charge
+    sans que la question ait pu être posée, et « Revenir à la série précédente » si on a validé par erreur.
+    always : juste après la dernière série (on peut encore revenir) ; sinon (bouton Arrêter) seulement s'il y a une question. */
+function askBeforeFinish(done, { always = false } = {}) {
   const w = state.workout;
   if (!w || state.endSheetOpen) return;
   if (w.endAsked) { done(); return; }
-  const f = state.feelFor;
-  const feelSet = f && w.blocks[f.block]?.sets?.[f.set];
-  const needFeel = feelSet && feelSet.status === "done" && !Number.isFinite(feelSet.easy) && (Number(feelSet.reps) || 0) > 0;
   const forms = w.blocks.map((block, index) => ({ block, index })).filter(({ block }) => !block.form && !block.formAsked
     && block.sets.some(set => set.status === "done")
     && wouldGoUp({ exercise: getExerciseById(block.exerciseId, state.exercises), block, range: block.range || { min: 8, max: 12 } }));
-  if (!needFeel && !forms.length) { done(); return; }
+  const canBack = !!lastStep(w);
+  if (!forms.length && !(always && canBack)) { done(); return; }
   w.endAsked = true;
   persistWorkout();
   state.endSheetOpen = true;
@@ -3996,44 +4195,20 @@ function askBeforeFinish(done) {
     if (!finished) { finished = true; done(); }
   } });
   const name = block => escapeHtml(exerciseNameById(block.exerciseId));
-  const reps = needFeel ? Number(feelSet.reps) || 0 : 0;
-  // appui par erreur sur la dernière série : on peut encore revenir en arrière
-  const undoable = !!(state.lastSet && state.lastSet.key === workoutPrint(w));
   sheet.innerHTML = `<div class="tl-sheet-inner end-q">
     <h2 id="end-q-title" class="tl-sheet-title" tabindex="-1">${escapeHtml(px("endTitle"))}</h2>
-    ${needFeel ? `<div class="rest-feel end-q-feel">
-      <label class="rest-feel-q" for="end-feel-range">${escapeHtml(px("feelQ"))} <span class="end-q-ex">${name(w.blocks[f.block])}</span></label>
-      <input id="end-feel-range" class="rest-feel-range is-untouched" type="range" min="1" max="${reps + 1}" step="1" value="${reps + 1}" aria-valuetext="${escapeHtml(px("feelNotYet"))}">
-      <div class="rest-feel-ticks end-feel-ticks" aria-hidden="true">${feelTicks(reps, null)}</div>
-      <p class="rest-feel-value end-feel-value">${escapeHtml(px("feelNotYet"))}</p>
-    </div>` : ""}
     ${forms.length ? `<p class="end-q-sub">${escapeHtml(px("formQ"))} <span>${escapeHtml(px("formHint"))}</span></p>
     <ul class="end-q-forms">${forms.map(({ block, index }) => `<li class="rest-form"><b class="end-q-ex">${name(block)}</b>
       <span class="rest-form-btns"><button type="button" class="btn btn-surface btn-sm" data-end-form="${index}" data-v="ok" aria-pressed="false">${escapeHtml(px("formOk"))}</button><button type="button" class="btn btn-surface btn-sm" data-end-form="${index}" data-v="fix" aria-pressed="false">${escapeHtml(px("formFix"))}</button></span></li>`).join("")}</ul>` : ""}
     <button type="button" class="btn btn-primary btn-grow end-q-done">${escapeHtml(px("endDone"))}</button>
-    ${undoable ? `<button type="button" class="set-undo end-q-undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>${escapeHtml(t("undoLast"))}</span></button>` : ""}
+    ${canBack ? `<button type="button" class="set-undo end-q-undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>${escapeHtml(t("backToPrev"))}</span></button>` : ""}
   </div>`;
   sheet.querySelector("#end-q-title")?.focus();
-  const endFeel = value => {
-    const range = sheet.querySelector("#end-feel-range");
-    setFeel(w, f.block, f.set, Number(value) - 1);
-    range.value = String(value);
-    range.classList.remove("is-untouched");
-    const text = feelText(feelSet.easy, reps);
-    const out = sheet.querySelector(".end-feel-value");
-    out.textContent = text;
-    out.classList.add("is-set");
-    range.setAttribute("aria-valuetext", text);
-    sheet.querySelector(".end-feel-ticks").innerHTML = feelTicks(reps, feelSet.easy);
-  };
-  sheet.querySelector("#end-feel-range")?.addEventListener("input", event => endFeel(event.target.value));
   sheet.addEventListener("click", event => {
-    const tick = event.target.closest(".end-feel-ticks [data-feel-pos]");
-    if (tick) { endFeel(tick.dataset.feelPos); return; }
     if (event.target.closest(".end-q-undo")) {
       finished = true;
       close();
-      undoLastSet();
+      goBackSet();
       return;
     }
     const button = event.target.closest("[data-end-form]");
@@ -4046,16 +4221,6 @@ function askBeforeFinish(done) {
   });
 }
 
-function onFeelInput(event) {
-  const f = state.feelFor;
-  if (!f || !state.workout) return;
-  const set = state.workout.blocks?.[f.block]?.sets?.[f.set];
-  if (!set) return;
-  setFeel(state.workout, f.block, f.set, Number(event.target.value) - 1);
-  persistWorkout();
-  renderSetCheck();
-}
-
 function onFormSet(value) {
   if (state.formFor == null || !state.workout) return;
   setForm(state.workout, state.formFor, value);
@@ -4063,31 +4228,6 @@ function onFormSet(value) {
   showToast(px(value === "fix" ? "formSavedFix" : "formSavedOk"));
   state.formFor = null;
   renderSetCheck();
-}
-
-/** Pendant le repos : enchaîner une série secondaire après la série qu'on vient de valider */
-function dropAfterDoneSet() {
-  if (!state.workout || !state.dropFrom) return;
-  const snapshot = snapshotWorkout();
-  const set = addDropSet(state.workout, state.dropFrom.block, state.dropFrom.set);
-  state.dropFrom = null;
-  if (!set) return;
-  stopRest();
-  renderWorkout();
-  offerUndo(snapshot, t("dropAdded", { weight: String(set.weight).replace(".", ",") }));
-}
-
-/** Avant de faire la série : prévoir une série secondaire juste après (charge tirée de la saisie) */
-function dropAfterCurrentSet() {
-  if (!state.workout) return;
-  const weight = Number($("#guided-weight-input").value) || 0;
-  const reps = Number($("#guided-reps-input").value) || 0;
-  if (weight <= 0) { showToast(t("dropNeedsWeight")); return; }
-  const snapshot = snapshotWorkout();
-  const set = addDropSet(state.workout, state.workout.currentExerciseIndex, state.workout.currentSetIndex, { weight, reps });
-  if (!set) return;
-  renderWorkout();
-  offerUndo(snapshot, t("dropPlanned", { weight: String(set.weight).replace(".", ",") }));
 }
 
 function addRest(seconds) {
@@ -4449,6 +4589,8 @@ function applySavedWorkout(entry) {
   if (draft && draft.exercise === state.workout.currentExerciseIndex && draft.set === state.workout.currentSetIndex) {
     if (draft.reps !== "" && draft.reps != null) $("#guided-reps-input").value = draft.reps;
     if (draft.weight !== "" && draft.weight != null) $("#guided-weight-input").value = draft.weight;
+    renderMainGauge();
+    renderWorkoutTools();
   }
   const restLeft = entry.restEndsAt ? Math.round((entry.restEndsAt - Date.now()) / 1000) : 0;
   if (restLeft > 0) startRest(restLeft);
@@ -4511,9 +4653,25 @@ function openSessionMap() {
     onEdit: (blockIndex, setIndex, patch) => {
       if (!updateSet(state.workout, blockIndex, setIndex, patch)) return;
       persistWorkout();
-      showToast(t("wmEdited", { n: setIndex + 1 }));
+      showToast(t("wmEdited", { n: setNumber(state.workout.blocks[blockIndex], setIndex) }));
     },
     onAddExercise: () => openExercisePicker("add"),
+    onRemove: blockIndex => {
+      if (!state.workout) return false;
+      if (state.workout.blocks.length < 2) { showToast(t("wmKeepOne")); return false; }
+      const snapshot = snapshotWorkout();
+      const name = exerciseNameById(state.workout.blocks[blockIndex]?.exerciseId);
+      if (!removeBlock(state.workout, blockIndex)) return false;
+      clearSetCheck();
+      persistWorkout();
+      showToast(t("wmRemoved", { name }), { label: t("undo"), onClick: () => { state.workout = snapshot; persistWorkout(); refreshWorkoutMap(); } });
+      return true;
+    },
+    onMove: (from, to) => {
+      if (!state.workout || !moveBlock(state.workout, from, to)) return false;
+      persistWorkout();
+      return true;
+    },
     onSuperset: blockIndex => {
       if (!state.workout) return;
       const on = toggleSuperset(state.workout, blockIndex);
@@ -4582,9 +4740,12 @@ function compareWithLastTime(ex, done, previousLogs, log = null) {
   const last = findLatestExerciseLog(ex.exerciseId, previousLogs, log ? { sessionName: log.sessionName, programId: log.programId } : null);
   const lastWork = (last?.sets || []).filter(set => set.status === "done" && set.kind !== "warmup");
   const lastBest = lastWork.length ? Math.max(...lastWork.map(score)) : null;
+  // fait bien plus tard dans la séance que la dernière fois : un peu moins, c'est normal
+  const later = ex.pos != null && last?.pos != null && Number(ex.pos) >= Number(last.pos) + 2;
   return {
     name: exercise ? getExerciseName(exercise) : ex.exerciseName,
     best: setLabel(best, timed),
+    later,
     delta: lastBest === null ? null : score(best) - lastBest,
     unit: loaded ? "kg" : timed ? "s" : t("recapRepsShort")
   };
@@ -4649,7 +4810,8 @@ function openRecap(recap) {
               : c.delta < 0 ? `<i class="cmp-down">${kg(c.delta).replace("-", "−")} ${escapeHtml(c.unit)}</i>`
               : `<i class="cmp-same">${escapeHtml(t("recapSame"))}</i>`;
             const record = recordNames.has(c.name) ? `<em class="cmp-record">${escapeHtml(t("recordPr"))}</em>` : "";
-            return `<li><span>${escapeHtml(c.name)}${record}</span><b>${escapeHtml(c.best)}</b>${tag}</li>`;
+            const later = c.later && c.delta !== null && c.delta <= 0 ? `<small class="cmp-later">${escapeHtml(t("recapLater"))}</small>` : "";
+            return `<li><span>${escapeHtml(c.name)}${record}${later}</span><b>${escapeHtml(c.best)}</b>${tag}</li>`;
           }).join("")}</ul>
           ${recap.compare.length > 5 ? `<p class="recap-more">${escapeHtml(t("recapMoreExercises", { count: recap.compare.length - 5, plural: recap.compare.length - 5 > 1 ? "s" : "" }))}</p>` : ""}
         </div>` : ""}

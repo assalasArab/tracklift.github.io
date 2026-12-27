@@ -1,6 +1,6 @@
-import { uid } from "./utils.js?v=20261226g";
-import { getExerciseById } from "./exercises.js?v=20261226g";
-import { planNext, repRangeFor, isTimedExercise } from "./progression.js?v=20261226g";
+import { uid } from "./utils.js?v=20261227a";
+import { getExerciseById } from "./exercises.js?v=20261227a";
+import { planNext, repRangeFor, isTimedExercise } from "./progression.js?v=20261227a";
 function getRestBase(exercise) {
   const focus = exercise?.muscle_focus;
   const type = exercise?.type;
@@ -23,19 +23,128 @@ export function dropWeightFrom(weight) {
   const step = w >= 20 ? 2.5 : 0.5;
   return Math.max(step, Math.floor((w * 0.8) / step) * step);
 }
-const dropRepsFrom = reps => Math.max(3, Math.round((Number(reps) || 0) / 2));
+export const dropRepsFrom = reps => Math.max(3, Math.round((Number(reps) || 0) / 2));
 
-/** Ajoute une série secondaire juste après la série donnée (faite ou à faire) et y place la séance */
-export function addDropSet(workout, blockIndex, afterIndex, { weight, reps } = {}) {
+/** Ordre dans lequel les exercices ont vraiment été faits (heure de leur première série faite ; sinon leur place)
+    → Map(place dans la séance → rang 0, 1, 2…), seulement pour les exercices avec au moins une série faite */
+/** Numéro affiché d'une série : les séries secondaires ne comptent pas (S1, Sec., Sec., S2…) */
+export function setNumber(block, index) {
+  return (block?.sets || []).slice(0, index + 1).filter(set => set.kind !== "drop").length;
+}
+
+export const workSetCount = block => (block?.sets || []).filter(set => set.kind !== "drop").length;
+
+export function exerciseOrder(workout) {
+  const started = (workout?.blocks || []).map((block, index) => {
+    const times = block.sets.filter(set => set.status === "done").map(set => Number(set.at) || 0);
+    return times.length ? { index, at: Math.min(...times) || Infinity } : null;
+  }).filter(Boolean);
+  started.sort((a, b) => (a.at - b.at) || (a.index - b.index));
+  return new Map(started.map((item, rank) => [item.index, rank]));
+}
+
+/** Un enchaînement n'a de sens qu'entre deux exercices voisins */
+function tidySupersets(workout) {
+  const blocks = workout.blocks;
+  blocks.forEach((block, i) => {
+    if (block.superset && blocks[i - 1]?.superset !== block.superset && blocks[i + 1]?.superset !== block.superset) delete block.superset;
+  });
+}
+
+/** Vue d'ensemble : retirer un exercice (jamais le dernier) ; la séance reprend au bon endroit */
+export function removeBlock(workout, index) {
+  const blocks = workout?.blocks;
+  if (!blocks?.[index] || blocks.length < 2) return false;
+  const current = blocks[workout.currentExerciseIndex] || null;
+  blocks.splice(index, 1);
+  tidySupersets(workout);
+  delete workout.chain;
+  if (current && blocks.includes(current)) workout.currentExerciseIndex = blocks.indexOf(current);
+  else moveToNextPending(workout, index - 1);
+  return true;
+}
+
+/** Vue d'ensemble : changer l'ordre des exercices ; l'exercice en cours reste celui en cours */
+export function moveBlock(workout, from, to) {
+  const blocks = workout?.blocks;
+  if (!blocks?.[from] || to < 0 || to >= blocks.length || from === to) return false;
+  const current = blocks[workout.currentExerciseIndex] || null;
+  const [block] = blocks.splice(from, 1);
+  blocks.splice(to, 0, block);
+  tidySupersets(workout);
+  if (current) workout.currentExerciseIndex = blocks.indexOf(current);
+  return true;
+}
+
+/** La dernière série validée ou passée, la plus récente : { b, s, at, group } (group : ses séries validées
+    ou passées au même moment, séries secondaires comprises), sinon null */
+export function lastStep(workout) {
+  const blocks = workout?.blocks || [];
+  let best = null;
+  blocks.forEach((block, b) => block.sets.forEach((set, s) => {
+    if (set.status !== "pending" && Number(set.at) > 0 && (!best || set.at > best.at)) best = { b, s, at: set.at };
+  }));
+  if (best) {
+    const sets = blocks[best.b].sets;
+    const group = sets.map((set, s) => (set.at === best.at && set.status !== "pending" ? s : -1)).filter(s => s >= 0);
+    return { ...best, s: group[0], group };
+  }
+  // séance commencée avant cette version (pas d'heure) : la série juste avant celle en cours
+  let b = Math.min(workout.currentExerciseIndex, blocks.length - 1);
+  let s = workout.currentExerciseIndex >= blocks.length ? (blocks[b]?.sets.length || 0) : workout.currentSetIndex;
+  while (b >= 0) {
+    for (let i = s - 1; i >= 0; i--) if (blocks[b].sets[i].status !== "pending") return { b, s: i, at: 0, group: [i] };
+    b -= 1;
+    s = blocks[b]?.sets.length || 0;
+  }
+  return null;
+}
+
+/** « Revenir à la série précédente » : la dernière série validée ou passée redevient la série en cours,
+    avec ce qui avait été noté (reps, poids, difficulté) pour le corriger, la refaire ou la passer.
+    Les séries secondaires validées avec elle reviennent dans son panneau. Peut se répéter série après série. */
+export function stepBack(workout) {
+  const blocks = workout?.blocks || [];
+  const best = lastStep(workout);
+  if (!best) return null;
+  const block = blocks[best.b];
+  const group = best.group.map(s => block.sets[s]);
+  // séries secondaires ajoutées avec elle : retirées de la liste, remises dans le panneau
+  const extras = group.filter((set, i) => i > 0 && set.kind === "drop" && set.added && set.status === "done");
+  // difficulté notée (reps faciles) → rep où c'est devenu dur, comme sur la jauge (0 = facile jusqu'au bout)
+  const hardOf = set => (Number.isFinite(set.easy) ? (set.easy >= (Number(set.reps) || 0) ? 0 : set.easy + 1) : null);
+  const bonus = extras.map(set => ({ reps: Number(set.reps) || 0, weight: Number(set.weight) || 0, ...(hardOf(set) != null ? { hard: hardOf(set) } : {}) }));
+  block.sets = block.sets.filter(set => !extras.includes(set));
+  let first = -1;
+  for (const set of group) {
+    if (extras.includes(set)) continue;
+    if (set.status === "done") {
+      set.draft = { reps: Number(set.reps) || 0, weight: Number(set.weight) || 0 };
+      if (hardOf(set) != null) set.hard = hardOf(set);
+    }
+    set.status = "pending";
+    delete set.at;
+    delete set.easy;
+    if (first < 0) first = block.sets.indexOf(set);
+  }
+  if (bonus.length && first >= 0) block.sets[first].bonus = bonus;
+  delete workout.chain;
+  delete workout.endAsked;
+  workout.currentExerciseIndex = best.b;
+  workout.currentSetIndex = Math.max(0, first);
+  return { block: best.b, set: workout.currentSetIndex };
+}
+
+/** Série secondaire notée en même temps que la série en cours : ajoutée, déjà faite, juste après elle */
+export function addDoneDropSet(workout, blockIndex, afterIndex, { weight, reps, easy, at } = {}) {
   const block = workout?.blocks?.[blockIndex];
-  const from = block?.sets?.[afterIndex];
-  const baseWeight = weight ?? from?.weight;
-  if (!from || !(Number(baseWeight) > 0)) return null;
-  const target = dropRepsFrom(reps ?? from.reps ?? from.targetReps);
-  const set = { targetReps: target, reps: target, weight: dropWeightFrom(baseWeight), status: "pending", kind: "drop", added: true };
+  const r = Math.max(0, Math.round(Number(reps) || 0));
+  if (!block?.sets?.[afterIndex] || !r) return null;
+  const set = { targetReps: r, reps: r, weight: Math.max(0, Number(weight) || 0), status: "done", kind: "drop", added: true, at: Number(at) || Date.now() };
+  if (Number.isFinite(easy)) set.easy = Math.max(0, Math.min(r, Math.round(easy)));
   block.sets.splice(afterIndex + 1, 0, set);
-  // après une série faite, on enchaîne tout de suite ; avant, la série en cours ne change pas
-  if (from.status === "done") { workout.currentExerciseIndex = blockIndex; workout.currentSetIndex = afterIndex + 1; }
+  // la série en cours glisse d'un cran si elle était après
+  if (workout.currentExerciseIndex === blockIndex && workout.currentSetIndex > afterIndex) workout.currentSetIndex += 1;
   return set;
 }
 
@@ -62,13 +171,13 @@ function applyPlannedDrops(sets, planned) {
 }
 
 /** Séries proposées pour un exercice + la phrase qui explique pourquoi (advice) et la fourchette de reps */
-function suggestBlock(exercise, sessionLogs, context, planned) {
+function suggestBlock(exercise, sessionLogs, context, planned, position = null) {
   const range = repRangeFor({ profile: profileSource(), planned });
   const history = findExerciseHistory(exercise?.id, sessionLogs, context, 8);
   // les séries ajoutées pendant une séance (série oubliée, série secondaire en plus) ne deviennent pas la règle
   const usable = history.length && (history[0].ex.sets || []).some(item => !item.added);
   if (usable) {
-    const { sets, advice } = planNext({ exercise, history, range });
+    const { sets, advice } = planNext({ exercise, history, range, position });
     return { sets: applyPlannedDrops(sets, planned), advice, range };
   }
   return { sets: applyPlannedDrops(firstSets(exercise, planned, range), planned), advice: null, range };
@@ -138,8 +247,8 @@ export function findLatestExerciseLog(exerciseId, sessionLogs, context = null) {
 }
 export function buildWorkoutFromExercises({ sessionName, type, exerciseIds, exercises, sessionLogs, plan, programId = null }) {
   const orderedExercises = exerciseIds.map(id => getExerciseById(id, exercises)).filter(Boolean);
-  const blocks = orderedExercises.map(exercise => {
-    const { sets, advice, range } = suggestBlock(exercise, sessionLogs, { sessionName, programId }, plan?.[exercise.id]);
+  const blocks = orderedExercises.map((exercise, position) => {
+    const { sets, advice, range } = suggestBlock(exercise, sessionLogs, { sessionName, programId }, plan?.[exercise.id], position);
     return { exerciseId: exercise.id, restSeconds: getRestBase(exercise), sets, ...(advice ? { advice } : {}), range: { min: range.min, max: range.max } };
   });
   return { id: uid(), sessionName, type, mode: "guided", currentExerciseIndex: 0, currentSetIndex: 0, startedAt: Date.now(), blocks };
@@ -244,12 +353,13 @@ export function updateSet(workout, blockIndex, setIndex, { reps, weight, markDon
   if (markDone) set.status = "done";
   return set;
 }
-export function completeCurrentSet(workout, reps, weight) { const set = getCurrentSet(workout); if (!set) return workout; set.reps = Number(reps) || 0; set.weight = Number(weight) || 0; set.status = "done"; goNext(workout); return workout; }
-export function skipCurrentSet(workout) { const set = getCurrentSet(workout); if (!set) return workout; set.status = "skipped"; goNext(workout); return workout; }
-export function skipCurrentExercise(workout) { const block = getCurrentBlock(workout); if (!block) return workout; block.sets.forEach(set => { if (set.status === "pending") set.status = "skipped"; }); moveToNextPending(workout, workout.currentExerciseIndex); return workout; }
+export function completeCurrentSet(workout, reps, weight) { const set = getCurrentSet(workout); if (!set) return workout; set.reps = Number(reps) || 0; set.weight = Number(weight) || 0; set.status = "done"; set.at = Date.now(); goNext(workout); return workout; }
+export function skipCurrentSet(workout) { const set = getCurrentSet(workout); if (!set) return workout; set.status = "skipped"; set.at = Date.now(); goNext(workout); return workout; }
+export function skipCurrentExercise(workout) { const block = getCurrentBlock(workout); if (!block) return workout; const at = Date.now(); block.sets.forEach(set => { if (set.status === "pending") { set.status = "skipped"; set.at = at; } }); moveToNextPending(workout, workout.currentExerciseIndex); return workout; }
 export function replaceCurrentExercise(workout, newExerciseId, exercises, sessionLogs) { const nextExercise = getExerciseById(newExerciseId, exercises); const currentBlock = getCurrentBlock(workout); if (!nextExercise || !currentBlock) return workout; if (!currentBlock.added) { const planned = currentBlock.replacedFrom || currentBlock.exerciseId; if (planned === nextExercise.id) delete currentBlock.replacedFrom; else currentBlock.replacedFrom = planned; } currentBlock.exerciseId = nextExercise.id; currentBlock.restSeconds = getRestBase(nextExercise); const next = suggestBlock(nextExercise, sessionLogs, { sessionName: workout.sessionName, programId: workout.programId }); currentBlock.sets = next.sets; if (next.advice) currentBlock.advice = next.advice; else delete currentBlock.advice; currentBlock.range = { min: next.range.min, max: next.range.max }; delete currentBlock.form; workout.currentSetIndex = 0; return workout; }
 export function buildSessionLogFromWorkout(workout, exercises, endedAt = Date.now()) {
-  const completedExercises = workout.blocks.map(block => { const exercise = getExerciseById(block.exerciseId, exercises); return { exerciseId: block.exerciseId, exerciseName: exercise?.name || "exercice", muscleFocus: exercise?.muscle_focus || "other", type: exercise?.type || "other", sets: block.sets.map(item => ({ reps: item.reps, weight: item.weight, targetReps: item.targetReps, status: item.status, ...(item.kind ? { kind: item.kind } : {}), ...(item.added ? { added: true } : {}), ...(Number.isFinite(item.easy) ? { easy: item.easy } : {}) })), restSeconds: block.restSeconds, ...(block.form === "ok" || block.form === "fix" ? { form: block.form } : {}), ...(block.added ? { added: true } : {}), ...(block.replacedFrom ? { replacedFrom: block.replacedFrom } : {}), ...(block.superset ? { superset: block.superset } : {}) }; });
+  const order = exerciseOrder(workout);
+  const completedExercises = workout.blocks.map((block, blockIndex) => { const exercise = getExerciseById(block.exerciseId, exercises); return { exerciseId: block.exerciseId, exerciseName: exercise?.name || "exercice", muscleFocus: exercise?.muscle_focus || "other", type: exercise?.type || "other", sets: block.sets.map(item => ({ reps: item.reps, weight: item.weight, targetReps: item.targetReps, status: item.status, ...(item.kind ? { kind: item.kind } : {}), ...(item.added ? { added: true } : {}), ...(Number.isFinite(item.easy) ? { easy: item.easy } : {}) })), restSeconds: block.restSeconds, ...(block.form === "ok" || block.form === "fix" ? { form: block.form } : {}), ...(block.added ? { added: true } : {}), ...(block.replacedFrom ? { replacedFrom: block.replacedFrom } : {}), ...(block.superset ? { superset: block.superset } : {}), ...(order.has(blockIndex) ? { pos: order.get(blockIndex), of: order.size } : {}) }; });
   return { id: uid(), workoutId: workout.id || null, sessionName: workout.sessionName, type: workout.type, programId: workout.programId || null, date: endedAt, durationMs: Math.max(0, endedAt - workout.startedAt), exercises: completedExercises };
 }
 /** Ajouter un exercice à la séance en cours, juste après l'exercice donné ; renvoie sa place */

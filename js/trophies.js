@@ -4,15 +4,15 @@
    profile.title « <trophée>:<palier> » : le titre choisi (montré aux potes avec « Ton héros »)
    profile.trophies { <trophée>: palier déjà annoncé }
    ═══════════════════════════════════════════════════════════ */
-import { DB } from "./db.js?v=20261226g";
-import { i18n } from "./i18n.js?v=20261226g";
-import { Shop } from "./shop.js?v=20261226g";
-import { levelOf } from "./rpg.js?v=20261226g";
-import { computeStreak } from "./streak.js?v=20261226g";
-import { recordHistory } from "./social-stats.js?v=20261226g";
-import { digest, startOf } from "./history.js?v=20261226g";
-import { openSheet, sheetHead, esc } from "./potes-ui.js?v=20261226g";
-import { showToast } from "./utils.js?v=20261226g";
+import { DB } from "./db.js?v=20261227a";
+import { i18n } from "./i18n.js?v=20261227a";
+import { Shop } from "./shop.js?v=20261227a";
+import { levelOf } from "./rpg.js?v=20261227a";
+import { computeStreak } from "./streak.js?v=20261227a";
+import { recordHistory } from "./social-stats.js?v=20261227a";
+import { digest, startOf } from "./history.js?v=20261227a";
+import { openSheet, sheetHead, esc } from "./potes-ui.js?v=20261227a";
+import { showToast } from "./utils.js?v=20261227a";
 
 const hour = log => new Date(startOf(log)).getHours();
 /* tiers : paliers ; unit « t » : tonnes ; titles : titres des paliers 2 et 3 */
