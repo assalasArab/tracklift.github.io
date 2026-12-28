@@ -2,10 +2,41 @@
    Nouveautés : à l'ouverture de l'appli, une fenêtre annonce la mise à jour
    (une seule fois par mise à jour et par téléphone). La plus récente en tête.
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261227a";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261227a";
+import { i18n } from "./i18n.js?v=20261228a";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261228a";
 
 export const PATCHES = [
+  {
+    id: "2026-12-28a",
+    fr: {
+      title: "Ajouter en pote d'un geste, et l'appli Android s'enrichit",
+      items: [
+        "Touche quelqu'un dans un programme en commun, une séance de groupe, le planning ou un défi : sa fiche s'ouvre avec « Ajouter en pote » (ou « Voir sa page » si vous l'êtes déjà), sans quitter la page.",
+        "Pendant la séance, une carte TrackLift reste sur l'écran verrouillé : l'exercice, la série, le repos qui défile, et les boutons « Série validée », « +30 s » et « Passer », sans déverrouiller.",
+        "Le repos s'affiche en grand dans le volet des notifications et sur l'écran verrouillé, avec une barre qui avance (sur Android 16, le compteur apparaît aussi dans la barre d'état).",
+        "Fin du repos : le téléphone vibre et sonne, même verrouillé ou dans la poche.",
+        "Nouveau widget pour l'écran d'accueil : ta flamme, ta pesée du jour, ta prochaine séance et tes séances de la semaine. Pendant la séance, il montre l'exercice, le repos qui défile et les boutons « Série validée » et « +30 s ».",
+        "Rappels : 30 min avant une séance de ton planning, le soir quand ta flamme va s'éteindre, et quand ton bilan de la semaine est prêt. Tout se règle dans le menu › Notifications.",
+        "Samsung Health, montre et balance (par Santé Connect) : ta pesée remplit ton poids du jour, tes kcal dépensées s'affichent, tes courses et sorties vélo apparaissent sous tes séances, et ton cœur moyen pendant la séance est noté.",
+        "Tes séances TrackLift partent aussi dans Santé Connect, et donc dans Samsung Health, si tu l'autorises dans « Santé et applis ».",
+        "L'écran verrouillé, le widget, les rappels et Samsung Health demandent la nouvelle appli Android (2026.12.28a). Pour le widget : appui long sur l'écran d'accueil › Widgets › TrackLift."
+      ]
+    },
+    en: {
+      title: "Add friends in one tap, and more for the Android app",
+      items: [
+        "Tap someone in a shared program, a group session, the planner or a challenge: their card opens with « Add as friend » (or « See their page » if you already are), without leaving the page.",
+        "During a workout, a TrackLift card stays on the lock screen: exercise, set, rest countdown, and « Set done », « +30 s » and « Skip » buttons, without unlocking.",
+        "Rest shows big in the notification shade and on the lock screen, with a progress bar (on Android 16, the countdown also appears in the status bar).",
+        "End of rest: the phone vibrates and rings, even locked or in your pocket.",
+        "New home screen widget: your streak, today's weigh-in, your next workout and this week's workouts. During a workout, it shows the exercise, the rest countdown and the « Set done » and « +30 s » buttons.",
+        "Reminders: 30 min before a planned session, in the evening when your streak is about to go out, and when your weekly report is ready. Set them in the menu › Notifications.",
+        "Samsung Health, watch and scale (through Health Connect): your weigh-in fills today's weight, calories burned show up, your runs and rides appear under your sessions, and your average heart rate during the workout is saved.",
+        "Your TrackLift workouts also go to Health Connect, and so to Samsung Health, if you allow it in « Health and apps ».",
+        "The lock screen, widget, reminders and Samsung Health need the new Android app (2026.12.28a). For the widget: long-press the home screen › Widgets › TrackLift."
+      ]
+    }
+  },
   {
     id: "2026-12-27a",
     fr: {

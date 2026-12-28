@@ -7,8 +7,8 @@
    Glisser une carte vers la gauche la retire de la séance ; la poignée ⋮⋮ la déplace
    (doigt posé dessus, ou flèches du clavier) ; « + » en haut ajoute un exercice.
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261227a";
-import { openLayer } from "./back.js?v=20261227a";
+import { i18n } from "./i18n.js?v=20261228a";
+import { openLayer } from "./back.js?v=20261228a";
 
 const t = (key, vars) => i18n.t(key, vars);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));

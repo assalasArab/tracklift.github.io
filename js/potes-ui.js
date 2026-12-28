@@ -2,10 +2,10 @@
    Partie Potes : outils d'écran partagés (feuilles plein écran,
    confirmation, dates relatives) et pont vers les données de l'appli.
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261227a";
-import { escapeHtml } from "./utils.js?v=20261227a";
-import { avatarSvg } from "./avatar.js?v=20261227a";
-import { openLayer } from "./back.js?v=20261227a";
+import { i18n } from "./i18n.js?v=20261228a";
+import { escapeHtml } from "./utils.js?v=20261228a";
+import { avatarSvg } from "./avatar.js?v=20261228a";
+import { openLayer } from "./back.js?v=20261228a";
 
 export const t = (key, vars) => i18n.t(key, vars);
 /** singulier / pluriel : clé « …One » pour 1 (et 0 en français) */
@@ -118,6 +118,14 @@ export function personAvatar(profile, size = 40, { decorative = true } = {}) {
 }
 
 export const nameOf = profile => profile?.username || t("potesSomeone");
+
+/* Quelqu'un qu'on peut toucher pour ouvrir sa fiche (js/potes-person.js) :
+   la ligne entière au doigt, et l'avatar en vrai bouton pour le clavier. Rien pour soi-même (uid vide). */
+export const personRow = uid => (uid ? ` data-person="${esc(uid)}"` : "");
+export function personAvatarBtn(uid, profile, size = 40) {
+  if (!uid) return personAvatar(profile, size);
+  return `<button type="button" class="person-av" data-person="${esc(uid)}" aria-label="${esc(t("ppOpen", { name: nameOf(profile) }))}">${personAvatar(profile, size)}</button>`;
+}
 
 export function kg(value) {
   return Number(value).toLocaleString(i18n.getLocale(), { maximumFractionDigits: 1 });

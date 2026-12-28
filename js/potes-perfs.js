@@ -5,11 +5,11 @@
    - défis sur un exercice : lancer, inviter, classement.
    Données : js/perfs.js ; sécurité : firestore.rules.
    ═══════════════════════════════════════════════════════════ */
-import { showToast } from "./utils.js?v=20261227a";
-import { i18n } from "./i18n.js?v=20261227a";
-import { Social } from "./social.js?v=20261227a";
-import { Perfs, perfsOf, challengeResult, challengeRanking } from "./perfs.js?v=20261227a";
-import { esc, openSheet, sheetHead, confirmSheet, personAvatar, nameOf, MASCOT, Bridge } from "./potes-ui.js?v=20261227a";
+import { showToast } from "./utils.js?v=20261228a";
+import { i18n } from "./i18n.js?v=20261228a";
+import { Social } from "./social.js?v=20261228a";
+import { Perfs, perfsOf, challengeResult, challengeRanking } from "./perfs.js?v=20261228a";
+import { esc, openSheet, sheetHead, confirmSheet, personAvatar, nameOf, MASCOT, Bridge, personRow, personAvatarBtn } from "./potes-ui.js?v=20261228a";
 
 const DAY = 86400000;
 const TEXT = {
@@ -352,9 +352,9 @@ export async function openProgramPerfs(programId, programName, exerciseIds) {
       .map(({ m, p }, i) => {
         const me = m.uid === Social.uid;
         const profile = me ? Social.profile : Social.profileOf(m.uid);
-        return `<li class="pb-row${me ? " is-me" : ""}">
+        return `<li class="pb-row${me ? " is-me" : ""}"${personRow(me ? null : m.uid)}>
           <span class="pb-rank">${i + 1}</span>
-          ${personAvatar(profile, 36)}
+          ${personAvatarBtn(me ? null : m.uid, profile, 36)}
           <span class="pb-row-name">${esc(me ? pt("you") : nameOf(profile))}<small class="pp-sub">${esc(pt("last"))} : ${esc(setText(p.lkg, p.lr))} · ${esc(dateOf(p.lt))}</small></span>
           <span class="pb-row-value"><b>${esc(setText(p.kg, p.r))}</b></span>
         </li>`;
@@ -543,9 +543,9 @@ export async function openChallenge(id) {
   const row = (m, place) => {
     const me = m.uid === Social.uid;
     const profile = me ? Social.profile : Social.profileOf(m.uid);
-    return `<li class="pb-row${me ? " is-me" : ""}">
+    return `<li class="pb-row${me ? " is-me" : ""}"${personRow(me ? null : m.uid)}>
       <span class="pb-rank">${place ?? "–"}</span>
-      ${personAvatar(profile, 36)}
+      ${personAvatarBtn(me ? null : m.uid, profile, 36)}
       <span class="pb-row-name">${esc(me ? pt("you") : nameOf(profile))}${m.t ? `<small class="pp-sub">${esc(dateOf(m.t))}</small>` : ""}</span>
       <span class="pb-row-value">${place ? `<b>${esc(valueText(m))}</b>` : `<small>${esc(pt("chNoResult"))}</small>`}</span>
     </li>`;

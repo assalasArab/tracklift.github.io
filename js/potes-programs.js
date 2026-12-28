@@ -5,14 +5,14 @@
    avec CE programme, jamais les charges).
    Plus bas : exercices de la communauté (10 maximum par personne).
    ═══════════════════════════════════════════════════════════ */
-import { showToast } from "./utils.js?v=20261227a";
-import { i18n } from "./i18n.js?v=20261227a";
-import { Social } from "./social.js?v=20261227a";
-import { rankEntries, competitionValue } from "./social-stats.js?v=20261227a";
-import { SharedPrograms, Community, COMMUNITY_LIMIT } from "./community.js?v=20261227a";
-import { t, tn, esc, cap, openSheet, sheetHead, confirmSheet, personAvatar, nameOf, MASCOT, Bridge } from "./potes-ui.js?v=20261227a";
-import { ordinal } from "./potes-board.js?v=20261227a";
-import { challengesPanelHtml, handleChallengesClick, openProgramPerfs } from "./potes-perfs.js?v=20261227a";
+import { showToast } from "./utils.js?v=20261228a";
+import { i18n } from "./i18n.js?v=20261228a";
+import { Social } from "./social.js?v=20261228a";
+import { rankEntries, competitionValue } from "./social-stats.js?v=20261228a";
+import { SharedPrograms, Community, COMMUNITY_LIMIT } from "./community.js?v=20261228a";
+import { t, tn, esc, cap, openSheet, sheetHead, confirmSheet, personAvatar, nameOf, MASCOT, Bridge, personRow, personAvatarBtn } from "./potes-ui.js?v=20261228a";
+import { ordinal } from "./potes-board.js?v=20261228a";
+import { challengesPanelHtml, handleChallengesClick, openProgramPerfs } from "./potes-perfs.js?v=20261228a";
 
 const errorText = err => t(err?.code === "offline" ? "potesNeedOnline" : err?.code === "limit" ? "cmLimit" : err?.code === "gone" ? "spGone" : "potesJoinError", { limit: COMMUNITY_LIMIT });
 const CHEVRON = `<svg class="gr-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>`;
@@ -288,7 +288,7 @@ export async function openProgramPreview(id) {
   sheet.innerHTML = `
     <div class="tl-sheet-inner">
       ${sheetHead(program.name, t("grKicker"))}
-      <div class="sp-owner">${personAvatar(owner, 40)}<span>${esc(cap(t("spBy", { name: nameOf(owner) })))}</span></div>
+      <div class="sp-owner"${personRow(program.owner === Social.uid ? null : program.owner)}>${personAvatarBtn(program.owner === Social.uid ? null : program.owner, owner, 40)}<span>${esc(cap(t("spBy", { name: nameOf(owner) })))}</span></div>
       ${program.description ? `<p class="pt-text">${esc(program.description)}</p>` : ""}
       ${sessionsHtml(program)}
     </div>
@@ -358,16 +358,16 @@ export async function openProgramGroup(id) {
       <p class="pb-period">${esc(t(`cpPeriod.${crit}`))}</p>`;
     const list = ranked.length ? `
       <ol class="pb-list">${ranked.map(e => `
-        <li class="pb-row${e.me ? " is-me" : ""}">
+        <li class="pb-row${e.me ? " is-me" : ""}"${personRow(e.me ? null : e.uid)}>
           <span class="pb-rank">${e.place}</span>
-          ${personAvatar(e.profile, 36)}
+          ${personAvatarBtn(e.me ? null : e.uid, e.profile, 36)}
           <span class="pb-row-name">${esc(e.me ? t("pbYou") : e.name)}</span>
           <span class="pb-row-value"><b>${e.value}</b> ${esc(cpUnit(crit, e.value))}</span>
         </li>`).join("")}</ol>` : emptyCard(t("cpEmpty"));
     sheet.innerHTML = `
       <div class="tl-sheet-inner">
         ${sheetHead(program.name, t("grKicker"))}
-        <div class="sp-owner">${personAvatar(owner, 40)}<span>${esc(cap(mine ? t("grMineLong") : t("spBy", { name: nameOf(owner) })))} · ${esc(tn("grPeople", people.length))}</span></div>
+        <div class="sp-owner"${personRow(mine ? null : program.owner)}>${personAvatarBtn(mine ? null : program.owner, owner, 40)}<span>${esc(cap(mine ? t("grMineLong") : t("spBy", { name: nameOf(owner) })))} · ${esc(tn("grPeople", people.length))}</span></div>
         ${outdated ? `<button type="button" class="btn btn-surface btn-block gr-refresh" data-gr-refresh>${esc(t("spRefreshCopy"))}</button>` : ""}
         <h3 class="gr-sub">${esc(t("grRanking"))}</h3>
         ${tabs}

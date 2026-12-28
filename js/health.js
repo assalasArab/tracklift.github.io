@@ -5,12 +5,15 @@
      écrit les kcal) et dépose les chiffres dans healthDrops/<code secret> ;
      l'appli les prend et les range dans le jour. Le code permet de déposer, jamais de lire.
    Les chiffres finissent dans users/<uid>/days/<jour> : personne d'autre ne les voit.
+   Sur Android, en plus : la pesée de la balance, les kcal dépensées et les activités faites
+   ailleurs (gardées sur le téléphone), le cœur pendant la séance (rangé dans la séance),
+   et chaque séance TrackLift envoyée à Santé Connect si on l'autorise.
    ═══════════════════════════════════════════════════════════ */
-import { firestore } from "./firebase-config.js?v=20261227a";
-import { DB, localDayKey } from "./db.js?v=20261227a";
-import { i18n } from "./i18n.js?v=20261227a";
-import { openSheet, sheetHead, confirmSheet, timeAgo, esc } from "./potes-ui.js?v=20261227a";
-import { parseAmount, parseSleep } from "./health-data.js?v=20261227a";
+import { firestore } from "./firebase-config.js?v=20261228a";
+import { DB, localDayKey } from "./db.js?v=20261228a";
+import { i18n } from "./i18n.js?v=20261228a";
+import { openSheet, sheetHead, confirmSheet, timeAgo, esc } from "./potes-ui.js?v=20261228a";
+import { parseAmount, parseSleep } from "./health-data.js?v=20261228a";
 
 /** Lien iCloud du Raccourci tout prêt (vide : on montre comment le créer) */
 const SHORTCUT_LINK = "";
@@ -22,16 +25,19 @@ const TEXT = {
     intro: "Tes pas, tes kcal mangées et ta nuit de sommeil se remplissent tout seuls. Personne d'autre ne les voit. Les kcal que tu tapes toi-même ne sont jamais remplacées.",
     connect: "Connecter", connecting: "Connexion…", refresh: "Actualiser", refreshing: "Lecture…", manage: "Gérer les autorisations",
     connected: "Connecté", today: "Aujourd'hui", steps: "Pas", kcal: "Kcal mangées", sleep: "Nuit", sleepAsk: "Autoriser aussi le sommeil", none: "rien reçu", notAllowed: "pas autorisé",
+    weight: "Poids", burned: "Kcal dépensées", moreAsk: "Autoriser aussi poids, activités et cœur",
+    moreText: "Avec ces autorisations : ta balance remplit ton poids, tes courses et sorties vélo apparaissent dans l'historique, ton cœur pendant la séance est noté, et tes séances partent dans Samsung Health.",
     last: "Dernière réception : {when}", never: "Rien reçu pour l'instant",
     cut: "Couper la connexion", cutTitle: "Couper la connexion ?", cutText: "Le code du raccourci ne marchera plus. Les pas et les kcal déjà reçus restent.", cutOk: "Couper", stay: "Annuler",
     error: "Ça n'a pas marché, réessaie plus tard.", copied: "Copié", copy: "Copier",
     // Android
     hcNo: "Ton téléphone ne propose pas Santé Connect (il faut Android 9 ou plus récent).",
     hcInstall: "Il manque Santé Connect (Health Connect), l'appli de Google qui réunit tes données de santé.", hcInstallBtn: "Installer Santé Connect",
-    hcExplain: "TrackLift lit tes pas, tes kcal et ton sommeil dans Santé Connect (Health Connect), le carnet de santé d'Android. Il ne lit rien d'autre et n'y écrit rien.",
+    hcExplain: "TrackLift lit tes pas, tes kcal, ton sommeil, ton poids, tes autres activités et ton cœur dans Santé Connect (Health Connect), le carnet de santé d'Android, où Samsung Health et ta montre envoient leurs données. Il n'y écrit que tes séances de muscu, si tu l'autorises.",
     hcDenied: "Rien n'a été autorisé. Si la fenêtre ne s'ouvre plus, passe par « Gérer les autorisations ».",
     srcTitle: "D'où viennent les chiffres ?",
     srcSteps: "Les pas : de ton téléphone, Samsung Health, Google Fit, ta montre… Dans leurs réglages, active Santé Connect.",
+    srcSamsung: "Samsung Health : ouvre-le, menu ⋮ › Paramètres › Santé Connect, et autorise-le à partager. Ta montre Galaxy et ta balance passent par lui.",
     srcKcal: "Les kcal : d'une appli de repas qui envoie la nutrition à Santé Connect, par exemple Samsung Health ou Lifesum.",
     srcYazio: "Yazio sur Android n'envoie pas les kcal à Santé Connect. Sur un Samsung, relie Yazio à Samsung Health, puis Samsung Health à Santé Connect. Sinon, tape tes kcal à la main.",
     // iPhone
@@ -57,15 +63,18 @@ const TEXT = {
     intro: "Your steps, calories eaten and night's sleep fill in on their own. Nobody else sees them. Calories you type yourself are never replaced.",
     connect: "Connect", connecting: "Connecting…", refresh: "Refresh", refreshing: "Reading…", manage: "Manage permissions",
     connected: "Connected", today: "Today", steps: "Steps", kcal: "Calories eaten", sleep: "Night", sleepAsk: "Also allow sleep", none: "nothing yet", notAllowed: "not allowed",
+    weight: "Weight", burned: "Calories burned", moreAsk: "Also allow weight, activities and heart",
+    moreText: "With these permissions: your scale fills in your weight, your runs and rides show in your history, your heart rate during the workout is saved, and your workouts go to Samsung Health.",
     last: "Last received: {when}", never: "Nothing received yet",
     cut: "Disconnect", cutTitle: "Disconnect?", cutText: "The shortcut's code will stop working. Steps and calories already received stay.", cutOk: "Disconnect", stay: "Cancel",
     error: "That didn't work, try again later.", copied: "Copied", copy: "Copy",
     hcNo: "Your phone doesn't offer Health Connect (Android 9 or newer is needed).",
     hcInstall: "Health Connect is missing: it's the Google app that gathers your health data.", hcInstallBtn: "Install Health Connect",
-    hcExplain: "TrackLift reads your steps, calories and sleep from Health Connect, Android's health record. It reads nothing else and writes nothing.",
+    hcExplain: "TrackLift reads your steps, calories, sleep, weight, other activities and heart rate from Health Connect, Android's health record, where Samsung Health and your watch send their data. It only writes your strength workouts there, if you allow it.",
     hcDenied: "Nothing was allowed. If the window no longer opens, use “Manage permissions”.",
     srcTitle: "Where do the numbers come from?",
     srcSteps: "Steps: from your phone, Samsung Health, Google Fit, your watch… Turn on Health Connect in their settings.",
+    srcSamsung: "Samsung Health: open it, menu ⋮ › Settings › Health Connect, and allow sharing. Your Galaxy Watch and scale go through it.",
     srcKcal: "Calories: from a food app that sends nutrition to Health Connect, such as Samsung Health or Lifesum.",
     srcYazio: "Yazio on Android doesn't send calories to Health Connect. On a Samsung, link Yazio to Samsung Health, then Samsung Health to Health Connect. Otherwise, type your calories.",
     iosExplain: "An iPhone shortcut reads Health and sends your numbers to TrackLift. Yazio puts your calories there.",
@@ -124,6 +133,14 @@ let lastRead = 0;
 let reading = null;
 let onChange = null;        // les chiffres du jour ont changé
 let onState = null;         // la feuille ouverte se redessine
+const burnedByDay = new Map(); // jour → kcal dépensées (gardées en mémoire, jamais sur le compte)
+const ACT_DAYS = 30;
+const actKey = () => `tl-activities-${uid}`;
+const hrKey = () => `tl-hr-tried-${uid}`;
+const readJson = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key) || "null") ?? fallback; } catch { return fallback; } };
+const writeJson = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* stockage plein */ } };
+/** Les nouvelles autorisations (poids, activités, cœur, envoi) ne sont pas toutes données */
+const missingMore = () => !!hc && ["weight", "burned", "activities", "heart", "write"].some(k => hc[k] === false);
 
 export const Health = {
   /** À l'ouverture de l'appli (une fois les jours chargés) */
@@ -149,6 +166,7 @@ export const Health = {
     known = false;
     lastRead = 0;
     onChange = null;
+    burnedByDay.clear();
   },
 
   /** Retour dans l'appli : on relit Health Connect (une fois par minute au plus) */
@@ -165,7 +183,18 @@ export const Health = {
         const { days } = await bridge.read(7);
         lastRead = Date.now();
         let changed = false;
-        for (const day of days || []) if (uid === me && DB.setDayAuto(day.day, day)) changed = true;
+        for (const day of days || []) {
+          if (uid !== me) break;
+          if (DB.setDayAuto(day.day, day)) changed = true;
+          if (day.burned > 0) burnedByDay.set(day.day, day.burned);
+        }
+        if (hc.activities && bridge.activities && uid === me) {
+          const { list } = await bridge.activities(ACT_DAYS);
+          const before = localStorage.getItem(actKey());
+          writeJson(actKey(), (list || []).filter(a => a.end > a.start).sort((a, b) => b.start - a.start).slice(0, 60));
+          if (localStorage.getItem(actKey()) !== before) changed = true;
+        }
+        if (hc.heart && bridge.heart && uid === me) await fillHeart(bridge, me);
         if (changed) onChange?.();
       } catch (err) {
         console.warn("[TrackLift] Health Connect :", err?.message || err);
@@ -177,6 +206,27 @@ export const Health = {
   },
 
   connected() { return !!(drop || hc?.steps || hc?.kcal || hc?.sleep); },
+  /** Kcal dépensées un jour (Android, gardées en mémoire) */
+  burned(key = localDayKey()) { return burnedByDay.get(key) ?? null; },
+  /** Course, vélo… faits avec une autre appli (30 derniers jours, sur ce téléphone) */
+  activities() { return uid && native() ? readJson(actKey(), []) : []; },
+
+  /** Séance finie : envoyée à Santé Connect, puis le cœur si la montre l'a déjà donné */
+  async afterWorkout(log) {
+    const bridge = native();
+    if (!bridge || !uid || !log?.id) return;
+    try {
+      if (!hc) hc = await bridge.status();
+      const end = Number(log.date);
+      const start = end - (Number(log.durationMs) || 0);
+      if (hc?.write && bridge.writeSession && end > start) {
+        await bridge.writeSession({ id: String(log.id), start, end, title: String(log.sessionName || "TrackLift").slice(0, 80) });
+      }
+      if (hc?.heart && bridge.heart) await fillHeart(bridge, uid);
+    } catch (err) {
+      console.warn("[TrackLift] Santé Connect, séance :", err?.message || err);
+    }
+  },
   /** La nuit arrive toute seule (Santé Connect autorisé, ou Raccourci qui l'envoie) */
   sleepAuto() { return !!(hc?.sleep || parseSleep(drop?.sommeil)); },
   /** Le téléphone sait se connecter, et ne l'est pas encore */
@@ -184,6 +234,29 @@ export const Health = {
 
   open() { openHealth(); }
 };
+
+/**
+ * Le cœur pendant les séances des 3 derniers jours, rangé dans la séance (moyenne et max).
+ * La montre envoie parfois ses mesures plus tard : on réessaie jusqu'à 2 jours après la séance.
+ */
+async function fillHeart(bridge, me) {
+  const now = Date.now();
+  const tried = readJson(hrKey(), {});
+  for (const id of Object.keys(tried)) if (now - tried[id] > 4 * 86400000) delete tried[id];
+  const logs = DB.getSessionLogs().filter(log => !log.hr && log.id && Number(log.date) > now - 3 * 86400000 && (Number(log.durationMs) || 0) > 60000);
+  for (const log of logs.slice(0, 5)) {
+    if (uid !== me) return;
+    const end = Number(log.date);
+    if (now - end > 2 * 86400000 && tried[log.id]) continue;
+    const { avg, max, count } = await bridge.heart(end - Number(log.durationMs), end);
+    tried[log.id] = end;
+    if (count > 0 && avg > 0 && uid === me) {
+      DB.updateSessionLog({ ...log, hr: { avg: Math.round(avg), max: Math.round(max) } });
+      onChange?.();
+    }
+  }
+  writeJson(hrKey(), tried);
+}
 
 /** L'état de la connexion est connu : la carte d'accueil et la feuille ouverte suivent */
 function settled() {
@@ -228,6 +301,8 @@ function todayHtml(t, allowed = { steps: true, kcal: true, sleep: true }) {
     <p class="hl-kicker">${esc(t.today)}</p>
     ${row(t.steps, day?.steps ?? null, "", allowed.steps)}
     ${row(t.kcal, day?.kcal ?? null, "kcal", allowed.kcal)}
+    ${allowed.burned != null ? row(t.burned, Health.burned(), "kcal", allowed.burned) : ""}
+    ${allowed.weight != null ? `<div class="hl-row"><span>${esc(t.weight)}</span><b>${day?.weight != null ? `${new Intl.NumberFormat(i18n.getLocale(), { maximumFractionDigits: 1 }).format(day.weight)}<small>kg</small>` : `<i>${esc(allowed.weight ? t.none : t.notAllowed)}</i>`}</b></div>` : ""}
     <div class="hl-row"><span>${esc(t.sleep)}</span><b>${day?.sleep != null ? esc(hm(day.sleep)) : `<i>${esc(allowed.sleep === false ? t.notAllowed : t.none)}</i>`}</b></div>
   </div>`;
 }
@@ -236,7 +311,7 @@ function androidHtml(t) {
   if (!hc) return `<p class="pt-text">${esc(t.refreshing)}</p>`;
   const sources = `
     <section class="hl-sources"><h3 class="hl-title">${esc(t.srcTitle)}</h3>
-      <p class="pt-text">${esc(t.srcSteps)}</p><p class="pt-text">${esc(t.srcKcal)}</p><p class="pt-text">${esc(t.srcYazio)}</p></section>`;
+      <p class="pt-text">${esc(t.srcSamsung)}</p><p class="pt-text">${esc(t.srcSteps)}</p><p class="pt-text">${esc(t.srcKcal)}</p><p class="pt-text">${esc(t.srcYazio)}</p></section>`;
   if (hc.available === "no") return `<p class="pt-text">${esc(t.hcNo)}</p>`;
   if (hc.available === "install") return `<p class="pt-text">${esc(t.hcInstall)}</p><button type="button" class="btn btn-primary btn-block" data-hl="install">${esc(t.hcInstallBtn)}</button>${sources}`;
   if (!hc.steps && !hc.kcal && !hc.sleep) return `
@@ -247,9 +322,10 @@ function androidHtml(t) {
   return `
     ${todayHtml(t, hc)}
     <button type="button" class="btn btn-primary btn-block" data-hl="refresh">${esc(t.refresh)}</button>
-    ${hc.sleep === false ? `<button type="button" class="btn btn-surface btn-block mt-12" data-hl="connect">${esc(t.sleepAsk)}</button>` : ""}
+    ${missingMore() ? `<p class="pt-text mt-12">${esc(t.moreText)}</p><button type="button" class="btn btn-surface btn-block" data-hl="connect">${esc(t.moreAsk)}</button>`
+      : hc.sleep === false ? `<button type="button" class="btn btn-surface btn-block mt-12" data-hl="connect">${esc(t.sleepAsk)}</button>` : ""}
     <p class="ib-msg" role="status"></p>
-    <button type="button" class="hero-other hl-link" data-hl="${hc.steps && hc.kcal && hc.sleep !== false ? "settings" : "connect"}">${esc(t.manage)}</button>${sources}`;
+    <button type="button" class="hero-other hl-link" data-hl="${hc.steps && hc.kcal && hc.sleep !== false && !missingMore() ? "settings" : "connect"}">${esc(t.manage)}</button>${sources}`;
 }
 
 function iosHtml(t) {

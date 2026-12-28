@@ -9,14 +9,14 @@
    Remplace les séances de groupe (js/group-sessions.js : les anciennes restent visibles jusqu'à leur fin).
    Le calendrier montre aussi les séances faites. « Ajouter à mon agenda » : un fichier .ics, le téléphone fait le rappel.
    ═══════════════════════════════════════════════════════════ */
-import { firestore } from "./firebase-config.js?v=20261227a";
-import { DB, localDayKey } from "./db.js?v=20261227a";
-import { Social } from "./social.js?v=20261227a";
-import { i18n } from "./i18n.js?v=20261227a";
-import { uid as newId, showToast } from "./utils.js?v=20261227a";
-import { Groups } from "./group-sessions.js?v=20261227a";
-import { isSession } from "./history.js?v=20261227a";
-import { openSheet, sheetHead, confirmSheet, esc, personAvatar, nameOf, Bridge } from "./potes-ui.js?v=20261227a";
+import { firestore } from "./firebase-config.js?v=20261228a";
+import { DB, localDayKey } from "./db.js?v=20261228a";
+import { Social } from "./social.js?v=20261228a";
+import { i18n } from "./i18n.js?v=20261228a";
+import { uid as newId, showToast } from "./utils.js?v=20261228a";
+import { Groups } from "./group-sessions.js?v=20261228a";
+import { isSession } from "./history.js?v=20261228a";
+import { openSheet, sheetHead, confirmSheet, esc, personAvatar, nameOf, Bridge, personRow, personAvatarBtn } from "./potes-ui.js?v=20261228a";
 
 export const PLAN_BONUS = 15;
 const MAX_OTHERS = 3, MAX_INVITES = 5, KEEP_DAYS = 14;
@@ -248,7 +248,8 @@ function avatarsHtml(p) {
     const a = p.answers?.[u];
     const badge = a === "yes" ? "✓" : a === "maybe" ? "?" : a === "no" ? "✕" : "…";
     const label = `${u === Social.uid ? t.me : nameOf(profileOf(u))} : ${a ? t[a] : "…"}`;
-    return `<li class="pn-who is-${a || "wait"}" title="${esc(label)}">${personAvatar(profileOf(u), 30)}<span class="sr-only">${esc(label)}</span><i aria-hidden="true">${badge}</i></li>`;
+    const who = u === Social.uid ? null : u;
+    return `<li class="pn-who is-${a || "wait"}" title="${esc(label)}"${personRow(who)}>${personAvatarBtn(who, profileOf(u), 30)}<span class="sr-only">${esc(label)}</span><i aria-hidden="true">${badge}</i></li>`;
   }).join("");
 }
 const actionBtn = (act, item, label, cls = "btn btn-surface btn-sm") => `<button type="button" class="${cls}" data-pn="${act}" data-id="${esc(item.id)}" data-kind="${item.kind}" data-day="${item.day}"${dk(`pn-${act}-${item.id}-${item.day}`)}>${esc(label)}</button>`;
@@ -258,7 +259,7 @@ function itemHtml(item, { withDay = false } = {}) {
   const t = T();
   const p = item.raw;
   if (item.kind === "legacy") {
-    const members = (p.members || []).map(u => `<li class="pn-who${Number(p.done?.[u]) ? " is-yes" : ""}">${personAvatar(profileOf(u), 30)}<span class="sr-only">${esc(nameOf(profileOf(u)))}</span></li>`).join("");
+    const members = (p.members || []).map(u => `<li class="pn-who${Number(p.done?.[u]) ? " is-yes" : ""}"${personRow(u === Social.uid ? null : u)}>${personAvatarBtn(u === Social.uid ? null : u, profileOf(u), 30)}<span class="sr-only">${esc(nameOf(profileOf(u)))}</span></li>`).join("");
     return `<li class="pn-item"><p class="pn-time">${esc(t.legacy)}</p><p class="pn-title">${esc(item.title)}</p><ul class="pn-whos">${members}</ul></li>`;
   }
   const today = item.day === localDayKey();

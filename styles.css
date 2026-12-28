@@ -401,6 +401,10 @@ select.input {
   transition: transform 0.2s var(--ease), background 0.2s;
 }
 .session-item:active, .program-item:active { transform: scale(0.985); }
+.session-item-other { background: transparent; box-shadow: inset 0 0 0 1px var(--border, rgba(127,127,127,.18)); }
+.session-item-other:active { transform: none; }
+#other-activities .small-meta { margin: -4px 0 10px; }
+#other-activities .section-row { margin-top: 18px; }
 .session-item-head, .program-item-head, .exercise-item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .item-title { font-weight: 600; font-size: 15px; letter-spacing: -0.015em; }
 .item-title:first-letter { text-transform: uppercase; }
@@ -4997,3 +5001,24 @@ p.rest-feel-value.is-set { color: var(--text); }
 .wm-remove { color: var(--danger); }
 @media (prefers-reduced-motion: reduce) { .wm-list.is-sorting .wm-item:not(.is-dragging) { transition: none; } }
 
+
+/* ─── Fiche d'une personne (programme commun, groupe, planning, défi) : js/potes-person.js ─── */
+[data-person] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pb-row[data-person], .sp-owner[data-person] { transition: transform 0.15s var(--ease), background 0.15s; }
+.pb-row[data-person]:active, .sp-owner[data-person]:active, .gs-member[data-person]:active { transform: scale(0.98); }
+.person-av { display: inline-flex; flex: none; padding: 0; margin: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; color: inherit; font: inherit; }
+.person-av:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.pp-pop { position: fixed; inset: 0; z-index: 120; display: flex; flex-direction: column; justify-content: flex-end; background: rgba(43,38,32,0.32); animation: fadeIn 200ms ease-out both; }
+.pp-card { position: relative; width: 100%; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 24px 20px calc(20px + env(safe-area-inset-bottom)); background: var(--bg); border-radius: var(--radius-xl) var(--radius-xl) 0 0; animation: sheetUp 260ms var(--ease-out) both; }
+.pp-close { position: absolute; top: 12px; right: 12px; }
+.pp-av { margin: 4px 0 6px; }
+.pp-av .av { transform: rotate(-3deg); }
+.pp-name { margin: 4px 0 0; font-family: var(--font-title); font-weight: 400; font-synthesis: none; font-size: 30px; line-height: 1.1; color: var(--text); outline: none; overflow-wrap: anywhere; }
+.pp-status { margin: 6px 0 16px; max-width: 32ch; font-size: 15px; color: var(--text2); }
+.pp-actions { width: 100%; display: grid; gap: 6px; }
+.pp-actions .btn-block { min-height: 56px; border-radius: var(--radius-xl); font-size: 18px; font-weight: 600; }
+.pp-sent { margin: 0; min-height: 48px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-lg); background: var(--surface); font-weight: 600; color: var(--accent-ink); }
+.pp-sent::before { content: "✓ "; white-space: pre; }
+.pp-link { justify-self: center; }
+@media (prefers-reduced-motion: reduce) { .pp-pop, .pp-card { animation: none; } }
+html:has(.pp-pop) .toast { z-index: 130; }

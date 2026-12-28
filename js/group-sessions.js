@@ -5,12 +5,12 @@
    noté dans la liste des achats (group:<id>:<pote>, gift.ps : compté comme gagné).
    Firestore groupSessions/<id> { owner, name, day, members, done { uid: date }, createdAt }
    ═══════════════════════════════════════════════════════════ */
-import { firestore } from "./firebase-config.js?v=20261227a";
-import { Social } from "./social.js?v=20261227a";
-import { DB, localDayKey } from "./db.js?v=20261227a";
-import { i18n } from "./i18n.js?v=20261227a";
-import { showToast } from "./utils.js?v=20261227a";
-import { openSheet, sheetHead, esc, personAvatar, nameOf } from "./potes-ui.js?v=20261227a";
+import { firestore } from "./firebase-config.js?v=20261228a";
+import { Social } from "./social.js?v=20261228a";
+import { DB, localDayKey } from "./db.js?v=20261228a";
+import { i18n } from "./i18n.js?v=20261228a";
+import { showToast } from "./utils.js?v=20261228a";
+import { openSheet, sheetHead, esc, personAvatar, nameOf, personRow, personAvatarBtn } from "./potes-ui.js?v=20261228a";
 
 export const GROUP_BONUS = 15;
 export const GROUP_MAX_OTHERS = 3;
@@ -189,7 +189,8 @@ function groupHtml(g) {
   const members = (g.members || []).map(u => {
     const done = Number(g.done?.[u]);
     const label = u === me ? t.me : nameOf(profileOf(u)) || t.someone;
-    return `<li class="gs-member${done ? " is-done" : ""}">${personAvatar(profileOf(u), 34)}<span>${esc(label)}</span>${done ? `<i class="gs-check" aria-hidden="true">✓</i>` : ""}</li>`;
+    const who = u === me ? null : u;
+    return `<li class="gs-member${done ? " is-done" : ""}"${personRow(who)}>${personAvatarBtn(who, profileOf(u), 34)}<span>${esc(label)}</span>${done ? `<i class="gs-check" aria-hidden="true">✓</i>` : ""}</li>`;
   }).join("");
   const action = g.owner === me
     ? `<button type="button" class="hero-other gs-action" data-gs-remove="${esc(g.id)}">${esc(t.remove)}</button>`

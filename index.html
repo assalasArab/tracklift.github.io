@@ -17,7 +17,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js" integrity="sha384-sEVIly94UBRLKWdkYoPpSG7GD/e79YHMrxVyZaOk712Ga7+EAw6w1EFi+xBzBdd+" crossorigin="anonymous"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js" integrity="sha384-EkqK+ezBWJuvO3hfrSx2iVqr3YQbhmnzn8kPhOpBZ+0GMVU5oGSgptwIu8D84HjE" crossorigin="anonymous"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js" integrity="sha384-M481iNZJtbpypKgvlvZ+78Giq0BsewFLk5r2k+MOcGXlwKCc27DQRZ+WCV/zpmpC" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="./styles.css?v=20261227a">
+  <link rel="stylesheet" href="./styles.css?v=20261228a">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -167,6 +167,7 @@
               <button type="button" data-theme-set="dark" data-i18n="themeDark">Sombre</button>
             </span>
           </div>
+          <button id="drawer-notifs-btn" class="drawer-menu-item hidden"><span data-i18n="notifsMenu">Notifications</span></button>
           <button id="drawer-reprange-btn" class="drawer-menu-item drawer-menu-value"><span id="drawer-reprange-label">Fourchette de reps</span><span id="drawer-reprange-value" class="drawer-menu-hint"></span></button>
           <button id="drawer-intro-btn" class="drawer-menu-item" data-i18n="introMenu">revoir la présentation</button>
           <button id="drawer-idea-btn" class="drawer-menu-item"><span data-i18n="ideaMenu">Boîte à idées</span></button>
@@ -263,6 +264,12 @@
         </div>
         <div id="recent-sessions-list"></div>
         <button id="recent-more-btn" class="btn btn-surface btn-block hidden" data-i18n="seeAll">voir tout</button>
+        <div id="other-activities" class="hidden">
+          <div class="section-row">
+            <h2 class="section-title" data-i18n="otherActivities">autres activités</h2>
+          </div>
+          <div id="other-activities-list"></div>
+        </div>
       </section>
 
       <section id="view-program-detail" class="view">
@@ -733,7 +740,7 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=20261227a"></script>
+  <script type="module" src="./js/app.js?v=20261228a"></script>
   <div id="modal-manage-exercises" class="modal hidden">
     <div class="modal-card">
       <div class="modal-head">

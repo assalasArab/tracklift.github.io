@@ -58,10 +58,18 @@ export function parseSleep(text) {
 /**
  * Ce qui change dans le jour, ou null.
  * - les pas d'un jour ne font que monter (un deuxième téléphone resté sur la table ne les fait pas baisser) ;
- * - des kcal tapées à la main ne sont jamais remplacées.
+ * - des kcal tapées à la main ne sont jamais remplacées ;
+ * - une pesée déjà notée n'est jamais remplacée par la balance.
  */
-export function autoPatch(day, { steps, kcal, sleep } = {}) {
+export function autoPatch(day, { steps, kcal, sleep, weight, weighedAt } = {}) {
   const patch = {};
+  // une pesée de balance remplit le jour seulement s'il n'y en a pas déjà une
+  const w = Math.round(Number(weight) * 10) / 10;
+  if (day?.weight == null && w >= 20 && w <= 300) {
+    patch.weight = w;
+    const at = Math.round(Number(weighedAt));
+    if (at > 0) patch.weighedAt = at;
+  }
   const s = Math.round(Number(steps));
   if (s > 0 && s <= MAX_STEPS && s > (day?.steps || 0)) patch.steps = s;
   const k = Math.round(Number(kcal));

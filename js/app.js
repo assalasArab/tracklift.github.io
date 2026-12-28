@@ -1,64 +1,66 @@
-import { $, $all, formatDate, formatDuration, showToast, showLoading, openModal, closeModal, loadExerciseImage, applyImageFallback, illustrationHtml, exerciseThumb, uid } from "./utils.js?v=20261227a";
-import { DB, localDayKey } from "./db.js?v=20261227a";
-import { Auth } from "./auth.js?v=20261227a";
-import { i18n } from "./i18n.js?v=20261227a";
-import { EXERCISE_ALIASES } from "./exercise-aliases.js?v=20261227a";
-import { muscleName } from "./muscles.js?v=20261227a";
-import { openCustomExerciseForm } from "./custom-exercise.js?v=20261227a";
-import { getAllMuscleFocus, getAllMusclePortion, getAllContractionTypes, getExerciseById, getSimilarExercises } from "./exercises.js?v=20261227a";
-import { ExerciseDBAPI } from "./exercisedb-api.js?v=20261227a";
-import { buildWorkoutFromExercises, buildWorkoutFromRecentLog, completeCurrentSet, skipCurrentSet, skipCurrentExercise, replaceCurrentExercise, buildSessionLogFromWorkout, getCurrentBlock, getCurrentSet, isWorkoutComplete, findLatestExerciseLog, goToBlock, reopenBlock, updateSet, addDoneDropSet, dropWeightFrom, dropRepsFrom, lastStep, stepBack, removeBlock, moveBlock, setNumber, workSetCount, addDoneSet, addExercise, toggleSuperset, supersetPartner, sessionChanges, applyChanges, setProfileSource, setFeel, setForm } from "./workout.js?v=20261227a";
-import { weightStep, adviceText, feelText, px, wouldGoUp } from "./progression.js?v=20261227a";
-import { openRepRange, repRangeLabel } from "./rep-range.js?v=20261227a";
-import { openWorkoutMap, closeWorkoutMap, refreshWorkoutMap, isWorkoutMapOpen } from "./workout-map.js?v=20261227a";
-import { openLogEditor } from "./log-editor.js?v=20261227a";
-import { openIdeaBox } from "./idea-box.js?v=20261227a";
-import { Health } from "./health.js?v=20261227a";
-import { dailyBackup, openBackups } from "./backups.js?v=20261227a";
-import { maybeShowPatchNotes } from "./patch-notes.js?v=20261227a";
-import { renderWeightChart, weightPeriods } from "./charts.js?v=20261227a";
-import { loadLib, whenLib } from "./libs.js?v=20261227a";
-import { mountNutrition, unmountNutrition } from "./nutrition.js?v=20261227a";
-import { openProgramWizard } from "./program-wizard.js?v=20261227a";
-import { muscleMapHtml, muscleChipsHtml, primaryMusclesLabel } from "./muscle-map.js?v=20261227a";
-import { bodyMapHtml, exerciseInZone, zoneName, zoneRank } from "./body-map.js?v=20261227a";
-import { openIntro } from "./onboarding.js?v=20261227a";
-import { openNotionImport, captureNotionRedirect } from "./notion-import.js?v=20261227a";
-import { computeStreak, STREAK_MILESTONES } from "./streak.js?v=20261227a";
-import { Social } from "./social.js?v=20261227a";
-import { mountPotes, unmountPotes, resetPotesView, bindPotes, editMyAvatar, setInvite, showPotesTab } from "./potes.js?v=20261227a";
-import { avatarSvg } from "./avatar.js?v=20261227a";
-import { Bridge, openSheet } from "./potes-ui.js?v=20261227a";
-import { mountBell, watchLive, renderHomeLine, bindHomeLine } from "./potes-notifs.js?v=20261227a";
-import { renderBilanLine, openBilan } from "./bilan.js?v=20261227a";
-import { renderPersoLine, announceLevel, currentLevel } from "./rpg-ui.js?v=20261227a";
-import { Groups } from "./group-sessions.js?v=20261227a";
-import { headHtml, warmHero, syncProfileAvatar, migrateLook, restoreLook, heroSummary } from "./avatar3-ui.js?v=20261227a";
-import { openHero } from "./hero.js?v=20261227a";
-import { openWheel } from "./gift-wheel.js?v=20261227a";
-import { pushAllPerfs, publishMyPerfs } from "./potes-perfs.js?v=20261227a";
-import { openFriendPage, openMyProfileAsFriend } from "./potes-friend.js?v=20261227a";
-import { openSettings } from "./potes-settings.js?v=20261227a";
-import { openProgramShare, openProgramPreview, openProgramCompetition, openCommunity } from "./potes-programs.js?v=20261227a";
-import { SharedPrograms } from "./community.js?v=20261227a";
-import { applyTheme, onThemeChange } from "./theme.js?v=20261227a";
-import { Shop, openShop, formatMult } from "./shop.js?v=20261227a";
-import { nextTier as nextBonusTier } from "./flames.js?v=20261227a";
-import { buildSharedItems, findRecord, weekSessions, recordHistory, monthKey, programStats } from "./social-stats.js?v=20261227a";
-import { renderPlates, renderNote, Awake } from "./gym.js?v=20261227a";
-import { openLayer } from "./back.js?v=20261227a";
-import { renderAdventLine, openAdvent, adventOpen } from "./advent.js?v=20261227a";
-import { renderQuestLine, openQuests, setQuestGoal } from "./quests.js?v=20261227a";
-import { openTrophies, announceTrophies } from "./trophies.js?v=20261227a";
-import { renderTracking } from "./tracking.js?v=20261227a";
-import { mealChipsHtml, handleMealClick, mealList } from "./meals.js?v=20261227a";
-import { openShareCard } from "./share-card.js?v=20261227a";
-import { renderYearLine, openYear } from "./year.js?v=20261227a";
-import { autoGift } from "./gift-wheel.js?v=20261227a";
-import { Plans, renderPlanLine, openPlanning, nextItem, whoOf } from "./planning.js?v=20261227a";
-import { Duels } from "./duel.js?v=20261227a";
-import { parseSleep } from "./health-data.js?v=20261227a";
-import { openCreate } from "./plan-create.js?v=20261227a";
+import { $, $all, formatDate, formatDuration, showToast, showLoading, openModal, closeModal, loadExerciseImage, applyImageFallback, illustrationHtml, exerciseThumb, uid } from "./utils.js?v=20261228a";
+import { DB, localDayKey } from "./db.js?v=20261228a";
+import { Auth } from "./auth.js?v=20261228a";
+import { i18n } from "./i18n.js?v=20261228a";
+import { EXERCISE_ALIASES } from "./exercise-aliases.js?v=20261228a";
+import { muscleName } from "./muscles.js?v=20261228a";
+import { openCustomExerciseForm } from "./custom-exercise.js?v=20261228a";
+import { getAllMuscleFocus, getAllMusclePortion, getAllContractionTypes, getExerciseById, getSimilarExercises } from "./exercises.js?v=20261228a";
+import { ExerciseDBAPI } from "./exercisedb-api.js?v=20261228a";
+import { buildWorkoutFromExercises, buildWorkoutFromRecentLog, completeCurrentSet, skipCurrentSet, skipCurrentExercise, replaceCurrentExercise, buildSessionLogFromWorkout, getCurrentBlock, getCurrentSet, isWorkoutComplete, findLatestExerciseLog, goToBlock, reopenBlock, updateSet, addDoneDropSet, dropWeightFrom, dropRepsFrom, lastStep, stepBack, removeBlock, moveBlock, setNumber, workSetCount, addDoneSet, addExercise, toggleSuperset, supersetPartner, sessionChanges, applyChanges, setProfileSource, setFeel, setForm } from "./workout.js?v=20261228a";
+import { weightStep, adviceText, feelText, px, wouldGoUp } from "./progression.js?v=20261228a";
+import { openRepRange, repRangeLabel } from "./rep-range.js?v=20261228a";
+import { openWorkoutMap, closeWorkoutMap, refreshWorkoutMap, isWorkoutMapOpen } from "./workout-map.js?v=20261228a";
+import { openLogEditor } from "./log-editor.js?v=20261228a";
+import { openIdeaBox } from "./idea-box.js?v=20261228a";
+import { Health } from "./health.js?v=20261228a";
+import { dailyBackup, openBackups } from "./backups.js?v=20261228a";
+import { maybeShowPatchNotes } from "./patch-notes.js?v=20261228a";
+import { renderWeightChart, weightPeriods } from "./charts.js?v=20261228a";
+import { loadLib, whenLib } from "./libs.js?v=20261228a";
+import { mountNutrition, unmountNutrition } from "./nutrition.js?v=20261228a";
+import { openProgramWizard } from "./program-wizard.js?v=20261228a";
+import { muscleMapHtml, muscleChipsHtml, primaryMusclesLabel } from "./muscle-map.js?v=20261228a";
+import { bodyMapHtml, exerciseInZone, zoneName, zoneRank } from "./body-map.js?v=20261228a";
+import { openIntro } from "./onboarding.js?v=20261228a";
+import { openNotionImport, captureNotionRedirect } from "./notion-import.js?v=20261228a";
+import { computeStreak, STREAK_MILESTONES } from "./streak.js?v=20261228a";
+import { Phone } from "./telephone.js?v=20261228a";
+import { Social } from "./social.js?v=20261228a";
+import { mountPotes, unmountPotes, resetPotesView, bindPotes, editMyAvatar, setInvite, showPotesTab } from "./potes.js?v=20261228a";
+import { avatarSvg } from "./avatar.js?v=20261228a";
+import { Bridge, openSheet } from "./potes-ui.js?v=20261228a";
+import { mountBell, watchLive, renderHomeLine, bindHomeLine } from "./potes-notifs.js?v=20261228a";
+import { renderBilanLine, openBilan } from "./bilan.js?v=20261228a";
+import { renderPersoLine, announceLevel, currentLevel } from "./rpg-ui.js?v=20261228a";
+import { Groups } from "./group-sessions.js?v=20261228a";
+import { headHtml, warmHero, syncProfileAvatar, migrateLook, restoreLook, heroSummary } from "./avatar3-ui.js?v=20261228a";
+import { openHero } from "./hero.js?v=20261228a";
+import { openWheel } from "./gift-wheel.js?v=20261228a";
+import { pushAllPerfs, publishMyPerfs } from "./potes-perfs.js?v=20261228a";
+import { openFriendPage, openMyProfileAsFriend } from "./potes-friend.js?v=20261228a";
+import "./potes-person.js?v=20261228a";
+import { openSettings } from "./potes-settings.js?v=20261228a";
+import { openProgramShare, openProgramPreview, openProgramCompetition, openCommunity } from "./potes-programs.js?v=20261228a";
+import { SharedPrograms } from "./community.js?v=20261228a";
+import { applyTheme, onThemeChange } from "./theme.js?v=20261228a";
+import { Shop, openShop, formatMult } from "./shop.js?v=20261228a";
+import { nextTier as nextBonusTier } from "./flames.js?v=20261228a";
+import { buildSharedItems, findRecord, weekSessions, recordHistory, monthKey, programStats } from "./social-stats.js?v=20261228a";
+import { renderPlates, renderNote, Awake } from "./gym.js?v=20261228a";
+import { openLayer } from "./back.js?v=20261228a";
+import { renderAdventLine, openAdvent, adventOpen } from "./advent.js?v=20261228a";
+import { renderQuestLine, openQuests, setQuestGoal } from "./quests.js?v=20261228a";
+import { openTrophies, announceTrophies } from "./trophies.js?v=20261228a";
+import { renderTracking } from "./tracking.js?v=20261228a";
+import { mealChipsHtml, handleMealClick, mealList } from "./meals.js?v=20261228a";
+import { openShareCard } from "./share-card.js?v=20261228a";
+import { renderYearLine, openYear } from "./year.js?v=20261228a";
+import { autoGift } from "./gift-wheel.js?v=20261228a";
+import { Plans, renderPlanLine, openPlanning, nextItem, whoOf } from "./planning.js?v=20261228a";
+import { Duels } from "./duel.js?v=20261228a";
+import { parseSleep } from "./health-data.js?v=20261228a";
+import { openCreate } from "./plan-create.js?v=20261228a";
 
 // Retour de la page d'autorisation Notion (#notion_auth=…) : lu avant tout, puis l'URL est nettoyée
 let notionReturn = captureNotionRedirect();
@@ -294,6 +296,11 @@ $("#email-signin-btn").addEventListener("click", handleEmailSignIn);
   $("#drawer-logout-btn").addEventListener("click", () => { closeProfileDrawer(); handleLogout(); });
   $("#drawer-language-btn").addEventListener("click", () => openModal("modal-language"));
   setProfileSource(() => state.profile);
+  // appli Android : notifications (carte de séance, repos, rappels)
+  $("#drawer-notifs-btn")?.classList.toggle("hidden", !Phone.available());
+  $("#drawer-notifs-btn")?.addEventListener("click", () => { closeProfileDrawer(); Phone.openSettings(); });
+  Phone.onAction(onPhoneAction);
+  Phone.onOpen(onPhoneOpen);
   $("#drawer-reprange-btn")?.addEventListener("click", () => {
     closeProfileDrawer();
     openRepRange({ profile: state.profile, save: patch => (state.profile = DB.updateProfile(patch)), onDone: showToast });
@@ -728,6 +735,7 @@ async function handleEmailSignUp() {
 async function handleLogout() {
   stopRest();
   state.workout = null;
+  Phone.signOut();
   await Auth.signOut();
 }
 
@@ -1073,6 +1081,9 @@ function onRemoteData(kind) {
 /** Pas ou kcal reçus : la carte suit, sans effacer ce qui est en train d'être tapé */
 function refreshHealth() {
   if (!state.user) return;
+  // le cœur arrive dans les séances, les activités d'ailleurs sous l'historique
+  state.sessionLogs = DB.getSessionLogs();
+  if (state.activeView === "programs") renderRecentSessions();
   const typing = document.activeElement;
   if (typing?.matches?.("#streak-input, #kcal-input, #sleep-input") && typing.value) return;
   renderStreak();
@@ -1758,7 +1769,7 @@ function openWeeklyBilan() {
 /* Scan morpho : module chargé seulement quand on l'ouvre (il ne ralentit pas le démarrage) */
 async function openMorphoScan() {
   try {
-    const { openMorpho } = await import("./morpho.js?v=20261227a");
+    const { openMorpho } = await import("./morpho.js?v=20261228a");
     openMorpho({
       load: () => DB.getMorpho(),
       save: result => DB.saveMorpho(result),
@@ -1914,6 +1925,7 @@ function startHeroSession() {
 }
 
 function renderHome() {
+  Phone.refresh();
   const displayName = String(state.profile?.name || "").trim() || t("athlete");
   $("#home-title").textContent = t("homeGreeting", { name: displayName });
 
@@ -1927,6 +1939,34 @@ function renderHome() {
 }
 
 /** Séances précédentes (en bas de Mon plan · Programmes) : 3 dernières, le reste derrière « voir tout » */
+/* Course, vélo… venus de Santé Connect (Android) : montrés sous les séances, gardés sur le téléphone */
+const ACTIVITY_NAMES = {
+  fr: { 8: "Vélo", 9: "Vélo d'appartement", 11: "Boxe", 16: "Danse", 25: "Elliptique", 36: "Fractionné", 37: "Randonnée", 44: "Arts martiaux", 48: "Pilates", 53: "Aviron", 54: "Rameur", 56: "Course", 57: "Course sur tapis", 64: "Foot", 5: "Basket", 68: "Escaliers", 71: "Étirements", 73: "Natation", 74: "Natation", 76: "Tennis", 79: "Marche", 83: "Yoga", 13: "Callisthénie", 10: "Bootcamp", 70: "Muscu", 81: "Haltérophilie" },
+  en: { 8: "Cycling", 9: "Indoor cycling", 11: "Boxing", 16: "Dancing", 25: "Elliptical", 36: "HIIT", 37: "Hiking", 44: "Martial arts", 48: "Pilates", 53: "Rowing", 54: "Rowing machine", 56: "Running", 57: "Treadmill", 64: "Football", 5: "Basketball", 68: "Stairs", 71: "Stretching", 73: "Swimming", 74: "Swimming", 76: "Tennis", 79: "Walking", 83: "Yoga", 13: "Calisthenics", 10: "Bootcamp", 70: "Strength", 81: "Weightlifting" }
+};
+const ACTIVITY_APPS = { "com.sec.android.app.shealth": "Samsung Health", "com.google.android.apps.fitness": "Google Fit", "com.strava": "Strava", "com.garmin.android.apps.connectmobile": "Garmin", "com.fitbit.FitbitMobile": "Fitbit", "com.huawei.health": "Huawei Santé", "com.xiaomi.wearable": "Mi Fitness", "com.mi.health": "Mi Fitness", "com.nike.plusgps": "Nike Run Club", "com.adidas.app": "adidas Running", "com.polar.beat": "Polar", "com.withings.wiscale2": "Withings" };
+/** « 45 min », « 1 h 05 » */
+function activityLength(ms) {
+  const min = Math.max(1, Math.round(ms / 60000));
+  return min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")}`;
+}
+function renderOtherActivities() {
+  const box = $("#other-activities");
+  if (!box) return;
+  const list = Health.activities().slice(0, state.showAllSessions ? 20 : 4);
+  box.classList.toggle("hidden", !list.length);
+  if (!list.length) return;
+  const names = ACTIVITY_NAMES[i18n.getLanguage() === "en" ? "en" : "fr"];
+  $("#other-activities-list").innerHTML = `<p class="small-meta">${escapeHtml(t("otherActivitiesHint"))}</p>` + list.map(item => {
+    const name = String(item.title || "").trim() || names[item.type] || (i18n.getLanguage() === "en" ? "Activity" : "Activité");
+    const app = ACTIVITY_APPS[item.app] || "";
+    return `<div class="session-item session-item-other">
+      <div class="item-title">${escapeHtml(name)}</div>
+      <div class="item-subtitle">${formatDateForUi(item.start)} · ${activityLength(item.end - item.start)}${app ? ` · ${escapeHtml(app)}` : ""}</div>
+    </div>`;
+  }).join("");
+}
+
 function renderRecentSessions() {
   const recent = state.sessionLogs.slice(0, state.showAllSessions ? 20 : 3);
   const moreBtn = $("#recent-more-btn");
@@ -1966,7 +2006,7 @@ function renderRecentSessions() {
           <div>
             <div class="item-title">${escapeHtml(log.sessionName)}</div>
             <div class="item-subtitle">${formatDateForUi(log.date)} · ${getSessionTypeLabel(log.type)}</div>
-            <div class="small-meta">${t("validatedSetsCount", { count: completedSets })} · ${formatDuration(log.durationMs || 0)}</div>
+            <div class="small-meta">${t("validatedSetsCount", { count: completedSets })} · ${formatDuration(log.durationMs || 0)}${log.hr?.avg ? ` · ♥ ${Number(log.hr.avg)} bpm` : ""}</div>
           </div>
           <button class="btn btn-ghost btn-sm" data-repeat="${log.id}">${t("replay")}</button>
         </div>
@@ -1974,6 +2014,7 @@ function renderRecentSessions() {
       </div>
     `;
   }).join("") : `<div class="card">${t("noPreviousSessions")}</div>`;
+  renderOtherActivities();
 
   $all("[data-toggle-details]").forEach(item => {
     item.addEventListener("click", (e) => {
@@ -3708,6 +3749,7 @@ function renderWorkout() {
   if (Social.share.live) Social.queuePublish();
   persistWorkout();
   refreshWorkoutMap();
+  syncPhoneCard();
 }
 
 /** Sous l'exercice : sa note ; sous le poids : les disques à mettre */
@@ -4059,10 +4101,12 @@ function startRest(seconds) {
   stopRest();
   document.body.classList.add("resting");
   state.restEndsAt = Date.now() + seconds * 1000;
+  state.restStartedAt = Date.now();
   $("#rest-bar").classList.remove("hidden");
   renderSetCheck();
   state.restInterval = setInterval(tickRest, 500);
   tickRest();
+  syncPhoneCard();
 }
 
 function tickRest() {
@@ -4102,6 +4146,7 @@ function stopRest() {
   $("#rest-bar").classList.add("hidden");
   const rest = document.querySelector("#workout-return .workout-return-rest");
   if (rest) rest.textContent = "";
+  syncPhoneCard();
 }
 
 /* ─── En bas : la série précédente, et « Revenir » ───
@@ -4234,6 +4279,64 @@ function addRest(seconds) {
   if (!state.restInterval) return;
   state.restEndsAt = Math.max(Date.now(), state.restEndsAt + seconds * 1000);
   tickRest();
+  syncPhoneCard();
+}
+
+/* ─── Appli Android : la séance sur l'écran verrouillé (js/telephone.js) ───
+   La carte suit la séance : exercice, série à faire, repos qui défile ; ses boutons
+   « Série validée », « +30 s » et « Passer » font comme ceux de l'appli. */
+function syncPhoneCard() {
+  if (!Phone.available()) return;
+  const workout = state.workout;
+  if (!workout) { Phone.card(null); return; }
+  Phone.askOnce();
+  const tx = Phone.text;
+  if (isWorkoutComplete(workout)) {
+    Phone.card({ title: tx("allDone"), text: tx("allDoneText"), startedAt: workout.startedAt || 0 });
+    return;
+  }
+  const block = getCurrentBlock(workout);
+  const exercise = block && getExerciseById(block.exerciseId, state.exercises);
+  if (!block) { Phone.card(null); return; }
+  const name = exercise ? getExerciseName(exercise) : exerciseNameById(block.exerciseId);
+  const reps = $("#guided-reps-input")?.value || "0";
+  const kg = Number($("#guided-weight-input")?.value) || 0;
+  const what = isTimed(exercise) ? `${reps} s` : kg ? `${reps} × ${new Intl.NumberFormat(i18n.getLocale(), { maximumFractionDigits: 2 }).format(kg)} kg` : `${reps} reps`;
+  const line = Phone.fill(tx("setLine"), { n: setNumber(block, workout.currentSetIndex), total: workSetCount(block), what });
+  const nextBlock = workout.blocks.find((b, i) => i > workout.currentExerciseIndex && b.sets.some(set => set.status === "pending"));
+  const resting = !!state.restInterval && state.restEndsAt > Date.now();
+  Phone.card({
+    title: name,
+    text: line,
+    next: nextBlock ? Phone.fill(tx("next"), { name: exerciseNameById(nextBlock.exerciseId) }) : "",
+    restEndsAt: resting ? state.restEndsAt : 0,
+    restFrom: resting ? state.restStartedAt || 0 : 0,
+    startedAt: workout.startedAt || 0,
+    doneLabel: tx("done"),
+    moreLabel: "+30 s",
+    skipLabel: tx("skip"),
+    restText: Phone.fill(tx("restLine"), { what: line }),
+    restLabel: tx("restLabel"),
+    afterRest: Phone.fill(tx("afterRest"), { what: line }),
+    alertTitle: tx("restOver"),
+    alertText: `${name} · ${line}`
+  });
+}
+
+/** Boutons de la carte sur l'écran verrouillé */
+function onPhoneAction(action) {
+  if (!state.workout) return;
+  if (action === "done") handleNext();
+  else if (action === "rest30") addRest(30);
+  else if (action === "skipRest") stopRest();
+}
+
+/** Appli ouverte depuis une notification */
+function onPhoneOpen(target) {
+  if (!state.user) return;
+  if (target === "workout" && state.workout) { setView("workout"); return; }
+  setView("home");
+  if (target === "flame") setTimeout(focusStreakCard, 300);
 }
 
 /* Changer d'exercice (similaire ou n'importe lequel) ou en ajouter un pendant la séance */
@@ -4507,6 +4610,7 @@ function finishWorkout({ endedAt } = {}) {
   const levelBefore = currentLevel();
   DB.saveSessionLog(log);
   state.sessionLogs = DB.getSessionLogs();
+  Health.afterWorkout(log);
   // vraie séance (3 séries ou plus) : les séances de groupe de ce jour sont validées
   const doneSets = (log.exercises || []).reduce((n, ex) => n + (ex.sets || []).filter(set => set.status === "done").length, 0);
   if (doneSets >= 3) { Groups.markDone(localDayKey(log.date)); Plans.markDone(localDayKey(log.date)); }
