@@ -2,10 +2,27 @@
    Nouveautés : à l'ouverture de l'appli, une fenêtre annonce la mise à jour
    (une seule fois par mise à jour et par téléphone). La plus récente en tête.
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261228b";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261228b";
+import { i18n } from "./i18n.js?v=20261229a";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261229a";
 
 export const PATCHES = [
+  {
+    id: "2026-12-29a",
+    fr: {
+      title: "L'Arène dans la barre du bas",
+      items: [
+        "Nouveau bouton « Arène » en bas de l'écran : ton héros part directement dans le jeu 3D Arène de Fonte, sans code à copier.",
+        "« Ouvrir l'Arène » dans la fenêtre du héros fait pareil. Le jeu a maintenant sa propre adresse, à part, pour que TrackLift reste léger."
+      ]
+    },
+    en: {
+      title: "The Arena in the bottom bar",
+      items: [
+        "New « Arena » button at the bottom of the screen: your hero goes straight into the 3D game Iron Arena, no code to copy.",
+        "« Open the Arena » in the hero window does the same. The game now has its own address, so TrackLift stays light."
+      ]
+    }
+  },
   {
     id: "2026-12-28b",
     fr: {

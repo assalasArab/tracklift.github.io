@@ -9,11 +9,11 @@
    ailleurs (gardées sur le téléphone), le cœur pendant la séance (rangé dans la séance),
    et chaque séance TrackLift envoyée à Santé Connect si on l'autorise.
    ═══════════════════════════════════════════════════════════ */
-import { firestore } from "./firebase-config.js?v=20261228b";
-import { DB, localDayKey } from "./db.js?v=20261228b";
-import { i18n } from "./i18n.js?v=20261228b";
-import { openSheet, sheetHead, confirmSheet, timeAgo, esc } from "./potes-ui.js?v=20261228b";
-import { parseAmount, parseSleep } from "./health-data.js?v=20261228b";
+import { firestore } from "./firebase-config.js?v=20261229a";
+import { DB, localDayKey } from "./db.js?v=20261229a";
+import { i18n } from "./i18n.js?v=20261229a";
+import { openSheet, sheetHead, confirmSheet, timeAgo, esc } from "./potes-ui.js?v=20261229a";
+import { parseAmount, parseSleep } from "./health-data.js?v=20261229a";
 
 /** Lien iCloud du Raccourci tout prêt (vide : on montre comment le créer) */
 const SHORTCUT_LINK = "";

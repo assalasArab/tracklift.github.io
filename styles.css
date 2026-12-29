@@ -4626,8 +4626,9 @@ body.in-workout .tl-sheet.hx { bottom: 0; }
 
 /* ─── Ergonomie (décembre) : carte du jour, « À faire », séance resserrée, barre du bas à 5, menu par thèmes ─── */
 .bottom-nav-5 { grid-template-columns: repeat(5, 1fr); padding-left: 4px; padding-right: 4px; }
-.bottom-nav-5 .nav-btn { min-width: 0; padding-left: 2px; padding-right: 2px; }
-.bottom-nav-5 .nav-btn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.bottom-nav-6 { grid-template-columns: repeat(6, 1fr); padding-left: 2px; padding-right: 2px; }
+:is(.bottom-nav-5, .bottom-nav-6) .nav-btn { min-width: 0; padding-left: 2px; padding-right: 2px; }
+:is(.bottom-nav-5, .bottom-nav-6) .nav-btn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
 /* onglets Programmes · Exercices dans « Séances » */
 .seg-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; margin: 0 0 14px; border-radius: 999px; background: var(--surface); }

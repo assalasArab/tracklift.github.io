@@ -5,12 +5,12 @@
    noté dans la liste des achats (group:<id>:<pote>, gift.ps : compté comme gagné).
    Firestore groupSessions/<id> { owner, name, day, members, done { uid: date }, createdAt }
    ═══════════════════════════════════════════════════════════ */
-import { firestore } from "./firebase-config.js?v=20261228b";
-import { Social } from "./social.js?v=20261228b";
-import { DB, localDayKey } from "./db.js?v=20261228b";
-import { i18n } from "./i18n.js?v=20261228b";
-import { showToast } from "./utils.js?v=20261228b";
-import { openSheet, sheetHead, esc, personAvatar, nameOf, personRow, personAvatarBtn } from "./potes-ui.js?v=20261228b";
+import { firestore } from "./firebase-config.js?v=20261229a";
+import { Social } from "./social.js?v=20261229a";
+import { DB, localDayKey } from "./db.js?v=20261229a";
+import { i18n } from "./i18n.js?v=20261229a";
+import { showToast } from "./utils.js?v=20261229a";
+import { openSheet, sheetHead, esc, personAvatar, nameOf, personRow, personAvatarBtn } from "./potes-ui.js?v=20261229a";
 
 export const GROUP_BONUS = 15;
 export const GROUP_MAX_OTHERS = 3;

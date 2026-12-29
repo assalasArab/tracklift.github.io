@@ -8,21 +8,21 @@
    Un objet choisi s'essaie sur le personnage avant de l'acheter.
    Règles du jeu : js/rpg.js ; légendes : js/lore.js.
    ═══════════════════════════════════════════════════════════ */
-import { character, CLASSES, GEAR, SLOTS, isShield, STATS, STAT_INFO, ATTR_INFO, GATES, upcoming, allocate, resetClass, equip, gearTag, className, gearName, CLASS_CHANGE_PRICE } from "./rpg.js?v=20261228b";
-import { emblemSvg, statIcon, gearIcon, BRANCH_COLORS, rarityOf, rarityOfPrice, rarityByKey } from "./rpg-art.js?v=20261228b";
-import { openWheel, wheelState, discounted, wheelOpen, seasonUntil, inSeason, caseNameOf } from "./gift-wheel.js?v=20261228b";
-import { figureSvg, sceneFxSvg, FACE_OPTIONS, thumbUrl, auraThumbUrl, accThumbUrl } from "./avatar3.js?v=20261228b";
-import { COSMETIC_BACKGROUNDS, COSMETICS, cosmeticById, lookTag, GEAR_ART, decorUrl, PRIZE_EYES } from "./cosmetics.js?v=20261228b";
-import { SKINS, HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261228b";
-import { currentLook, saveLook, ownsLook, ownsEyes, wornGear, syncProfileAvatar, nextLookTag, arenaCode } from "./avatar3-ui.js?v=20261228b";
-import { rpgState, saveRpg, openClassChoice } from "./rpg-ui.js?v=20261228b";
-import { GEAR_LORE, LOOK_LORE, DYE_LORE, BRANCH_LORE, MERCHANT, loreText, pickLine } from "./lore.js?v=20261228b";
-import { i18n } from "./i18n.js?v=20261228b";
-import { showToast } from "./utils.js?v=20261228b";
-import { DB } from "./db.js?v=20261228b";
-import { Shop } from "./shop.js?v=20261228b";
-import { Social } from "./social.js?v=20261228b";
-import { openSheet, esc, cap, confirmSheet, reducedMotion, MASCOT } from "./potes-ui.js?v=20261228b";
+import { character, CLASSES, GEAR, SLOTS, isShield, STATS, STAT_INFO, ATTR_INFO, GATES, upcoming, allocate, resetClass, equip, gearTag, className, gearName, CLASS_CHANGE_PRICE } from "./rpg.js?v=20261229a";
+import { emblemSvg, statIcon, gearIcon, BRANCH_COLORS, rarityOf, rarityOfPrice, rarityByKey } from "./rpg-art.js?v=20261229a";
+import { openWheel, wheelState, discounted, wheelOpen, seasonUntil, inSeason, caseNameOf } from "./gift-wheel.js?v=20261229a";
+import { figureSvg, sceneFxSvg, FACE_OPTIONS, thumbUrl, auraThumbUrl, accThumbUrl } from "./avatar3.js?v=20261229a";
+import { COSMETIC_BACKGROUNDS, COSMETICS, cosmeticById, lookTag, GEAR_ART, decorUrl, PRIZE_EYES } from "./cosmetics.js?v=20261229a";
+import { SKINS, HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261229a";
+import { currentLook, saveLook, ownsLook, ownsEyes, wornGear, syncProfileAvatar, nextLookTag, arenaCode } from "./avatar3-ui.js?v=20261229a";
+import { rpgState, saveRpg, openClassChoice } from "./rpg-ui.js?v=20261229a";
+import { GEAR_LORE, LOOK_LORE, DYE_LORE, BRANCH_LORE, MERCHANT, loreText, pickLine } from "./lore.js?v=20261229a";
+import { i18n } from "./i18n.js?v=20261229a";
+import { showToast } from "./utils.js?v=20261229a";
+import { DB } from "./db.js?v=20261229a";
+import { Shop } from "./shop.js?v=20261229a";
+import { Social } from "./social.js?v=20261229a";
+import { openSheet, esc, cap, confirmSheet, reducedMotion, MASCOT } from "./potes-ui.js?v=20261229a";
 
 const PS = `<svg class="hx-ps" viewBox="0 0 24 24" aria-hidden="true"><use href="#ps-icon"/></svg>`;
 const ICON = {
@@ -59,10 +59,12 @@ const potion = color => `<svg class="hx-potion" viewBox="0 0 48 48" aria-hidden=
 </svg>`;
 
 const TABS = ["hero", "stats", "look", "shop", "path"];
-/** Le jeu 3D (page publique) où l'on colle le code du perso */
-const ARENA_URL = "https://claude.ai/artifact/RJxGEx7unrVQX34xjauLvm";
+/** Le jeu 3D : son propre dépôt GitHub (pour que TrackLift reste léger). Le perso part dans le lien (#tla=…) et le jeu
+ *  connecte aussi tout seul le compte Google déjà ouvert sur ce site (même adresse assalasarab.github.io). */
+export const ARENA_SITE = "https://assalasarab.github.io/arene/";
+const ARENA_URL = ARENA_SITE;
 /* Le perso envoyé vers l'Arène est gardé dans le compte (rpg.arena), seulement quand on appuie sur le bouton */
-function keepArena(code) {
+export function keepArena(code) {
   const { rpg } = rpgState();
   if (rpg.arena === code) return;
   saveRpg({ ...rpg, arena: code, arenaAt: Date.now() });
@@ -91,7 +93,7 @@ const TEXT = {
     gearBonus: "Bonus de l'équipement", noGear: "Rien sur le dos pour l'instant : touche un emplacement.",
     arenaH: "Arène de Fonte (3D)", arenaP: "Emmène ton héros dans le jeu 3D : stats, apparence, tenues, armes et auras.",
     arenaBtn: "Envoyer mon perso vers l'Arène", arenaCopy: "Copier le code", arenaCopied: "Code copié", arenaOpen: "Ouvrir l'Arène",
-    arenaHow: "Dans l'Arène : Look → « Importer mon perso TrackLift », colle le code. Refais-le quand ton héros change.",
+    arenaHow: "« Ouvrir l'Arène » emmène ton héros directement (le bouton Arène de la barre du bas aussi). Ailleurs : Look → « Importer mon perso TrackLift », colle le code.",
     toPlace: "points à placer", toPlaceOne: "point à placer", place: "Les placer",
     chooseCta: "Niveau {n} : choisis ta voie", choose: "Choisir",
     levelUp: "Niveau {n} !", levelUpSub: "+{pts} points de caractéristique à placer", levelUpChoose: "Une nouvelle voie s'ouvre à toi.",
@@ -145,7 +147,7 @@ const TEXT = {
     gearBonus: "Gear bonuses", noGear: "Nothing on your back yet: tap a slot.",
     arenaH: "Iron Arena (3D)", arenaP: "Take your hero into the 3D game: stats, looks, outfits, weapons and auras.",
     arenaBtn: "Send my hero to the Arena", arenaCopy: "Copy the code", arenaCopied: "Code copied", arenaOpen: "Open the Arena",
-    arenaHow: "In the Arena: Look → “Import my TrackLift hero”, paste the code. Do it again when your hero changes.",
+    arenaHow: "“Open the Arena” takes your hero straight in (so does the Arena button at the bottom). Elsewhere: Look → “Import my TrackLift hero”, paste the code.",
     toPlace: "points to assign", toPlaceOne: "point to assign", place: "Assign",
     chooseCta: "Level {n}: choose your path", choose: "Choose",
     levelUp: "Level {n}!", levelUpSub: "+{pts} attribute points to assign", levelUpChoose: "A new path opens before you.",
@@ -544,7 +546,7 @@ export function openHero({ tab = "hero", slot = null, onChange } = {}) {
           <textarea class="hx-arena-code" readonly rows="3" spellcheck="false" aria-label="${esc(t.arenaH)}">${esc(st.arena)}</textarea>
           <div class="hx-arena-row">
             <button type="button" class="btn btn-primary btn-sm" data-hx-arena-copy>${esc(st.arenaCopied ? t.arenaCopied : t.arenaCopy)}</button>
-            <a class="btn btn-surface btn-sm" href="${ARENA_URL}" target="_blank" rel="noopener">${esc(t.arenaOpen)}</a>
+            <a class="btn btn-surface btn-sm" href="${ARENA_URL}#tla=${esc(st.arena)}" target="_blank" rel="noopener">${esc(t.arenaOpen)}</a>
           </div>
           <p class="hx-hint">${esc(t.arenaHow)}</p>`
         : `<button type="button" class="btn btn-surface btn-block" data-hx-arena>${esc(t.arenaBtn)}</button>`}

@@ -4,11 +4,11 @@
    Pas encore potes : « Ajouter en pote ». Déjà potes : « Voir sa page ».
    Seul le pseudo et le héros sont montrés, comme partout ailleurs.
    ═══════════════════════════════════════════════════════════ */
-import { showToast } from "./utils.js?v=20261228b";
-import { Social } from "./social.js?v=20261228b";
-import { t, esc, personAvatar, nameOf } from "./potes-ui.js?v=20261228b";
-import { openLayer } from "./back.js?v=20261228b";
-import { openFriendPage } from "./potes-friend.js?v=20261228b";
+import { showToast } from "./utils.js?v=20261229a";
+import { Social } from "./social.js?v=20261229a";
+import { t, esc, personAvatar, nameOf } from "./potes-ui.js?v=20261229a";
+import { openLayer } from "./back.js?v=20261229a";
+import { openFriendPage } from "./potes-friend.js?v=20261229a";
 
 let current = null; // { uid, close }
 
