@@ -5,11 +5,11 @@
    Récupérer une sauvegarde remet ce qu'elle contient et garde ce qui a été ajouté depuis.
    Les pesées, kcal et pas ont leurs propres documents : ils ne sont pas concernés.
    ═══════════════════════════════════════════════════════════ */
-import { firestore } from "./firebase-config.js?v=20261228a";
-import { DB, localDayKey } from "./db.js?v=20261228a";
-import { listCopies } from "./copies.js?v=20261228a";
-import { i18n } from "./i18n.js?v=20261228a";
-import { openSheet, sheetHead, confirmSheet, esc } from "./potes-ui.js?v=20261228a";
+import { firestore } from "./firebase-config.js?v=20261228b";
+import { DB, localDayKey } from "./db.js?v=20261228b";
+import { listCopies } from "./copies.js?v=20261228b";
+import { i18n } from "./i18n.js?v=20261228b";
+import { openSheet, sheetHead, confirmSheet, esc } from "./potes-ui.js?v=20261228b";
 
 const TEXT = {
   fr: {

@@ -2,10 +2,27 @@
    Nouveautés : à l'ouverture de l'appli, une fenêtre annonce la mise à jour
    (une seule fois par mise à jour et par téléphone). La plus récente en tête.
    ═══════════════════════════════════════════════════════════ */
-import { i18n } from "./i18n.js?v=20261228a";
-import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261228a";
+import { i18n } from "./i18n.js?v=20261228b";
+import { openSheet, esc, reducedMotion } from "./potes-ui.js?v=20261228b";
 
 export const PATCHES = [
+  {
+    id: "2026-12-28b",
+    fr: {
+      title: "Ton héros part dans l'Arène de Fonte",
+      items: [
+        "Fenêtre du héros › « Envoyer mon perso vers l'Arène » : ton niveau, tes stats, ta tenue, tes armes, tes auras, ta coupe et ton visage partent dans le jeu 3D Arène de Fonte.",
+        "Le perso envoyé est aussi gardé dans ton compte, pour le retrouver dans le jeu. Rien d'autre ne part : ni ton nom, ni ton e-mail."
+      ]
+    },
+    en: {
+      title: "Your hero heads to the Iron Arena",
+      items: [
+        "Hero window › « Send my hero to the Arena »: your level, stats, outfit, weapons, auras, haircut and face go into the 3D game Iron Arena.",
+        "The hero you send is also kept in your account, so the game can find it. Nothing else goes: not your name, not your e-mail."
+      ]
+    }
+  },
   {
     id: "2026-12-28a",
     fr: {

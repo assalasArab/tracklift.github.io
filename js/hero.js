@@ -8,21 +8,21 @@
    Un objet choisi s'essaie sur le personnage avant de l'acheter.
    Règles du jeu : js/rpg.js ; légendes : js/lore.js.
    ═══════════════════════════════════════════════════════════ */
-import { character, CLASSES, GEAR, SLOTS, isShield, STATS, STAT_INFO, ATTR_INFO, GATES, upcoming, allocate, resetClass, equip, gearTag, className, gearName, CLASS_CHANGE_PRICE } from "./rpg.js?v=20261228a";
-import { emblemSvg, statIcon, gearIcon, BRANCH_COLORS, rarityOf, rarityOfPrice, rarityByKey } from "./rpg-art.js?v=20261228a";
-import { openWheel, wheelState, discounted, wheelOpen, seasonUntil, inSeason, caseNameOf } from "./gift-wheel.js?v=20261228a";
-import { figureSvg, sceneFxSvg, FACE_OPTIONS, thumbUrl, auraThumbUrl, accThumbUrl } from "./avatar3.js?v=20261228a";
-import { COSMETIC_BACKGROUNDS, COSMETICS, cosmeticById, lookTag, GEAR_ART, decorUrl, PRIZE_EYES } from "./cosmetics.js?v=20261228a";
-import { SKINS, HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261228a";
-import { currentLook, saveLook, ownsLook, ownsEyes, wornGear, syncProfileAvatar, nextLookTag } from "./avatar3-ui.js?v=20261228a";
-import { rpgState, saveRpg, openClassChoice } from "./rpg-ui.js?v=20261228a";
-import { GEAR_LORE, LOOK_LORE, DYE_LORE, BRANCH_LORE, MERCHANT, loreText, pickLine } from "./lore.js?v=20261228a";
-import { i18n } from "./i18n.js?v=20261228a";
-import { showToast } from "./utils.js?v=20261228a";
-import { DB } from "./db.js?v=20261228a";
-import { Shop } from "./shop.js?v=20261228a";
-import { Social } from "./social.js?v=20261228a";
-import { openSheet, esc, cap, confirmSheet, reducedMotion, MASCOT } from "./potes-ui.js?v=20261228a";
+import { character, CLASSES, GEAR, SLOTS, isShield, STATS, STAT_INFO, ATTR_INFO, GATES, upcoming, allocate, resetClass, equip, gearTag, className, gearName, CLASS_CHANGE_PRICE } from "./rpg.js?v=20261228b";
+import { emblemSvg, statIcon, gearIcon, BRANCH_COLORS, rarityOf, rarityOfPrice, rarityByKey } from "./rpg-art.js?v=20261228b";
+import { openWheel, wheelState, discounted, wheelOpen, seasonUntil, inSeason, caseNameOf } from "./gift-wheel.js?v=20261228b";
+import { figureSvg, sceneFxSvg, FACE_OPTIONS, thumbUrl, auraThumbUrl, accThumbUrl } from "./avatar3.js?v=20261228b";
+import { COSMETIC_BACKGROUNDS, COSMETICS, cosmeticById, lookTag, GEAR_ART, decorUrl, PRIZE_EYES } from "./cosmetics.js?v=20261228b";
+import { SKINS, HAIR_COLORS, EYE_COLORS, priceOf } from "./avatar-parts.js?v=20261228b";
+import { currentLook, saveLook, ownsLook, ownsEyes, wornGear, syncProfileAvatar, nextLookTag, arenaCode } from "./avatar3-ui.js?v=20261228b";
+import { rpgState, saveRpg, openClassChoice } from "./rpg-ui.js?v=20261228b";
+import { GEAR_LORE, LOOK_LORE, DYE_LORE, BRANCH_LORE, MERCHANT, loreText, pickLine } from "./lore.js?v=20261228b";
+import { i18n } from "./i18n.js?v=20261228b";
+import { showToast } from "./utils.js?v=20261228b";
+import { DB } from "./db.js?v=20261228b";
+import { Shop } from "./shop.js?v=20261228b";
+import { Social } from "./social.js?v=20261228b";
+import { openSheet, esc, cap, confirmSheet, reducedMotion, MASCOT } from "./potes-ui.js?v=20261228b";
 
 const PS = `<svg class="hx-ps" viewBox="0 0 24 24" aria-hidden="true"><use href="#ps-icon"/></svg>`;
 const ICON = {
@@ -59,6 +59,27 @@ const potion = color => `<svg class="hx-potion" viewBox="0 0 48 48" aria-hidden=
 </svg>`;
 
 const TABS = ["hero", "stats", "look", "shop", "path"];
+/** Le jeu 3D (page publique) où l'on colle le code du perso */
+const ARENA_URL = "https://claude.ai/artifact/RJxGEx7unrVQX34xjauLvm";
+/* Le perso envoyé vers l'Arène est gardé dans le compte (rpg.arena), seulement quand on appuie sur le bouton */
+function keepArena(code) {
+  const { rpg } = rpgState();
+  if (rpg.arena === code) return;
+  saveRpg({ ...rpg, arena: code, arenaAt: Date.now() });
+}
+/** Copie dans le presse-papiers (méthode d'avant si le navigateur refuse) */
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch { /* presse-papiers refusé */ }
+  const area = document.createElement("textarea");
+  area.value = text;
+  area.style.cssText = "position:fixed;opacity:0";
+  document.body.appendChild(area);
+  area.select();
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch { ok = false; }
+  area.remove();
+  return ok;
+}
 const TEXT = {
   fr: {
     kicker: "Carnet d'aventurier", title: "Mon héros", close: "Fermer",
@@ -68,6 +89,9 @@ const TEXT = {
     slot: { weapon: "Arme", offhand: "Seconde main", outfit: "Tenue", accessory: "Accessoire", costume: "Tenue entière", weaponSkin: "Skin d'arme", offhandSkin: "Seconde main", hat: "Tête", companion: "Compagnon", aura: "Aura", bg: "Fond" },
     empty: "Vide", hint: "Touche un emplacement pour ouvrir ton sac.", lookHint: "Apparence seule : les bonus restent ceux de ton équipement.",
     gearBonus: "Bonus de l'équipement", noGear: "Rien sur le dos pour l'instant : touche un emplacement.",
+    arenaH: "Arène de Fonte (3D)", arenaP: "Emmène ton héros dans le jeu 3D : stats, apparence, tenues, armes et auras.",
+    arenaBtn: "Envoyer mon perso vers l'Arène", arenaCopy: "Copier le code", arenaCopied: "Code copié", arenaOpen: "Ouvrir l'Arène",
+    arenaHow: "Dans l'Arène : Look → « Importer mon perso TrackLift », colle le code. Refais-le quand ton héros change.",
     toPlace: "points à placer", toPlaceOne: "point à placer", place: "Les placer",
     chooseCta: "Niveau {n} : choisis ta voie", choose: "Choisir",
     levelUp: "Niveau {n} !", levelUpSub: "+{pts} points de caractéristique à placer", levelUpChoose: "Une nouvelle voie s'ouvre à toi.",
@@ -119,6 +143,9 @@ const TEXT = {
     slot: { weapon: "Weapon", offhand: "Off-hand", outfit: "Outfit", accessory: "Accessory", costume: "Full outfit", weaponSkin: "Weapon skin", offhandSkin: "Off-hand", hat: "Head", companion: "Companion", aura: "Aura", bg: "Background" },
     empty: "Empty", hint: "Tap a slot to open your bag.", lookHint: "Look only: bonuses stay those of your gear.",
     gearBonus: "Gear bonuses", noGear: "Nothing on your back yet: tap a slot.",
+    arenaH: "Iron Arena (3D)", arenaP: "Take your hero into the 3D game: stats, looks, outfits, weapons and auras.",
+    arenaBtn: "Send my hero to the Arena", arenaCopy: "Copy the code", arenaCopied: "Code copied", arenaOpen: "Open the Arena",
+    arenaHow: "In the Arena: Look → “Import my TrackLift hero”, paste the code. Do it again when your hero changes.",
     toPlace: "points to assign", toPlaceOne: "point to assign", place: "Assign",
     chooseCta: "Level {n}: choose your path", choose: "Choose",
     levelUp: "Level {n}!", levelUpSub: "+{pts} attribute points to assign", levelUpChoose: "A new path opens before you.",
@@ -509,6 +536,18 @@ export function openHero({ tab = "hero", slot = null, onChange } = {}) {
         <div class="hx-pills">${bonus.length
           ? bonus.map(s => `<span class="hx-pill" style="--s:${STAT_COLORS[s]}">${statIcon(s, 15)}+${ch.gearBonus[s]} ${esc(statAbbr(s))}</span>`).join("")
           : `<span class="hx-muted">${esc(t.noGear)}</span>`}</div>
+      </section>
+      <section class="hx-frame hx-arena">
+        <h3 class="hx-h">${esc(t.arenaH)}</h3>
+        <p class="hx-muted">${esc(t.arenaP)}</p>
+        ${st.arena ? `
+          <textarea class="hx-arena-code" readonly rows="3" spellcheck="false" aria-label="${esc(t.arenaH)}">${esc(st.arena)}</textarea>
+          <div class="hx-arena-row">
+            <button type="button" class="btn btn-primary btn-sm" data-hx-arena-copy>${esc(st.arenaCopied ? t.arenaCopied : t.arenaCopy)}</button>
+            <a class="btn btn-surface btn-sm" href="${ARENA_URL}" target="_blank" rel="noopener">${esc(t.arenaOpen)}</a>
+          </div>
+          <p class="hx-hint">${esc(t.arenaHow)}</p>`
+        : `<button type="button" class="btn btn-surface btn-block" data-hx-arena>${esc(t.arenaBtn)}</button>`}
       </section>`;
   };
 
@@ -1103,6 +1142,15 @@ export function openHero({ tab = "hero", slot = null, onChange } = {}) {
       return;
     }
     if (el("[data-hx-choose]")) { openClassChoice({ onChange }); return; }
+    if (el("[data-hx-arena]")) { st.arena = arenaCode(); st.arenaCopied = false; keepArena(st.arena); draw({ focus: "[data-hx-arena-copy]" }); return; }
+    if (el("[data-hx-arena-copy]")) {
+      st.arena = arenaCode();
+      keepArena(st.arena);
+      st.arenaCopied = await copyText(st.arena);
+      if (!st.arenaCopied) sheet.querySelector(".hx-arena-code")?.select();
+      else draw({ focus: "[data-hx-arena-copy]" });
+      return;
+    }
     if (el("[data-hx-change]")) {
       const { wallet } = rpgState();
       if (wallet.balance < CLASS_CHANGE_PRICE) { showToast(fill(t.changeShort, { price: CLASS_CHANGE_PRICE })); return; }

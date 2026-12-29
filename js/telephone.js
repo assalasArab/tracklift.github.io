@@ -5,14 +5,14 @@
    Le téléphone fait le travail (outils/android.js de l'appli Android) ;
    sur le site, window.TrackLiftAndroid n'existe pas et rien ne se passe.
    ═══════════════════════════════════════════════════════════ */
-import { DB, localDayKey } from "./db.js?v=20261228a";
-import { i18n } from "./i18n.js?v=20261228a";
-import { computeStreak } from "./streak.js?v=20261228a";
-import { itemsOn } from "./planning.js?v=20261228a";
-import { bilanPrefs } from "./bilan.js?v=20261228a";
-import { Social } from "./social.js?v=20261228a";
-import { weekKey } from "./social-stats.js?v=20261228a";
-import { openSheet, sheetHead, esc } from "./potes-ui.js?v=20261228a";
+import { DB, localDayKey } from "./db.js?v=20261228b";
+import { i18n } from "./i18n.js?v=20261228b";
+import { computeStreak } from "./streak.js?v=20261228b";
+import { itemsOn } from "./planning.js?v=20261228b";
+import { bilanPrefs } from "./bilan.js?v=20261228b";
+import { Social } from "./social.js?v=20261228b";
+import { weekKey } from "./social-stats.js?v=20261228b";
+import { openSheet, sheetHead, esc } from "./potes-ui.js?v=20261228b";
 
 const TEXT = {
   fr: {

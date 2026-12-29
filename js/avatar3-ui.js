@@ -3,15 +3,15 @@
    (users/<uid> → rpg.look), publiée dans le profil des Potes.
    La fenêtre (équipement, apparence, boutique) est dans js/hero.js.
    ═══════════════════════════════════════════════════════════ */
-import { figureSvg, normalizeLook, visibleOutfit, visibleHat, visibleWeapon, visibleOffhand, visibleCompanion, visibleAura, DEFAULT_LOOK } from "./avatar3.js?v=20261228a";
-import { Social } from "./social.js?v=20261228a";
-import { normalizeAvatar } from "./avatar.js?v=20261228a";
-import { COSMETIC_BACKGROUNDS, COSMETICS, GEAR_ART, DEFAULT_OUTFIT, lookTag, cosmeticById, prizeEye, eyesTag } from "./cosmetics.js?v=20261228a";
-import { rpgState } from "./rpg-ui.js?v=20261228a";
-import { DB } from "./db.js?v=20261228a";
-import { GEAR, gearTag } from "./rpg.js?v=20261228a";
-import { openHero } from "./hero.js?v=20261228a";
-import { wornTitle } from "./trophies.js?v=20261228a";
+import { figureSvg, normalizeLook, visibleOutfit, visibleHat, visibleWeapon, visibleOffhand, visibleCompanion, visibleAura, DEFAULT_LOOK } from "./avatar3.js?v=20261228b";
+import { Social } from "./social.js?v=20261228b";
+import { normalizeAvatar } from "./avatar.js?v=20261228b";
+import { COSMETIC_BACKGROUNDS, COSMETICS, GEAR_ART, DEFAULT_OUTFIT, lookTag, cosmeticById, prizeEye, eyesTag } from "./cosmetics.js?v=20261228b";
+import { rpgState } from "./rpg-ui.js?v=20261228b";
+import { DB } from "./db.js?v=20261228b";
+import { GEAR, gearTag, STATS } from "./rpg.js?v=20261228b";
+import { openHero } from "./hero.js?v=20261228b";
+import { wornTitle } from "./trophies.js?v=20261228b";
 
 /* ─── Données : apparence enregistrée avec le personnage (users/<uid> → rpg.look) ─── */
 export function currentLook() { return normalizeLook((DB.getRpg() || {}).look); }
@@ -131,6 +131,26 @@ export function warmHero() {
 export function wornGear() {
   const { ch } = rpgState();
   return { outfit: ch.gear.outfit?.id || null, weapon: ch.gear.weapon?.id || null, offhand: ch.gear.offhand?.id || null };
+}
+
+/** Code du perso pour l'Arène de Fonte (le jeu 3D) : niveau, classe, stats, apparence et objets à toi.
+ *  Ni nom, ni e-mail, ni identifiant : le jeu ne reçoit que ce qu'il faut pour habiller et régler le héros. */
+export function arenaCode() {
+  const { ch } = rpgState();
+  const look = currentLook();
+  const gear = wornGear();
+  const owned = id => DB.getPurchases().some(p => p.id === gearTag(id));
+  const data = {
+    v: 1, lv: ch.level, cls: ch.cls.id,
+    st: Object.fromEntries(STATS.map(s => [s, ch.stats[s]])),
+    look: { skin: look.skin, hairColor: look.hairColor, eyeColor: look.eyeColor, eyes: look.eyes, mouth: look.mouth, hair: look.hair },
+    worn: { costume: look.costume, outfit: visibleOutfit(look, gear), weapon: visibleWeapon(look, gear) || null, aura: visibleAura(look) || null, gearWeapon: gear.weapon, gearOutfit: gear.outfit },
+    cos: COSMETICS.filter(c => ["costume", "weaponSkin", "offhandSkin", "aura"].includes(c.slot) && ownsLook(c.id, c.price)).map(c => [c.id, c.art?.outfit || c.art?.weapon || c.art?.aura || null]),
+    gear: Object.entries(GEAR).filter(([id, g]) => (g.slot === "weapon" || g.slot === "outfit") && owned(id)).map(([id, g]) => [id, GEAR_ART[id]?.weapon || GEAR_ART[id]?.outfit || g.art || null])
+  };
+  let bin = "";
+  for (const b of new TextEncoder().encode(JSON.stringify(data))) bin += String.fromCharCode(b);
+  return `TLA1.${btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")}`;
 }
 
 /* ─── La fenêtre du personnage : maintenant la fenêtre du héros (js/hero.js) ─── */
